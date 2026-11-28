@@ -11,7 +11,7 @@ const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
 const LS = { get(k, d) { try { const v = localStorage.getItem('q10.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('q10.' + k, JSON.stringify(v)); } catch (e) {} } };
 // مخزن البيانات ثابت الاسم: لا يُحذف مع تحديثات البرمجة. وما تغيّر من الملفات يُعرف ببصمته في data/ver.json (يكتبها سكربت النشر)،
 // فلا يُعاد تنزيل ملف إلا إذا تغيّرت بصمته.
-const CACHE = 'q10-data-v84';
+const CACHE = 'q10-data-v85';
 let DV = null; const DVS = LS.get('dv', {}); // البصمات المنشورة، وبصمة كل ملف محفوظ في الجهاز
 const verP = (async () => { try { const r = await fetch('data/ver.json', { cache: 'no-cache' }); if (r.ok) DV = await r.json(); } catch (e) {} })();
 const dvSet = (url) => { if (DV && DV[url] && DVS[url] !== DV[url]) { DVS[url] = DV[url]; LS.set('dv', DVS); } };
@@ -1005,7 +1005,6 @@ function pushRecent() { const s = firstSura(st.page); RECENT = [{ p: st.page, s,
 function sheetIndex(tab = 'sura', q = '') {
   const T = [['sura', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['page', 'الصفحات']];
   let h = head('الفهرس');
-  if (RECENT.length) h += '<div class="rec">' + RECENT.map((r) => '<button data-go="' + r.p + '" data-rwgo="' + r.rw + '"><b>' + esc(B.suras[r.s - 1].name) + '</b><span>ص ' + ar(r.p) + ' · ' + esc((RWS.get(r.rw) || {}).n || '') + '</span></button>').join('') + '</div>';
   h += '<div class="tabs t4">' + T.map(([k, n]) => '<button data-tab="' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><div class="lst">';
   const pg = (s, a) => pageOfAyah(ayahIdx.get(s + ':' + a));
   if (tab === 'sura') {
