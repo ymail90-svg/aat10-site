@@ -11,7 +11,7 @@ const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
 const LS = { get(k, d) { try { const v = localStorage.getItem('q10.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('q10.' + k, JSON.stringify(v)); } catch (e) {} } };
 // مخزن البيانات ثابت الاسم: لا يُحذف مع تحديثات البرمجة. وما تغيّر من الملفات يُعرف ببصمته في data/ver.json (يكتبها سكربت النشر)،
 // فلا يُعاد تنزيل ملف إلا إذا تغيّرت بصمته.
-const CACHE = 'q10-data-v87';
+const CACHE = 'q10-data-v88';
 let DV = null; const DVS = LS.get('dv', {}); // البصمات المنشورة، وبصمة كل ملف محفوظ في الجهاز
 const verP = (async () => { try { const r = await fetch('data/ver.json', { cache: 'no-cache' }); if (r.ok) DV = await r.json(); } catch (e) {} })();
 const dvSet = (url) => { if (DV && DV[url] && DVS[url] !== DV[url]) { DVS[url] = DV[url]; LS.set('dv', DVS); } };
@@ -707,6 +707,7 @@ const IC = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" class="f"/><circle cx="4.5" cy="12" r="1.3" class="f"/><circle cx="4.5" cy="18" r="1.3" class="f"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+  quiz: '<path d="M9 4.5h6M9.5 3h5a1 1 0 0 1 1 1v1.5h-7V4a1 1 0 0 1 1-1z"/><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M8.5 11l1.6 1.6 3-3M8.5 16.5l1.6 1.6 3-3M15 11.5h1M15 17h1"/>',
   spk: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
   chL: '<path d="M15 6l-6 6 6 6"/>', chD: '<path d="M6 9l6 6 6-6"/>',
   dl: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -752,7 +753,7 @@ function sheetMenu() { sheetBack = null;
   h += '<button class="mcard" data-act="rw"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>القراءات العشر</b><small>اختيار الرواية وتنزيلها</small></span>' + ic(IC.chL) + '</button>';
   h += '<div class="mh2"><div class="mh2t"><b>الورد اليوم</b><span>' + ar(t.r.length) + ' صفحة اليوم</span></div><div class="mbar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="mpct">الختمة ' + ar(pct) + '٪</div>'
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>';
-  h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
+  h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
   let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'إظهار ألوان الخلاف') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
     + '<div class="opt"><span>فتح نافذة الكلمة</span><select data-k="tap">' + [['one', 'نقرة واحدة'], ['off', 'إيقاف']].map(([k, n]) => '<option value="' + k + '"' + (SET.tap === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
   if (RWV.mushaf !== 'base' && M.legend) {
@@ -791,7 +792,7 @@ $('sheet').addEventListener('click', (e) => {
   const g = t.closest('[data-go]'); if (g) { closeSheet(); if (st.mode === 'tj') { st.page = +g.dataset.go; render(); scrollTo(0, 0); } else go(+g.dataset.go); return; }
   const bg = t.closest('[data-bg]'); if (bg) { SET.bg = bg.dataset.bg; LS.set('bg', SET.bg); applySet(); return reMenu(); }
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
-  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
+  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
 $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big') render(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
@@ -1097,3 +1098,56 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
   } catch (e) { $('pages').innerHTML = '<div class="pg"><div class="in"><p class="ld">تعذّر تحميل المصحف. تحقق من الاتصال ثم أعد فتح الصفحة.</p></div></div>'; }
 })();
 window.__app = { st, go, setMode, openRw };
+
+// ===== اختبار الحفظ: آيات عشوائية من جزء أو سورة، تُعرض بدايتها ويُكمل الحافظ =====
+let QT = Object.assign({ by: 'juz', j: 1, s: 1, n: 10 }, LS.get('qt', {}));
+const qtSave = () => LS.set('qt', { by: QT.by, j: QT.j, s: QT.s, n: QT.n });
+function qtRange() {
+  if (QT.by === 'juz') { const a = ayahIdx.get(B.juzStarts[QT.j - 1].join(':')), b = QT.j < 30 ? ayahIdx.get(B.juzStarts[QT.j].join(':')) : B.ayahs.length; return [a, b]; }
+  const a = ayahIdx.get(QT.s + ':1'); return [a, a + B.suras[QT.s - 1].ayahs];
+}
+function qtWords(i) { const [s, a, t] = B.ayahs[i]; let w = t.split(' ').filter((x) => x && !QM.test(x)); if (a === 1 && s !== 1 && s !== 9) w = w.slice(4); return w; }
+function sheetTest() {
+  let h = head('اختبار الحفظ') + '<div class="qt"><div class="tabs"><button data-qt="by:juz" class="' + (QT.by === 'juz' ? 'on' : '') + '">حسب الجزء</button><button data-qt="by:sura" class="' + (QT.by === 'sura' ? 'on' : '') + '">حسب السورة</button></div>';
+  if (QT.by === 'juz') { h += '<div class="jz">'; for (let k = 1; k <= 30; k++) h += '<button data-qt="j:' + k + '" class="' + (QT.j === k ? 'on' : '') + '">' + ar(k) + '</button>'; h += '</div>'; }
+  else h += '<select id="qtS" class="qts">' + B.suras.map((x, i) => '<option value="' + (i + 1) + '"' + (QT.s === i + 1 ? ' selected' : '') + '>' + ar(i + 1) + ' · ' + esc(x.name) + '</option>').join('') + '</select>';
+  h += '<div class="qtl">عدد الأسئلة</div><div class="qtnb">' + [5, 10, 20].map((n) => '<button data-qt="n:' + n + '" class="' + (QT.n === n ? 'on' : '') + '">' + ar(n) + '</button>').join('') + '</div>';
+  h += '<button class="btn qtgo" data-qt="start">ابدأ الاختبار</button><div class="qth">تظهر لك بداية آية عشوائية، فأكملها من حفظك ثم اكشفها وقيّم نفسك.</div></div>';
+  openSheet(h);
+}
+function qtStart(list) {
+  let q = list;
+  if (!q) { const [a, b] = qtRange(); q = []; for (let i = a; i < b; i++) if (qtWords(i).length >= 2) q.push(i);
+    for (let i = q.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [q[i], q[r]] = [q[r], q[i]]; } q = q.slice(0, QT.n); }
+  Object.assign(QT, { q, k: 0, ok: 0, bad: [] }); qtShow(false);
+}
+function qtShow(rev) {
+  const i = QT.q[QT.k], [s, a] = B.ayahs[i], w = qtWords(i), c = Math.min(3, w.length - 1);
+  let h = head('اختبار الحفظ') + '<div class="qt"><div class="qtp">السؤال ' + ar(QT.k + 1) + ' من ' + ar(QT.q.length) + '<span>صحيح ' + ar(QT.ok) + '</span></div>';
+  h += '<div class="qtsr">سورة ' + esc(B.suras[s - 1].name) + (rev ? ' · الآية ' + ar(a) : '') + '</div><div class="qtc">أكمل الآية:</div>';
+  h += '<div class="qtt">' + esc(w.slice(0, c).join(' ')) + (rev ? ' <span class="qtr">' + esc(w.slice(c).join(' ')) + '</span>' : ' …') + '</div>';
+  h += rev ? '<div class="qtb"><button class="btn" data-qt="ok">' + ic(IC.ok) + ' أصبت</button><button class="btn qtx" data-qt="bad">' + ic(IC.x) + ' أخطأت</button></div>'
+    : '<button class="btn qtgo" data-qt="show">أظهر الآية</button>';
+  openSheet(h + '</div>');
+}
+function qtEnd() {
+  const n = QT.q.length;
+  let h = head('نتيجة الاختبار') + '<div class="qt"><div class="qtres">' + ar(QT.ok) + ' / ' + ar(n) + '</div><div class="qtsr">' + (QT.ok === n ? 'ممتاز، أتقنت الآيات كلها' : QT.ok >= n * 0.8 ? 'جيد جدًا' : 'يحتاج مراجعة') + '</div>';
+  if (QT.bad.length) { h += '<div class="qtl">آيات تحتاج مراجعة</div><div class="lst">';
+    for (const i of QT.bad) { const [s, a] = B.ayahs[i]; h += '<button class="it" data-go="' + pageOfAyah(i) + '"><span>سورة ' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + '</span><span class="mt">ص ' + ar(pageOfAyah(i)) + '</span></button>'; }
+    h += '</div><button class="btn qtgo" data-qt="redo">أعد اختبار ما أخطأت فيه</button>'; }
+  openSheet(h + '<button class="btn o qtgo" data-qt="new">اختبار جديد</button></div>');
+}
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-qt]'); if (!b) return; e.stopImmediatePropagation();
+  const [k, v] = b.dataset.qt.split(':');
+  if (k === 'by') { QT.by = v; qtSave(); return sheetTest(); }
+  if (k === 'j') { QT.j = +v; qtSave(); return sheetTest(); }
+  if (k === 'n') { QT.n = +v; qtSave(); return sheetTest(); }
+  if (k === 'start') return qtStart();
+  if (k === 'show') return qtShow(true);
+  if (k === 'ok' || k === 'bad') { if (k === 'ok') QT.ok++; else QT.bad.push(QT.q[QT.k]); QT.k++; return QT.k < QT.q.length ? qtShow(false) : qtEnd(); }
+  if (k === 'redo') return qtStart(QT.bad.slice());
+  if (k === 'new') return sheetTest();
+}, true);
+$('sheet').addEventListener('change', (e) => { if (e.target.id === 'qtS') { QT.s = +e.target.value; qtSave(); } });

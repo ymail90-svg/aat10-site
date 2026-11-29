@@ -393,3 +393,20 @@ body.bg-night .mn .mi{background:#24323a;color:#d2e5ee}body.bg-night .mn .mcard>
 .rdm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:6px;border:1.5px solid var(--ink);border-radius:14px;background:transparent;color:var(--ink);font-size:15px;font-weight:700}
 .rdm svg{width:18px;height:18px}
 body.bg-night .rwd{background:#141a1e;border-color:#2f4f5e}body.bg-night .rdq{color:#eaf2f6;border-color:#24323a}body.bg-night .rdq.on,body.bg-night .rdr{background:#1b252b}body.bg-night .rdr button{background:#24323a;color:#d2e5ee}
+
+/* اختبار الحفظ */
+.qt .jz button.on,.qtnb button.on{background:var(--g);color:#fff}
+.qts{width:100%;min-height:46px;border:1px solid var(--cb);border-radius:12px;background:var(--card);color:var(--tx);font-family:inherit;font-size:16px;padding:0 12px;margin:8px 0}
+.qtl{margin:12px 0 6px;color:var(--mu);font-size:14px}
+.qtnb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qtnb button{min-height:42px;border:0;border-radius:10px;background:var(--gt);color:var(--gd);font-family:inherit;font-size:16px}
+.qtgo{width:100%;margin-top:14px}
+.qtp{display:flex;justify-content:space-between;color:var(--mu);font-size:14px;margin:6px 0}
+.qtsr{text-align:center;color:var(--gd);font-size:17px;margin:8px 0}
+.qtc{color:var(--mu);font-size:14px}
+.qtt{font-family:var(--qf,AM);font-size:30px;line-height:2;text-align:center;background:var(--gt);border-radius:16px;padding:14px;margin:8px 0;color:var(--tx)}
+.qtr{color:#1a73c9}
+.qtb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.qtb .btn{display:flex;align-items:center;justify-content:center;gap:6px}.qtb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.qtb .qtx{background:#b3261e}
+.qtres{text-align:center;font-size:44px;color:var(--g);font-weight:bold;margin:10px 0}
+.qth{color:var(--mu);font-size:13px;margin-top:10px;text-align:center;line-height:1.7}
+.qt .lst .it{display:flex;justify-content:space-between;align-items:center;gap:10px}.qt .lst .it>span:first-child{flex:1;text-align:right}
