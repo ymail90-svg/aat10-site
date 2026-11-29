@@ -11,7 +11,7 @@ const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
 const LS = { get(k, d) { try { const v = localStorage.getItem('q10.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('q10.' + k, JSON.stringify(v)); } catch (e) {} } };
 // مخزن البيانات ثابت الاسم: لا يُحذف مع تحديثات البرمجة. وما تغيّر من الملفات يُعرف ببصمته في data/ver.json (يكتبها سكربت النشر)،
 // فلا يُعاد تنزيل ملف إلا إذا تغيّرت بصمته.
-const CACHE = 'q10-data-v86';
+const CACHE = 'q10-data-v87';
 let DV = null; const DVS = LS.get('dv', {}); // البصمات المنشورة، وبصمة كل ملف محفوظ في الجهاز
 const verP = (async () => { try { const r = await fetch('data/ver.json', { cache: 'no-cache' }); if (r.ok) DV = await r.json(); } catch (e) {} })();
 const dvSet = (url) => { if (DV && DV[url] && DVS[url] !== DV[url]) { DVS[url] = DV[url]; LS.set('dv', DVS); } };
@@ -417,13 +417,23 @@ function pageHafsLines(p, L) {
   return h + '</div><div class="pnum">' + ar(p) + '</div>';
 }
 // وزن الصفحة كالمطبوع: حجم واحد للخط يجعل أطول سطر يملأ عرض الصفحة، و١٥ سطرًا متساوية الارتفاع
+const FIT_REF = {};
 function fitLines(root) {
   (root || document).querySelectorAll('.lines').forEach((box) => {
     const W = box.clientWidth; if (!W) return;
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
-    let mx = 0; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { mx = Math.max(mx, t.getBoundingClientRect().width); });
-    if (!mx) box.querySelectorAll('.lt').forEach((t) => { mx = Math.max(mx, t.getBoundingClientRect().width); });
+    const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.getBoundingClientRect().width); });
+      if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.getBoundingClientRect().width); }); return m; };
+    let mx = widest(box);
     box.classList.remove('measure');
+    // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
+    if (st.page === 1 && box.closest('#page') && B.lines && B.lines[SET.layout]) {
+      const ck = SET.layout + '|' + W;
+      if (!(ck in FIT_REF)) { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
+        tmp.innerHTML = pageHafsLines(2, B.lines[SET.layout][1]); box.parentNode.appendChild(tmp); const b2 = tmp.querySelector('.lines');
+        if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
+      mx = Math.max(mx, FIT_REF[ck] || 0);
+    }
     const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W)));
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
   });
