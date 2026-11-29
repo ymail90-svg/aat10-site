@@ -193,7 +193,7 @@ body.bg-night .modes{background:#0b1013}body.bg-night .modes button.on{backgroun
 .swbg{position:absolute;inset:0;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 18px;font-size:16px;font-weight:bold}
 .swr .opt.sw{position:relative;background:#fff;border-top:0;touch-action:pan-y}
 body.bg-night .swr .opt.sw{background:#141a1e}
-.n.shw{position:relative}.n.shw::after{content:'';position:absolute;top:-2px;inset-inline-end:-2px;width:7px;height:7px;border-radius:50%;background:#c9a24f;box-shadow:0 0 0 1.5px var(--pg)}
+.n.shw{position:relative}.n.shw::after{content:'';position:absolute;top:-4px;inset-inline-end:-4px;width:10px;height:10px;border-radius:50%;background:#1a73c9;box-shadow:0 0 0 2px var(--pg)}
 .shw .shi{border-top:1px solid var(--ln);padding:10px 14px}
 .shw-w{font-family:var(--qf,AM);font-size:22px;color:#c0161b;margin-bottom:4px}
 .shr{font-size:14px;line-height:1.7;color:var(--mu)}.shr b{color:var(--tx)}.shr.me{background:var(--gl);border-radius:8px;padding:2px 6px;color:var(--tx)}
