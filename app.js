@@ -1059,7 +1059,7 @@ $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; i
 let RWQ = null; // القارئ المفتوح في القائمة
 async function rwDrop() {
   const d = $('rwDrop'), cur = RWS.get(RWV.id) || {}; if (RWQ === null) RWQ = cur.q || '';
-  let h = '';
+  let h = '<button class="rdx rdhafs" data-rdhafs><b>↩ العودة إلى مصحف حفص فقط</b></button>';
   for (const r of REG.extra || []) { const m = r.title.match(/^(.*?)\s*\((.*)\)$/); h += '<button class="rdx' + (r.id === RWV.id ? ' sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(m ? m[1] : r.title) + '</b>' + (m ? '<small>' + esc(m[2]) + '</small>' : '') + '</button>'; }
   for (const q of REG.qurra) {
     const o = q.q === RWQ, has = q.r.some((r) => r.id === RWV.id);
@@ -1083,6 +1083,7 @@ $('bRw').onclick = () => { if ($('rwDrop').classList.contains('show')) rwDropClo
 $('rwDrop').addEventListener('click', (e) => {
   const q = e.target.closest('[data-rdq]'); if (q) { RWQ = RWQ === q.dataset.rdq ? '' : q.dataset.rdq; const y = $('rwDrop').scrollTop; return rwDrop().then(() => { $('rwDrop').scrollTop = y; }); }
   const r = e.target.closest('[data-rwd]'); if (r) { rwDropClose(); return openRw(r.dataset.rwd); }
+  if (e.target.closest('[data-rdhafs]')) { rwDropClose(); return setQir(false); }
   if (e.target.closest('[data-rdmore]')) { rwDropClose(); sheetRiwayat(); }
 });
 // اللمس خارج القائمة يغلقها فقط
