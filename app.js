@@ -696,6 +696,7 @@ function bindPairControls() {
   if ($('stopPair')) $('stopPair').onclick = () => { compareId = ''; LS.set('farshComparison',''); closeSheet(); render(); };
 }
 $('topFarsh').onclick = () => sheetIndex('farsh');
+$('bTools').onclick = () => { const on = document.body.classList.toggle('botOn'); $('bTools').classList.toggle('on', on); $('bTools').setAttribute('aria-expanded', on); };
 function render() {
   document.body.dataset.reader = RWV.id;
   document.body.classList.toggle('susi-script', RWV.id === 'susi');

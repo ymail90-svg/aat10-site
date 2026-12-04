@@ -417,7 +417,7 @@ body.hafs-v22 #pages{--qf:HafsV22,AM,serif}
 .tabs.t4:has([data-tab="farsh"]){display:flex;flex-wrap:wrap}
 
 body.hafs-v22 #pages .quran-marks{font-family:AmiriQuran,AM,serif}
-#modes{grid-template-columns:auto auto auto auto repeat(3,minmax(0,1fr)) auto auto;align-items:center}
+#modes{grid-template-columns:auto auto auto auto auto repeat(3,minmax(0,1fr)) auto auto;align-items:center}
 #modes #topFarsh{max-width:5em;line-height:1.1;padding:3px}
 @media(max-width:480px){#modes{gap:1px}#modes button{font-size:13px;min-width:0;padding-inline:2px}#modes svg{width:19px}}
 #readingLayout:has(#pairMargin:not([hidden])){display:grid;grid-template-columns:clamp(84px,22vw,200px) minmax(0,1fr);max-width:920px;margin:auto;align-items:start}
@@ -461,3 +461,7 @@ body[data-reader=bazzi] #pages,body[data-reader=bazzi] #sheet .res,body[data-rea
 @font-face{font-family:WardanLowWaw;src:url('fonts/wardan-low-waw.ttf') format('truetype')}.wardanLowWaw{font-family:WardanLowWaw,serif}
 
 .sampleWitness{border:none;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+
+/* أدوات الاستماع والتنقل: مخفية حتى يطلبها القارئ من زر «أدوات» في الشريط العلوي */
+body:not(.botOn) .bot{display:none}
+body:not(.botOn) .below{margin-bottom:24px!important}
