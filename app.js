@@ -1009,8 +1009,8 @@ function sheetMenu() { sheetBack = null;
   const sec = (id, title, body) => { const o = MENU_OPEN === id; return '<div class="acc' + (o ? ' on' : '') + '"><button class="acch" data-acc="' + id + '" aria-expanded="' + o + '"><span>' + title + '</span>' + ic(o ? IC.chD : IC.chL) + '</button>' + (o ? '<div class="accb">' + body + '</div>' : '') + '</div>'; };
   let h = '<div class="mn">' + head('القائمة');
   h += QIR ? '<button class="mcard" data-act="rw"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>القراءات العشر</b><small>اختيار الرواية وتنزيلها</small></span>' + ic(IC.chL) + '</button>'
-    + '<button class="mcard" data-act="hafs"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>مصحف حفص فقط</b><small>الخروج من مصحف القراءات</small></span>' + ic(IC.chL) + '</button>'
-    : '<button class="mcard" data-act="qir"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>مصحف القراءات العشر</b><small>الروايات والفرش والشواهد والمقارنة</small></span>' + ic(IC.chL) + '</button>';
+
+    : '';
   h += '<div class="mh2"><div class="mh2t"><b>الورد اليوم</b><span>' + ar(t.r.length) + ' صفحة اليوم</span></div><div class="mbar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="mpct">الختمة ' + ar(pct) + '٪</div>'
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>';
   h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['farsh', IC.star, 'الفرش'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
@@ -1059,7 +1059,7 @@ $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; i
 let RWQ = null; // القارئ المفتوح في القائمة
 async function rwDrop() {
   const d = $('rwDrop'), cur = RWS.get(RWV.id) || {}; if (RWQ === null) RWQ = cur.q || '';
-  let h = '<button class="rdx rdhafs" data-rdhafs><b>↩ العودة إلى مصحف حفص فقط</b></button>';
+  let h = '';
   for (const r of REG.extra || []) { const m = r.title.match(/^(.*?)\s*\((.*)\)$/); h += '<button class="rdx' + (r.id === RWV.id ? ' sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(m ? m[1] : r.title) + '</b>' + (m ? '<small>' + esc(m[2]) + '</small>' : '') + '</button>'; }
   for (const q of REG.qurra) {
     const o = q.q === RWQ, has = q.r.some((r) => r.id === RWV.id);
@@ -1083,7 +1083,6 @@ $('bRw').onclick = () => { if ($('rwDrop').classList.contains('show')) rwDropClo
 $('rwDrop').addEventListener('click', (e) => {
   const q = e.target.closest('[data-rdq]'); if (q) { RWQ = RWQ === q.dataset.rdq ? '' : q.dataset.rdq; const y = $('rwDrop').scrollTop; return rwDrop().then(() => { $('rwDrop').scrollTop = y; }); }
   const r = e.target.closest('[data-rwd]'); if (r) { rwDropClose(); return openRw(r.dataset.rwd); }
-  if (e.target.closest('[data-rdhafs]')) { rwDropClose(); return setQir(false); }
   if (e.target.closest('[data-rdmore]')) { rwDropClose(); sheetRiwayat(); }
 });
 // اللمس خارج القائمة يغلقها فقط
