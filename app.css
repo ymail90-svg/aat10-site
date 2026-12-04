@@ -420,8 +420,8 @@ body.hafs-v22 #pages .quran-marks{font-family:AmiriQuran,AM,serif}
 #modes{grid-template-columns:auto auto auto auto auto repeat(3,minmax(0,1fr)) auto auto;align-items:center}
 #modes #topFarsh{max-width:5em;line-height:1.1;padding:3px}
 @media(max-width:480px){#modes{gap:1px}#modes button{font-size:13px;min-width:0;padding-inline:2px}#modes svg{width:19px}}
-#readingLayout:has(#pairMargin:not([hidden])){display:grid;grid-template-columns:clamp(84px,22vw,200px) minmax(0,1fr);max-width:920px;margin:auto;align-items:start}
-#readingLayout #pages{min-width:0}
+#readingLayout:has(#pairMargin:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(84px,22vw,200px);max-width:920px;margin:auto;align-items:start}
+#readingLayout #pages{min-width:0;grid-column:1;grid-row:1}#readingLayout #pairMargin{grid-column:2;grid-row:1}
 #pairMargin{margin:8px 3px;padding:5px;border:1px solid var(--ln);background:var(--pg);color:var(--tx);border-radius:10px;font-size:12px;line-height:1.5;overflow-wrap:anywhere;max-height:76vh;overflow:auto;position:sticky;top:52px}
 #pairMargin strong,#pairControls label{display:block}
 #pairMargin article{border-top:1px solid var(--ln);padding-block:6px}
