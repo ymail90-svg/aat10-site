@@ -6,7 +6,8 @@ const $ = (id) => document.getElementById(id);
 const ar = (n) => String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MARK = /^[ۖ-ۜ۞۩]+$/u, QM = /^[ۖ-ۭ۞۩]+$/u;
-const qd = (t) => { t = t.replace(/ے/g, 'ى').replace(/ٞ/g, 'ࣱ').replace(/ٗ(?=[\u06D6-\u06ED]*$)/g, 'ࣰ').replace(/ٖ(?=[\u06D6-\u06ED]*$)/g, 'ࣲ'); return (typeof SET !== 'undefined' && SET.openTan && SET.font !== 'sys') ? t : t.replace(/ࣰ/g, 'ً').replace(/ࣱ/g, 'ٌ').replace(/ࣲ/g, 'ٍ'); };
+const sourceScript = id => ['susi', 'bazzi', 'qunbul'].includes(id);
+const qd = (t) => { if (sourceScript(RWV?.id)) return t; t = t.replace(/ے/g, 'ى').replace(/ٞ/g, 'ࣱ').replace(/ٗ(?=[\u06D6-\u06ED]*$)/g, 'ࣰ').replace(/ٖ(?=[\u06D6-\u06ED]*$)/g, 'ࣲ'); return (typeof SET !== 'undefined' && SET.openTan && SET.font !== 'sys') ? t : t.replace(/ࣰ/g, 'ً').replace(/ࣱ/g, 'ٌ').replace(/ࣲ/g, 'ٍ'); };
 const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
 const LS = { get(k, d) { try { const v = localStorage.getItem('q10.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('q10.' + k, JSON.stringify(v)); } catch (e) {} } };
 // مخزن البيانات ثابت الاسم: لا يُحذف مع تحديثات البرمجة. وما تغيّر من الملفات يُعرف ببصمته في data/ver.json (يكتبها سكربت النشر)،
@@ -73,23 +74,29 @@ const sCol = (id) => SCOL[id] || SKINDS.find((x) => x[0] === id)[2];
 const sName = (id) => SKINDS.find((x) => x[0] === id)[1];
 const stopAt = (k) => Object.keys(STOPS).find((id) => STOPS[id] && STOPS[id].k === k && STOPS[id].rw === RWV.id);
 // ===== شواهد الشاطبية والدرّة على الآية (تجربة: الفاتحة) =====
-const SHD = { verses: {}, ayat: {}, loc: {}, rules: null }, SHJ = new Set();
-// شواهد كل جزء في ملف مستقل يُحمَّل عند الوصول إليه
-async function loadShw(j) {
-  if (!j || SHJ.has(j)) return; SHJ.add(j);
-  try {
-    if (!SHD.rules) { const rj = await getJSON('data/shawahid/rules.json'); SHD.rules = rj.rules; Object.assign(SHD.verses, rj.verses); }
-    const d = await getJSON('data/shawahid/j' + String(j).padStart(2, '0') + '.json');
-    Object.assign(SHD.verses, d.verses); Object.assign(SHD.ayat, d.ayat);
-    for (const [m, mp] of Object.entries(d.loc || {})) Object.assign(SHD.loc[m] ||= {}, mp);
-    if (B.juzByPage[st.page - 1] === j && st.mode === 'show' && !$('sheet').classList.contains('show') && !pop.classList.contains('show')) render();
-  } catch (e) { SHJ.delete(j); }
+const SHD = { verses: {}, ayat: {}, loc: {}, rules: null }, SHJ = new Map();
+// Share the same request between background loading and a tap on a witness.
+function loadShw(j) {
+  if (!SHJ.has(j)) {
+    const part = 'data/shawahid/j' + String(j).padStart(2, '0') + '.json';
+    SHJ.set(j, Promise.all([
+      getJSON(part),
+      SHD.rules ? null : getJSON('data/shawahid/rules.json')
+    ]).then(([d, rules]) => {
+      if (rules) { SHD.rules = rules.rules; Object.assign(SHD.verses, rules.verses); }
+      Object.assign(SHD.verses, d.verses); Object.assign(SHD.ayat, d.ayat);
+      for (const [m, mp] of Object.entries(d.loc || {})) Object.assign(SHD.loc[m] ||= {}, mp);
+      if (B.juzByPage[st.page - 1] === j && st.mode === 'show' && !$('sheet').classList.contains('show') && !pop.classList.contains('show')) render();
+      return true;
+    }).catch(() => { SHJ.delete(j); return false; }));
+  }
+  return SHJ.get(j);
 }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
-const shwOf = (k) => {
+const shwOf = (k, kufi = false) => {
   if (!SHWON) return null;
-  const m = SHD.loc[RWV.mushaf], ks = m && k in m ? m[k] : [k];
+  const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = !kufi && m && k in m ? m[k] : [k];
   // الحكم المتكرر مخزَّن مرة واحدة في القواعد، والموضع يحمل رقم القاعدة وكلمته وترتيبه
   const L = ks.flatMap((x) => (SHD.ayat[x] || []).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e))); return L.length ? L : null;
 };
@@ -109,9 +116,12 @@ function shwHTML(k) {
   return '<div class="grp shw"><h3>شواهد الآية من الشاطبية والدرّة</h3>' + shwItems(L) + '<p class="note" style="padding:0 14px">مسودة لم يعتمدها المراجع العلمي بعد.</p></div>';
 }
 // شواهد الكلمة الملوّنة: المداخل التي فيها لفظها من شواهد آيتها، وإلا شواهد الآية كلها
-function shwWord(k, text) {
+function shwWord(k, text, kufi = false) {
   if (!SHWON) return '<p class="note">الشواهد مخفية. فعّلها من القائمة: القراءات والشواهد.</p>';
-  const L = shwOf(k); if (!L) return '<p class="note">لا شاهد لهذا الموضع بعد.</p>';
+  const L = shwOf(k, kufi); if (!L) return '<p class="note">لا شاهد لهذا الموضع بعد.</p>';
+  if (!text) return shwItems(L);
+  const exact = L.filter(entry => entry.w === text);
+  if (exact.length) return shwItems(exact);
   const ws = new Set(text.split(/\s+/).map(skel).filter((x) => x.length > 1));
   const hit = L.filter((x) => String(x.w).split(/[\s،,()….]+/).some((q) => ws.has(skel(q))));
   return hit.length ? shwItems(hit) : '<p class="note">لا شاهد على هذه الكلمة نفسها؛ هذه شواهد الآية:</p>' + shwItems(L);
@@ -288,16 +298,21 @@ const stopsHTML = () => { let h = '<div class="grp"><h3>مواقف القراء�
   return h + '</div>'; };
 const isFocus = (ids) => { const f = RWV.focus; return !f || ids.some((i) => f.some((n) => M.sites[i].r.includes(n))); };
 
+// Keep each base letter and its combining marks in one shaping font.
+function markedWord(tk, html = esc(tk)) {
+  if (!/[آ۟۠ۥۦࣰࣱࣲ۬]/u.test(tk)) return html;
+  return '<span class="quran-marks">' + html + '</span>';
+}
 function dots(tk, mm) {
-  if (!mm || tk[mm[0]] !== mm[1]) return esc(tk);
+  if (!mm || tk[mm[0]] !== mm[1]) return markedWord(tk);
   const i = mm[0]; let j = i + 1; while (j < tk.length && /[ً-ٰٟۖ-ۭ]/.test(tk[j])) j++;
-  return esc(tk.slice(0, i)) + '<span class="dt' + (mm[2] & 1 ? ' i' : '') + (mm[2] & 2 ? ' t' : '') + '">' + esc(tk.slice(i, j)) + '</span>' + esc(tk.slice(j));
+  return markedWord(tk, esc(tk.slice(0, i)) + '<span class="dt' + (mm[2] & 1 ? ' i' : '') + (mm[2] & 2 ? ' t' : '') + '">' + esc(tk.slice(i, j)) + '</span>' + esc(tk.slice(j)));
 }
 const hidSpan = (key, inner, num) => { const m = st.marks.get(key); return '<span class="hid' + (m === 'mistake' ? ' err' : m === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + inner + '</span>' + num; };
 
 function pageHafs(p) {
   const from = pageFirst[p - 1], to = p < 604 ? pageFirst[p] : B.ayahs.length;
-  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + RWV.n + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div>';
+  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div>';
   let txt = ''; const flush = () => { if (txt) { h += '<div class="tx">' + txt + '</div>'; txt = ''; } };
   for (let i = from; i < to; i++) {
     const [s, a, t] = B.ayahs[i]; const key = s + ':' + a; const toks = t.split(' '); let w = ayahStart[i];
@@ -306,11 +321,11 @@ function pageHafs(p) {
       if (s === 1) { const b = toks.splice(0, 4); w += 4; h += '<div class="bsm">' + esc(b.join(' ')) + ' ' + nSp(1, 1) + '</div>'; if (!toks.length) continue; } }
     const num = ' ' + nSp(s, a) + ' ';
     if (isHidden(key)) { const pn = st.part && st.part.key === key ? st.part.n : 0; let c = 0, cut = 0; if (pn) for (let x = 0; x < toks.length; x++) { if (!MARK.test(toks[x])) { if (c === pn) break; c++; } cut = x + 1; }
-      txt += (cut ? esc(toks.slice(0, cut).join(' ')) + ' ' : '') + (cut < toks.length ? hidSpan(key, esc(toks.slice(cut).join(' ')), num) : num); continue; }
+      txt += (cut ? toks.slice(0, cut).map(t => markedWord(t)).join(' ') + ' ' : '') + (cut < toks.length ? hidSpan(key, toks.slice(cut).map(t => markedWord(t)).join(' '), num) : num); continue; }
     const parts = [];
     for (const tk of toks) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      if (RWV.plain) { parts.push(esc(tk)); w++; continue; }
+      if (RWV.plain) { parts.push(plainFarsh(tk, w, key)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
       parts.push(ss ? '<span class="v' + (approvedAll(B, ss) ? ' ok' : '') + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : (uu || mm) ? '<span class="u' + tq + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : body); w++;
     }
@@ -320,20 +335,31 @@ function pageHafs(p) {
   return h + '<div class="pnum">' + ar(p) + '</div>';
 }
 
+// علامة الوصل النقطية في المتن المستورد. تبقى علامات تسهيل الهمز في النص المعروض.
+function hideWaslDot(text) {
+  if (RWV.mushaf === 'sila' || RWV.id === 'susi') {
+    return text.replace(/(ا[َُِ]|[ࡱࡲࡵ])۬/gu, '$1');
+  }
+  return text;
+}
+
 // كلمة من مصحف الرواية بتلوينها وعلاماتها (تُستعمل في الصفحات كلها وفي صفحة الفاتحة)
 function mTok(tk, w, key, hidden) {
       const ss = M.ws[w];
       const mm = !hidden && RWV.id === 'qalun' && M.im ? M.im[w] : null;
-      const body = dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm);
+      const body = hideWaslDot(sourceScript(RWV.id) ? esc(tk) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
       const skW = (w, body) => (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w))) ? '<span class="skw">' + '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' + body + '</span>' : body;
-      return (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
+      const html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
         : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
+      if (hidden || ss || SET.tap !== 'one') return html;
+      const entries = wordFarshEntries(key, tk);
+      return entries.length ? '<button class="plainFarsh" data-farsh-word="' + esc(tk) + '" data-k="' + key + '">' + html + '</button>' : html;
 }
 // الفاتحة في كل المصاحف على هيئة صفحة حفص: الترويسة نفسها وتقسيم الأسطر نفسه، ولكل رواية نصها وعدّ آياتها
 function pageM1() {
   const L = B.lines[SET.layout][0], starts = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]);
   const words = [], add = (h) => words.push(h), tail = (h) => { if (words.length) words[words.length - 1] += ' ' + h; };
-  if (!M.fatihaBsm && M.bsm) M.bsm.split(' ').filter((x) => x && !QM.test(x)).forEach((x) => add(esc(qd(x))));
+  if (!M.fatihaBsm && M.bsm) M.bsm.split(' ').filter((x) => x && !QM.test(x)).forEach((x) => add(esc(hideWaslDot(qd(x)))));
   for (let i = 0; i < M.ayahs.length && M.ayahs[i][0] === 1; i++) {
     const [s, a, t] = M.ayahs[i], key = s + ':' + a, hidden = isHidden(key); let w = qStart[i];
     const m = st.marks.get(key), cls = 'hid' + (m === 'mistake' ? ' err' : m === 'hesitation' ? ' hes' : '');
@@ -345,20 +371,20 @@ function pageM1() {
     tail(nSp(s, a));
   }
   if (words.length !== (starts.length ? 29 : -1)) return null;
-  let h = '<div class="hd"><span hidden>' + B.suras[0].name + '</span><span class="rw">' + RWV.n + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines"><div class="sur"><span>سُورَةُ ' + B.suras[0].name + '</span></div>';
+  let h = '<div class="hd"><span hidden>' + B.suras[0].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines"><div class="sur"><span>سُورَةُ ' + B.suras[0].name + '</span></div>';
   starts.forEach((a, k) => { const b = k + 1 < starts.length ? starts[k + 1] : words.length; h += '<div class="ln c"><span class="lt">' + words.slice(a, b).join(' ') + '</span></div>'; });
   return h + '</div><div class="pnum">' + ar(1) + '</div>';
 }
 function pageM(p) {
   if (p === 1 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageM1(); if (h) return h; }
   const from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
-  let h = '<div class="hd"><span hidden>' + B.suras[M.ayahs[a0][0] - 1].name + '</span><span class="rw">' + RWV.n + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div>';
+  let h = '<div class="hd"><span hidden>' + B.suras[M.ayahs[a0][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div>';
   let txt = ''; const flush = () => { if (txt) { h += '<div class="tx">' + txt + '</div>'; txt = ''; } };
   for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) {
     const [s, a, t] = M.ayahs[i]; const key = s + ':' + a; let w = qStart[i]; const toks = t.split(' ');
     let nw = 0; for (const tk of toks) if (!QM.test(tk)) nw++;
     const endsHere = qStart[i] + nw <= to;
-    if (a === 1 && w >= from) { flush(); h += '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>'; if (s !== 9 && M.bsm && !(s === 1 && M.fatihaBsm)) h += '<div class="bsm">' + esc(M.bsm) + '</div>'; }
+    if (a === 1 && w >= from) { flush(); h += '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>'; if (s !== 9 && M.bsm && !(s === 1 && M.fatihaBsm)) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; }
     const hidden = isHidden(key), parts = [];
     // نص تنزيل يضم البسملة إلى أول آية من كل سورة، والبسملة معروضة في رأس السورة؛ فلا تُكرَّر
     let skipB = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0;
@@ -396,7 +422,8 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      if (RWV.plain || hid) h = esc(tk);
+      if (hid) h = markedWord(tk);
+      else if (RWV.plain) h = plainFarsh(tk, w, key);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
         h = ss ? '<span class="v' + (approvedAll(B, ss) ? ' ok' : '') + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : (uu || mm) ? '<span class="u' + tq + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : body; }
       if (hid) h = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + h + '</span>';
@@ -405,7 +432,7 @@ function pageHafsLines(p, L) {
     });
   }
   const starts = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]);
-  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + RWV.n + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines">';
+  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines">';
   let k = 0;
   for (const x of L) {
     if (x[0] === 's') { h += '<div class="sur"><span>سُورَةُ ' + B.suras[x[1] - 1].name + '</span></div>'; continue; }
@@ -427,7 +454,7 @@ function fitLines(root) {
     let mx = widest(box);
     box.classList.remove('measure');
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
-    if (st.page === 1 && box.closest('#page') && B.lines && B.lines[SET.layout]) {
+    if (st.page === 1 && !box.classList.contains('sampleText') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
       const ck = SET.layout + '|' + W;
       if (!(ck in FIT_REF)) { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
         tmp.innerHTML = pageHafsLines(2, B.lines[SET.layout][1]); box.parentNode.appendChild(tmp); const b2 = tmp.querySelector('.lines');
@@ -440,7 +467,135 @@ function fitLines(root) {
 }
 addEventListener('resize', () => fitLines());
 if (document.fonts) { document.fonts.ready.then(() => fitLines()); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => fitLines()); }
-const pageHTML = (p) => (RWV.mushaf !== 'base' ? pageM(p) : !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout] ? pageHafsLines(p, B.lines[SET.layout][p - 1]) : pageHafs(p));
+const printedEditions = {
+  ibnwardan: 'https://www.bhr-q.com/media/attachments/qran/08/ebn-wardan.pdf',
+  ibnjammaz: 'https://www.bhr-q.com/media/attachments/qran/08/ebn-jamaz.pdf'
+};
+let useMarginView = true;
+const usingPrint = () => printedEditions[RWV.id] && !useMarginView && st.mode !== 'mem';
+// إحداثيات مواضع الفاتحة على صفحتي الطبعتين، مقيسة على صورة بعرض 380 وارتفاع 484.
+const printedFatiha = [
+  [132,196,33,24,'1:4',0,'ملك'], [224,252,47,26,'1:6',0,'الصراط'],
+  [125,252,33,26,'1:7',0,'صراط'], [205,282,45,31,'1:7',1,'عليهم'],
+  [71,282,44,31,'1:7',1,'عليهم']
+];
+function printedPage(p) {
+  const spots = p === 1 ? printedFatiha.map(([x,y,w,h,key,index,label]) =>
+    '<button class="printSpot" data-print-key="' + key + '" data-print-index="' + index +
+    '" aria-label="أوجه ' + label + '" style="left:' + x/380*100 + '%;top:' + y/484*100 +
+    '%;width:' + w/380*100 + '%;height:' + h/484*100 + '%"></button>').join('') : '';
+  return '<div class="printTitle">رواية ' + esc(RWV.n) + ' عن أبي جعفر · طريق الدُّرّة</div>' +
+    '<div class="printCanvas"><img class="editionPage" src="prints/' + RWV.id + '/' + p + '.webp" alt="مصحف ' + esc(RWV.n) + '، الصفحة ' + ar(p) + '">' +
+    spots + '</div><button class="btn" data-print-farsh>فرش الصفحة ' + ar(p) + '</button><div class="pnum">' + ar(p) + '</div>';
+}
+function printedKeys(page) {
+  const start = n => ayahIdx.get(B.pageStarts[n - 1].join(':'));
+  return B.ayahs.slice(start(page), page === 604 ? B.ayahs.length : start(page + 1)).map(([s,a]) => s + ':' + a);
+}
+function pairData() {
+  return pairsPromise ||= getJSON('data/farsh-pairs.json').catch(error => { pairsPromise = null; throw error; });
+}
+async function openKufiWitness(key, word, faces, back) {
+  const [s, a] = key.split(':');
+  sheetBack = back;
+  const heading = head('شواهد القراءات') + '<p class="note">' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + '</p>';
+  const waiting = '<div id="kufiWitnessLoading">جارٍ تحميل الشاهد…</div>';
+  openSheet(heading + witnessTabs(faces, waiting, faces ? 'v' : 's') + '<p class="note">قيد المراجعة العلمية.</p>');
+  const marker = $('kufiWitnessLoading');
+  async function load() {
+    marker.textContent = 'جارٍ تحميل الشاهد…';
+    const loaded = await loadShw(juzOf(ayahIdx.get(key)));
+    if (!marker.isConnected) return;
+    if (loaded) marker.innerHTML = shwWord(key, word, true);
+    else {
+      marker.innerHTML = '<button class="btn">تعذّر تحميل الشاهد. أعد المحاولة</button>';
+      marker.firstElementChild.onclick = load;
+    }
+  }
+  await load();
+}
+
+async function printedFarsh(key, index) {
+  const page = st.page, rawi = RWV.id;
+  sheetBack = null;
+  openSheet(head('فرش الصفحة ' + ar(page)) + '<div id="printLoading">جارٍ التحميل…</div>');
+  const marker = $('printLoading');
+  const current = () => marker.isConnected && $('sheet').classList.contains('show') && st.page === page && RWV.id === rawi;
+  try {
+    const data = await pairData();
+    if (!current()) return;
+    if (key) {
+      const [word, groups] = data.ayat[key][index];
+      await openKufiWitness(key, word, shwItems([{w:word, r:groups}]), () => printedFarsh());
+      return;
+    }
+    const rows = [];
+    for (const k of printedKeys(page)) {
+      const [s,a] = k.split(':');
+      (data.ayat[k] || []).forEach(([word,groups],i) => {
+        const faces = groups.filter(([,ids]) => ids.includes(rawi)).map(([face]) => face);
+        rows.push('<button class="printEntry" data-print-key="' + k + '" data-print-index="' + i + '"><small>' +
+          esc(B.suras[s-1].name) + ' · ' + ar(a) + '</small><b>' + esc(word) + '</b><span>' +
+          esc(RWV.n) + ' · ' + esc(faces.join(' / ') || 'لم يُسجّل وجه لهذا الموضع') + '</span></button>');
+      });
+    }
+    openSheet(head('فرش الصفحة ' + ar(page)) + '<p class="note">رواية ' + esc(RWV.n) +
+      ' · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا مواضع مسجّلة في فهرس هذه الصفحة.</p>'));
+  } catch { if (current()) marker.innerHTML = '<button class="btn" data-print-farsh>تعذّر التحميل. أعد المحاولة</button>'; }
+}
+function sampleAt(page) { return jaafarSamples[RWV.id]?.[page - 1]; }
+function sampleCoverage(id) {
+  const pages = Object.keys(jaafarSamples[id] || []).map(Number).map(i => i + 1);
+  const ranges = [];
+  for (const page of pages) {
+    const last = ranges[ranges.length - 1];
+    if (last && page === last[1] + 1) last[1] = page;
+    else ranges.push([page, page]);
+  }
+  return ranges.map(([first, last]) => first === last ? ar(first) : ar(first) + '–' + ar(last)).join('، ');
+}
+function sampleSakt(word) {
+  // Keep the encoded word for selection, and lay out the signs separately above its letters.
+  return '<span class="sampleSakt"><span class="saktOriginal">' + esc(word) + '</span>' +
+    '<span class="saktVisual" aria-hidden="true" data-letters="' + esc(word.replace(/ۜ/g, '')) +
+    '"><span class="saktSigns">' + '<i></i>'.repeat((word.match(/ۜ/g) || []).length) + '</span></span></span>';
+}
+function samplePage(page) {
+  const rows = sampleAt(page);
+  const [surah,start] = B.pageStarts[page - 1];
+  const link = {...wardanFarshLinks,'1:4':{0:0},'1:6':{1:0},'1:7':{0:0,3:2,6:2},'2:1':{0:0},'2:9':{5:0},'2:10':{11:0}};
+  const words = [];
+  rows.forEach((verse,i) => {
+    const key = surah + ':' + (start + i);
+    let pos = -1;
+    verse.split(' ').forEach((word,w) => {
+      if (MARK.test(word)) { words[words.length - 1] += ' ' + esc(word); return; }
+      pos++;
+      const entry = link[key]?.[pos];
+      const display = w === 0 && (word.match(/ۜ/g) || []).length > 1 ? sampleSakt(word) : esc(word).replace(/اِ࣓/g, '<span class="wardanLowWaw">$&</span>');
+      const next = verse.split(' ').slice(w+1).find(t => !MARK.test(t)) || '';
+      const meta = ' data-sample-key="' + key + '" data-pos="' + pos + '" data-next="' + esc(next) + '"';
+      words.push(entry === undefined ? '<span' + meta + '>' + display + '</span>' : '<span' + meta + ' role="button" tabindex="0" class="sampleWord" data-print-key="' +
+        key + '" data-print-index="' + entry + '">' + display + '</span>');
+    });
+    words[words.length - 1] += ' <button class="n sampleWitness" data-sample-witness="' + key + '" aria-label="شواهد الآية ' + ar(start + i) + '">' + ayn(start + i) + '</button>';
+  });
+  // عدد كلمات كل سطر في صفحتي الطبعة. علامات الوقف وأرقام الآيات تتبع الكلمة.
+  const lengths = page === 1 ? [4,4,5,5,5,4,2] : page === 2 ? [7,6,7,8,6,2] : wardanLineLengths[page] || [9,9,7,9,8,8,9,8,9,10,9,10,8,7,7];
+  let offset = 0;
+  const lines = lengths.map(count => {
+    const line = words.slice(offset, offset + count);
+    offset += count;
+    return '<div class="ln c"><span class="lt">' + line.join(' ') + '</span></div>';
+  });
+  return '<div class="printTitle">' + esc(RWV.n) + ' عن أبي جعفر · تفريغ قيد المراجعة</div>' + (start === 1 ? '<div class="sur"><span>سورة ' + esc(B.suras[surah - 1].name) + '</span></div>' : '') + (start === 1 && surah !== 1 && surah !== 9 ? '<div class="bsm">' + esc(sampleAt(1)[0]) + '</div>' : '') +
+    '<div class="lines sampleText">' + lines.join(' ') + '</div><button class="btn" data-sample-copy>نسخ نص الصفحة</button> ' +
+    '<button class="btn" data-print-farsh>فرش الصفحة</button>';
+}
+document.addEventListener('keydown',e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sampleWord, .differs[data-sample-key][role=button]')) { e.preventDefault(); e.target.click(); }
+});
+const pageHTML = (p) => usingPrint() ? printedPage(p) : sampleAt(p) && st.mode === 'show' ? samplePage(p) : (RWV.mushaf !== 'base' ? pageM(p) : !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout] ? pageHafsLines(p, B.lines[SET.layout][p - 1]) : pageHafs(p));
 function pageKeys() {
   const k = [];
   if (RWV.mushaf === 'base') { const from = pageFirst[st.page - 1], to = st.page < 604 ? pageFirst[st.page] : B.ayahs.length; for (let i = from; i < to; i++) k.push(B.ayahs[i][0] + ':' + B.ayahs[i][1]); }
@@ -450,10 +605,94 @@ function pageKeys() {
 function firstSura(p) { return RWV.mushaf === 'base' ? B.ayahs[pageFirst[p - 1]][0] : M.ayahs[qAyahAt(M.pages[p - 1])][0]; }
 
 // ===== العرض =====
+let compareId = LS.get('farshComparison', '');
+let pairsPromise;
+const narratorName = r => r.n + ' عن ' + r.q;
+function differentFaces(groups, first, second) {
+  const faces = id => [...new Set(groups.filter(([, ids]) => ids.includes(id)).map(([face]) => face))].sort();
+  const a = faces(first), b = faces(second);
+  return a.length && b.length && JSON.stringify(a) !== JSON.stringify(b) ? [a.join(' / '), b.join(' / ')] : null;
+}
+async function markSampleDifferences() {
+  const words = $('page').querySelectorAll('[data-sample-key]');
+  if (!words.length) return;
+  const first = RWV.id, second = compareId !== first && RWS.has(compareId) ? compareId : 'hafs';
+  const [data, witnesses] = await Promise.all([pairData(), getJSON('data/shawahid/j' + String(juzOf(ayahIdx.get(B.pageStarts[st.page - 1].join(':')))).padStart(2, '0') + '.json')]).catch(() => []);
+  if (!data) return;
+  for (const word of words) {
+    const {sampleKey:key, pos, printIndex, next} = word.dataset;
+    const entry = data.ayat[key]?.[printIndex];
+    const rules = witnesses.ayat[key] || [];
+    const text = word.textContent;
+    let differs = entry && differentFaces(entry[1], first, second);
+    if (/مُۥ$/.test(text)) {
+      const bothUseSila = ['ibnwardan','ibnjammaz','bazzi','qunbul'].includes(second) ||
+        (second === 'warsh' && /^[أإءآ]/.test(next));
+      differs ||= !bothUseSila;
+    }
+    differs ||= rules.some(r => ['g2','g4','g5','qila','g1'].includes(r.rule) &&
+      r.p === Number(pos) && r.r && differentFaces(r.r,first,second));
+    if (second === 'hafs') {
+      differs ||= (key === '2:13' && text.startsWith('اࣳ')) || (key === '2:14' && text === 'مُسْتَهْزُونَ');
+    }
+    word.classList.toggle('differs', !!differs);
+    if (printIndex === undefined) {
+      if (differs) { word.setAttribute('role', 'button'); word.tabIndex = 0; }
+      else { word.removeAttribute('role'); word.removeAttribute('tabindex'); }
+    }
+  }
+}
+let marginRevision = 0;
+async function updatePairMargin() {
+  const revision = ++marginRevision, panel = $('pairMargin'), other = RWS.get(compareId);
+  panel.hidden = !(other && RWV.q && RWV.id !== other.id && st.mode === 'show');
+  if (panel.hidden) return;
+  panel.textContent = 'تحميل الفرش…';
+  try {
+    const data = await pairData();
+    if (revision !== marginRevision) return;
+    const rows = [], seen = new Set(), mapping = (sourceScript(RWV.id) ? M.hafsMap : data.loc[RWV.mushaf]) || {};
+    for (const local of ((usingPrint() || sampleAt(st.page)) ? printedKeys(st.page) : pageKeys())) {
+      for (const k of ((usingPrint() || sampleAt(st.page)) ? [local] : mapping[local] || [local])) {
+        if (seen.has(k)) continue;
+        seen.add(k);
+        for (const [word, groups] of data.ayat[k] || []) {
+          const pair = differentFaces(groups, RWV.id, other.id);
+          if (pair) rows.push('<article><small>' + esc(B.suras[Number(local.split(':')[0])-1].name) + ' · ' + ar(local.split(':')[1]) + '</small><strong>' + esc(word) + '</strong>' +
+            [RWV, other].map((r,i) => '<div class="pair-' + (i === 0 ? 'first' : 'second') + '"><b>' + esc(r.n) + (r.baseReader && !printedEditions[r.id] ? ' (بالهامش)' : '') + '</b> ' + esc(pair[i]) + '</div>').join('') + '</article>');
+        }
+      }
+    }
+    panel.innerHTML = '<button id="editPair">تغيير المقارنة</button><p><span class="pair-first">' + esc(narratorName(RWV)) + '</span><br><span class="pair-second">' + esc(narratorName(other)) + '</span></p>' + (rows.join('') || '<p>لا خلاف مسجّل في فرش هذه الصفحة.</p>');
+    $('editPair').onclick = () => sheetIndex('farsh');
+  } catch { if (revision === marginRevision) panel.textContent = 'تعذّر تحميل بيانات المقارنة.'; }
+}
+function pairControls() {
+  const options = selected => [...RWS.values()].filter(r => r.q && r.status === 'ready').map(r =>
+    '<option value="' + esc(r.id) + '"' + (r.id === selected ? ' selected' : '') + '>' + esc(narratorName(r)) + '</option>').join('');
+  return '<fieldset id="pairControls"><legend>مقارنة فرش الصفحة</legend><label>رواية الصفحة<select id="pairFirst">' + options(RWV.q ? RWV.id : 'hafs') +
+    '</select></label><label>قارن مع<select id="pairSecond"><option value="">اختر الرواية</option>' + options(compareId) +
+    '</select></label><button id="applyPair">عرض في يمين الصفحة</button>' + (compareId ? '<button id="stopPair">إيقاف المقارنة</button>' : '') + '</fieldset>';
+}
+function bindPairControls() {
+  $('applyPair').onclick = async () => {
+    const first = $('pairFirst').value, second = $('pairSecond').value;
+    if (!second || first === second) return toast('اختر روايتين مختلفتين');
+    if (RWV.id !== first) { await openRw(first); if (RWV.id !== first) return; }
+    if (printedEditions[first]) useMarginView = true;
+    compareId = second; LS.set('farshComparison', second); closeSheet(); setMode('show');
+  };
+  if ($('stopPair')) $('stopPair').onclick = () => { compareId = ''; LS.set('farshComparison',''); closeSheet(); render(); };
+}
+$('topFarsh').onclick = () => sheetIndex('farsh');
 function render() {
+  document.body.dataset.reader = RWV.id;
+  document.body.classList.toggle('susi-script', RWV.id === 'susi');
+  document.body.classList.toggle('hafs-v22', SET.font === 'HafsV22');
   closePop();
+  updatePairMargin();
   if (st.mode === 'tj') return renderTj();
-  $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines();
+  $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); markSampleDifferences();
   const s = firstSura(st.page);
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
@@ -462,6 +701,12 @@ function render() {
   const usul = RWV.plain ? '' : RWV.mushaf === 'base' ? (B.usul[st.page] ? '<button class="usb" id="usb">أصول الصفحة</button>' : '') : (M.usul && M.usul.length ? '<button class="usb" id="qusb">' + esc(M.usulTitle || 'تعريف المصحف') + '</button>' : '');
   const foot = RWV.plain ? 'المرجع: مشروع تنزيل' : RWV.mushaf === 'base' ? 'المرجع: مشروع تنزيل ومصحف الراجح' : M.foot || '';
   $('below').innerHTML = usul + '<div class="ft"><span>' + esc(foot) + '</span><span class="dr">مسودة — تحتاج اعتماد المراجع</span></div>';
+  if (printedEditions[RWV.id] && st.mode === 'show') {
+    const toggle = '<button class="btn" id="togglePrint">' + (usingPrint() ? (sampleAt(st.page) ? 'العودة إلى النص الرقمي' : 'العودة إلى الفرش على متن قالون') : 'مرجع للمقابلة · طبعة ' + esc(RWV.n) + ' المصوّرة') + '</button>';
+    if (usingPrint() || sampleAt(st.page)) $('below').innerHTML = '<a href="' + printedEditions[RWV.id] + '" target="_blank" rel="noopener">أصل الطبعة · السلسلة الفراتية</a>';
+    $('below').insertAdjacentHTML('afterbegin', toggle);
+    $('togglePrint').onclick = () => { useMarginView = !useMarginView; render(); };
+  }
   LS.set('page', st.page); track(); markUI(); pushRecent(); decoratePage(); { const j = B.juzByPage[st.page - 1]; loadShw(j); if (j < 30) loadShw(j + 1); if (j > 1) loadShw(j - 1); } if (!$('aud')) audInit(); audRw(); audSync(); audMark();
 }
 function go(p) { if (p < 1 || p > 604) return; if (typeof VZ !== 'undefined' && VZ.on) vStop(''); st.page = p; st.last = null; st.revealed.clear(); st.part = null; render(); scrollTo(0, 0); }
@@ -719,9 +964,9 @@ async function sheetRiwayat() {
   for (const q of REG.qurra) {
     h += '<div class="qrow"><b>' + esc(q.q) + '</b>';
     for (const r of q.r) {
-      if (r.status !== 'ready') { h += '<button class="rbtn off" disabled><span class="rn"><b>' + esc(r.n) + '</b><small>قريبًا</small></span></button>'; continue; }
+      if (r.status !== 'ready') { h += '<button class="rbtn off" disabled><span class="rn"><b>' + esc(r.n) + (printedEditions[r.id] ? ' (النص الرقمي ص ' + sampleCoverage(r.id) + ')' : r.baseReader ? ' (بالهامش)' : '') + '</b><small>قريبًا</small></span></button>'; continue; }
       const saved = r.mushaf === 'base' || mushafCache[r.mushaf] || (await isSaved('data/m/' + r.mushaf + '.json')), sel = r.id === RWV.id;
-      h += '<button class="rbtn' + (sel ? ' sel' : '') + (saved ? ' sv' : '') + '" data-rw="' + r.id + '" aria-label="' + esc(r.n + (saved ? '، جاهزة دون اتصال' : '، تُنزَّل عند الفتح')) + '"><span class="rn"><b>' + esc(r.n) + '</b>' + (sel ? '<small>' + (saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small>' : '') + '</span>' + ic(saved ? IC.ok : IC.dl) + '</button>';
+      h += '<button class="rbtn' + (sel ? ' sel' : '') + (saved ? ' sv' : '') + '" data-rw="' + r.id + '" aria-label="' + esc(r.n + (saved ? '، جاهزة دون اتصال' : '، تُنزَّل عند الفتح')) + '"><span class="rn"><b>' + esc(r.n) + (printedEditions[r.id] ? ' (النص الرقمي ص ' + sampleCoverage(r.id) + ')' : r.baseReader ? ' (بالهامش)' : '') + '</b>' + (sel ? '<small>' + (saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small>' : '') + '</span>' + ic(saved ? IC.ok : IC.dl) + '</button>';
     }
     h += '</div>';
   }
@@ -735,14 +980,14 @@ async function downloadAll() {
 }
 async function openRw(id) {
   const r = RWS.get(id); if (!r || r.status !== 'ready') return;
-  try { const m = await loadMushaf(r.mushaf); RWV = r; if (r.mushaf !== 'base') { M = m; indexM(); skL = new Set(M.skB || []); } LS.set('rw', id); closeSheet(); st.revealed.clear(); render(); }
+  try { const m = await loadMushaf(r.mushaf); RWV = r; useMarginView = true; if (r.mushaf !== 'base') { M = m; indexM(); skL = new Set(M.skB || []); } LS.set('rw', id); closeSheet(); st.revealed.clear(); render(); }
   catch (e) { hideToast(); toast('تعذّر تنزيل المصحف، تحقق من الاتصال'); }
 }
 
 const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
-function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); }
+function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' ? 'AM' : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); }
 let MENU_OPEN = 'about'; // القسم المفتوح في القائمة
 function reMenu() { const y = $('sheet').scrollTop; sheetMenu(); $('sheet').scrollTop = y; }
 function sheetMenu() { sheetBack = null;
@@ -753,7 +998,7 @@ function sheetMenu() { sheetBack = null;
   h += '<button class="mcard" data-act="rw"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>القراءات العشر</b><small>اختيار الرواية وتنزيلها</small></span>' + ic(IC.chL) + '</button>';
   h += '<div class="mh2"><div class="mh2t"><b>الورد اليوم</b><span>' + ar(t.r.length) + ' صفحة اليوم</span></div><div class="mbar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="mpct">الختمة ' + ar(pct) + '٪</div>'
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>';
-  h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
+  h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['farsh', IC.star, 'الفرش'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
   let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'إظهار ألوان الخلاف') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
     + '<div class="opt"><span>فتح نافذة الكلمة</span><select data-k="tap">' + [['one', 'نقرة واحدة'], ['off', 'إيقاف']].map(([k, n]) => '<option value="' + k + '"' + (SET.tap === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
   if (RWV.mushaf !== 'base' && M.legend) {
@@ -764,7 +1009,7 @@ function sheetMenu() { sheetBack = null;
   h += sec('qr', 'القراءات والشواهد', qs);
   h += sec('look', 'الخط والمظهر',
     '<div class="opt"><span>ترتيب الأسطر</span><select data-layout>' + [['v1', 'طبعة المجمع ١٤٠٥'], ['v2', 'طبعة المجمع ١٤٢١'], ['flow', 'نص يلتف مع الشاشة']].filter(([k]) => k === 'flow' || (B.lines && B.lines[k])).map(([k, n]) => '<option value="' + k + '"' + (SET.layout === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
-    '<div class="opt"><span>نوع الخط</span><select data-font>' + [['AM', 'أميري'], ['sys', 'خط الجهاز']].map(([k, n]) => '<option value="' + k + '"' + (SET.font === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+    '<div class="opt"><span>نوع الخط</span><select data-font>' + [['AM', 'أميري'], ['HafsV22', 'الخط العثماني (جميع الروايات)'], ['sys', 'خط الجهاز']].map(([k, n]) => '<option value="' + k + '"' + (SET.font === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     chk('big', 'تكبير الخط (يلتف النص مع الشاشة)') +
     '<div class="opt"><span>المظهر</span><select data-k="theme">' + [['manual', 'حسب الخلفية'], ['auto', 'تلقائي (حسب الجوال)']].map(([k, n]) => '<option value="' + k + '"' + (SET.theme === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     '<div class="opt bgo"><span>لون الخلفية</span><div class="swl">' + BGS.map(([k, c, n]) => '<button data-bg="' + k + '" class="' + (SET.bg === k ? 'on' : '') + '" aria-label="' + n + '"><i style="background:' + c + '">' + (SET.bg === k ? ic(IC.ok) : '') + '</i><span>' + n + '</span></button>').join('') + '</div></div>');
@@ -792,7 +1037,7 @@ $('sheet').addEventListener('click', (e) => {
   const g = t.closest('[data-go]'); if (g) { closeSheet(); if (st.mode === 'tj') { st.page = +g.dataset.go; render(); scrollTo(0, 0); } else go(+g.dataset.go); return; }
   const bg = t.closest('[data-bg]'); if (bg) { SET.bg = bg.dataset.bg; LS.set('bg', SET.bg); applySet(); return reMenu(); }
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
-  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
+  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
 $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big') render(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
@@ -806,9 +1051,9 @@ async function rwDrop() {
     h += '<button class="rdq' + (o ? ' on' : '') + (has ? ' cur' : '') + '" data-rdq="' + esc(q.q) + '" aria-expanded="' + o + '"><span>' + esc(q.q) + '</span>' + ic(o ? IC.chD : IC.chL) + '</button>';
     if (o) { h += '<div class="rdr">';
       for (const r of q.r) {
-        if (r.status !== 'ready') { h += '<button class="off" disabled><b>' + esc(r.n) + '</b><small>قريبًا</small></button>'; continue; }
+        if (r.status !== 'ready') { h += '<button class="off" disabled><b>' + esc(r.n) + (printedEditions[r.id] ? ' (النص الرقمي ص ' + sampleCoverage(r.id) + ')' : r.baseReader ? ' (بالهامش)' : '') + '</b><small>قريبًا</small></button>'; continue; }
         const saved = r.mushaf === 'base' || mushafCache[r.mushaf] || (await isSaved('data/m/' + r.mushaf + '.json'));
-        h += '<button class="' + (r.id === RWV.id ? 'sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(r.n) + '</b><small>' + (r.id === RWV.id ? 'المفتوح الآن' : saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small></button>';
+        h += '<button class="' + (r.id === RWV.id ? 'sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(r.n) + (printedEditions[r.id] ? ' (النص الرقمي ص ' + sampleCoverage(r.id) + ')' : r.baseReader ? ' (بالهامش)' : '') + '</b><small>' + (r.id === RWV.id ? 'المفتوح الآن' : saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small></button>';
       }
       h += '</div>'; }
   }
@@ -883,13 +1128,34 @@ let POPTAB = 'v';
 const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
 const vCard = (i, body) => '<div class="vj"><span class="vl">الوجه ' + (ORD[i] || ar(i + 1)) + '</span><div class="vc">' + body + '</div></div>';
 // مذكرة الموضع الملوّن من أسفل الصفحة: أوجه القراءة، والشاهد من الشاطبية والدرّة
+function witnessTabs(faces, witness, tab) {
+  if (!faces) return '<div class="pv">' + witness + '</div>';
+  return '<div class="seg" role="tablist"><button role="tab" data-pt="v"' + (tab === 'v' ? ' class="on"' : '') + '>أوجه القراءة</button><button role="tab" data-pt="s"' + (tab === 's' ? ' class="on"' : '') + '>الشاهد</button></div>' +
+    '<div class="pv" data-pv="v"' + (tab === 'v' ? '' : ' hidden') + '>' + faces + '</div><div class="pv" data-pv="s"' + (tab === 's' ? '' : ' hidden') + '>' + witness + '</div>';
+}
 function wordSheet(k, text, body, warn, w) {
   const [s, a] = k.split(':');
   let h = '<div class="psh"><div><h2>شواهد القراءات</h2><div class="ref">' + B.suras[s - 1].name + ' · الآية ' + ar(a) + (RWV.mushaf !== 'base' && M.count ? ' (' + esc(M.count) + ')' : '') + '</div></div><button class="x" data-pclose aria-label="إغلاق">' + ic(IC.x) + '</button></div>';
-  h += '<div class="seg" role="tablist"><button role="tab" data-pt="v"' + (POPTAB === 'v' ? ' class="on"' : '') + '>أوجه القراءة</button><button role="tab" data-pt="s"' + (POPTAB === 's' ? ' class="on"' : '') + '>الشاهد</button></div>';
-  h += '<div class="pv" data-pv="v"' + (POPTAB === 'v' ? '' : ' hidden') + '>' + body + '</div><div class="pv" data-pv="s"' + (POPTAB === 's' ? '' : ' hidden') + '>' + shwWord(k, text) + '</div>';
+  h += witnessTabs(body, shwWord(k, text), POPTAB);
   h += '<div class="pfoot"><i></i><span>قيد المراجعة العلمية</span><i></i></div><p class="pwarn">' + esc(warn) + '</p>';
   showPop(h, w);
+}
+function wordFarshEntries(key, token) {
+  const form = farshKey(qd(token));
+  return (shwOf(key) || []).filter(entry => !entry.rule && !entry.w.startsWith('أصول') &&
+    [entry.w, ...entry.r.map(face => face[0].split(' (')[0])].some(word => farshKey(word) === form));
+}
+function baseFaces(ids) {
+  let h = '';
+  for (const id of ids) { const x = B.sites[id]; if (x.sc) h += '<div class="ref">الموضع ' + esc(x.sc) + '</div>';
+    x.v.forEach(([w, who, nt], i) => { h += vCard(i, '<div class="w">﴿' + esc(w) + '﴾' + (who === 'الباقون' ? '<span class="tag">الباقون</span>' : '') + '</div><div class="who">' + esc(who) + '</div>' + (nt ? '<div class="nt">' + esc(nt) + '</div>' : '')); });
+    if (x.st === 'shifted' || x.st === 'multiple') h += '<div class="chk">الموضع يحتاج مراجعة</div>'; h += reviewRow(x.id); }
+  return h;
+}
+function plainFarsh(tk, w, key) {
+  const ids = B.wordSites[w] || [];
+  if (!ids.some(id => B.sites[id].k !== 'usul')) return markedWord(tk);
+  return '<button class="v plainFarsh" data-w="' + w + '" data-k="' + key + '">' + markedWord(tk) + '</button>';
 }
 function openWord(el) {
   closePop();
@@ -898,29 +1164,71 @@ function openWord(el) {
     const ids = M.ws[el.dataset.w] || []; el.classList.add('sel'); let n = 0, h = '';
     if (M.main) h += vCard(n++, '<div class="w">﴿' + esc(el.textContent) + '﴾</div><div class="who">' + esc(M.main) + '</div>');
     for (const i of ids) { const x = M.sites[i]; h += vCard(n++, '<div class="w">﴿' + esc(x.w) + '﴾</div><div class="who">' + esc(x.r) + '</div>' + (x.n ? '<div class="nt">' + esc(x.n) + '</div>' : '')) + (x.st === 'multiple' ? '<div class="chk">الموضع يحتاج مراجعة</div>' : '') + reviewRow(x.id); }
+    const entries = wordFarshEntries(k, el.textContent);
+    if (entries.length) h += shwItems(entries);
     return wordSheet(k, el.textContent, h, M.warn || 'مسودة لم يعتمدها المراجع العلمي بعد.', el.dataset.w);
   }
   const ids = B.wordSites[el.dataset.w] || [], uls = B.wordUsul[el.dataset.w] || [];
   const same = ids.length ? [...document.querySelectorAll('.v')].filter((e) => (B.wordSites[e.dataset.w] || []).some((x) => ids.includes(x)) && e.dataset.k === el.dataset.k) : [el];
   same.forEach((e) => e.classList.add('sel'));
   let h = '';
-  for (const id of ids) { const x = B.sites[id]; if (x.sc) h += '<div class="ref">الموضع ' + esc(x.sc) + '</div>';
-    x.v.forEach(([w, who, nt], i) => { h += vCard(i, '<div class="w">﴿' + esc(w) + '﴾' + (who === 'الباقون' ? '<span class="tag">الباقون</span>' : '') + '</div><div class="who">' + esc(who) + '</div>' + (nt ? '<div class="nt">' + esc(nt) + '</div>' : '')); });
-    if (x.st === 'shifted' || x.st === 'multiple') h += '<div class="chk">الموضع يحتاج مراجعة</div>'; h += reviewRow(x.id); }
+  h += baseFaces(ids);
   if (uls.length) { h += '<div class="uh">الأصول</div>'; for (const li of uls) { const [, hd, text] = B.usulLines[li]; h += '<div class="ul"><span class="hd2">' + esc(hd) + ':</span> ' + hl(text, el.textContent) + '</div>'; } }
   wordSheet(k, same.map((e) => e.textContent).join(' '), h, 'مسودة مستخرجة من مصحف الراجح، لم يعتمدها المراجع العلمي بعد.', el.dataset.w);
 }
+function selectWitnessTab(panel, button) {
+  const tab = button.dataset.pt;
+  panel.querySelectorAll('[data-pt]').forEach(b => b.classList.toggle('on', b === button));
+  panel.querySelectorAll('[data-pv]').forEach(v => { v.hidden = v.dataset.pv !== tab; });
+  if (tab === 's') requestAnimationFrame(() => panel.querySelectorAll('.sht').forEach((e) => { let f = 18; e.style.fontSize = f + 'px'; while (e.scrollWidth > e.clientWidth && f > 10) { f -= 0.5; e.style.fontSize = f + 'px'; } }));
+}
 pop.addEventListener('click', (ev) => {
   if (ev.target.closest('[data-pclose]')) return closePop();
-  const tb = ev.target.closest('[data-pt]'); if (!tb) return;
-  POPTAB = tb.dataset.pt; pop.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b === tb));
-  pop.querySelectorAll('[data-pv]').forEach((v) => { v.hidden = v.dataset.pv !== POPTAB; });
-  if (POPTAB === 's') requestAnimationFrame(() => pop.querySelectorAll('.sht').forEach((e) => { let f = 18; e.style.fontSize = f + 'px'; while (e.scrollWidth > e.clientWidth && f > 10) { f -= 0.5; e.style.fontSize = f + 'px'; } }));
+  const button = ev.target.closest('[data-pt]'); if (!button) return;
+  POPTAB = button.dataset.pt;
+  selectWitnessTab(pop, button);
+});
+$('sheet').addEventListener('click', (ev) => {
+  const button = ev.target.closest('[data-pt]');
+  if (button) selectWitnessTab($('sheet'), button);
 });
 function openUsul() { let h = '<h2 style="font-family:AM;font-size:22px;color:#1b4357">أصول الصفحة ' + ar(st.page) + '</h2>'; for (const [k, v] of Object.entries(B.usul[st.page])) h += '<h4>' + esc(k) + '</h4>' + v.map((x) => '<p>' + esc(x) + '</p>').join(''); showPop(h + '<div class="warn">مسودة لم يعتمدها المراجع العلمي بعد.</div>'); }
 function openQUsul() { const md = (t) => t.split(/\n\n+/).map((b) => (b.startsWith('## ') ? '<h4>' + esc(b.slice(3)) + '</h4>' : b.startsWith('# ') ? '<h4>' + esc(b.slice(2)) + '</h4>' : '<p>' + esc(b).replace(/\n/g, '<br>') + '</p>')).join(''); showPop(M.usul.map(md).join('') + '<div class="warn">مسودة لم يعتمدها المراجع العلمي بعد.</div>'); }
 document.addEventListener('click', (ev) => {
-  const t = ev.target; if (pop.contains(t) || $('sheet').contains(t)) return;
+  const t = ev.target;
+  const printLink = t.closest('[data-print-key],[data-print-farsh],#page .editionPage');
+  const witness = t.closest('[data-sample-witness]');
+  if (witness) {
+    ev.stopImmediatePropagation();
+    openKufiWitness(witness.dataset.sampleWitness, '', '', null);
+    return;
+  }
+
+  if (t.closest('[data-sample-copy]')) {
+    const p = st.page;
+    const [surah, firstAyah] = B.pageStarts[p - 1];
+    navigator.clipboard.writeText((firstAyah === 1 && surah !== 1 && surah !== 9 ? [sampleAt(1)[0], ...sampleAt(p)] : sampleAt(p)).join('\n'))
+      .then(() => toast('نُسخ نص الصفحة')).catch(() => toast('يمكنك تحديد النص ونسخه'));
+    return;
+  }
+  if (printLink && (usingPrint() || sampleAt(st.page))) {
+    ev.stopImmediatePropagation();
+    printedFarsh(printLink.dataset.printKey, Number(printLink.dataset.printIndex));
+    return;
+  }
+  const differingWord = t.closest('.differs[data-sample-key]');
+  if (differingWord) {
+    ev.stopImmediatePropagation();
+    openKufiWitness(differingWord.dataset.sampleKey, differingWord.textContent.trim(), '', null);
+    return;
+  }
+  if (pop.contains(t) || $('sheet').contains(t)) return;
+  const farsh = t.closest('[data-farsh-word]');
+  if (farsh) {
+    const entries = wordFarshEntries(farsh.dataset.k, farsh.dataset.farshWord);
+    if (entries.length) wordSheet(farsh.dataset.k, farsh.dataset.farshWord, shwItems(entries), 'قيد المراجعة العلمية');
+    return;
+  }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
   if (t.id === 'usb') return openUsul(); if (t.id === 'qusb') return openQUsul();
@@ -938,11 +1246,15 @@ document.addEventListener('touchend', (e) => { if (!tx0) return; const dx = e.ch
 const norm = (t) => skel(qd(t)).replace(/[^ء-ي ]/g, '');
 function pageOfQ(i) { const w = qStart[i]; let lo = 0, hi = 603; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (M.pages[m] <= w) lo = m; else hi = m - 1; } return lo + 1; }
 function sheetSearch(q = '') {
-  let h = head('البحث') + '<input class="srch" id="sq" placeholder="اكتب كلمة أو جزءًا من آية" value="' + esc(q) + '"><p class="note">يبحث في نص ' + esc(RWV.title) + '.</p><div class="lst res">';
+  let h = head('البحث') + '<input class="srch" id="sq" placeholder="اكتب كلمة أو جزءًا من آية" value="' + esc(q) + '"><p class="note">يبحث في نص ' + esc(printedEditions[RWV.id] ? 'الصفحات ' + sampleCoverage(RWV.id) + ' برواية ' + RWV.n + '، وفي متن قالون لبقية الصفحات' : RWV.title) + '.</p><div class="lst res">';
   const k = norm(q).trim();
   if (k.length >= 2) {
     const A = RWV.mushaf === 'base' ? B.ayahs : M.ayahs; let n = 0;
-    for (let i = 0; i < A.length && n < 80; i++) { const [s, a, t] = A[i]; if (!norm(t).includes(k)) continue; n++;
+    if (jaafarSamples[RWV.id]) jaafarSamples[RWV.id].forEach((verses,p) => verses.forEach((v,a) => {
+      if (norm(v).includes(k)) { n++; h += '<button class="it" data-go="' + (p+1) + '"><span class="no">' + ar(B.pageStarts[p][1]+a) +
+        '</span><span>' + esc(v) + '</span><small>' + esc(RWV.n) + ' · ص ' + ar(p+1) + '</small></button>'; }
+    }));
+    for (let i = 0; i < A.length && n < 80; i++) { const [s, a, t] = A[i]; if (jaafarSamples[RWV.id] && sampleAt(pageOfQ(i))) continue; if (!norm(t).includes(k)) continue; n++;
       const p = RWV.mushaf === 'base' ? pageOfAyah(i) : pageOfQ(i);
       h += '<button class="it" data-go="' + p + '"><span class="no">' + ar(a) + '</span><span><span class="mt">سورة ' + esc(B.suras[s - 1].name) + '</span><br><span class="nm">' + esc(qd(t).split(' ').slice(0, 12).join(' ')) + '</span></span><span class="mt">ص ' + ar(p) + '</span></button>'; }
     h += n ? '' : '<p class="note">لا نتائج.</p>';
@@ -1013,11 +1325,58 @@ document.addEventListener('visibilitychange', wake);
 // ===== مميزات إضافية: آخر القراءة، الفهرس الكامل، التقليب التلقائي، اللمس =====
 let RECENT = LS.get('recent', []);
 function pushRecent() { const s = firstSura(st.page); RECENT = [{ p: st.page, s, rw: RWV.id }].concat(RECENT.filter((x) => !(x.p === st.page && x.rw === RWV.id))).slice(0, 6); LS.set('recent', RECENT); }
+const farshKey = text => text.normalize('NFD').replace(/ٰ/g, 'ا').replace(/[\p{M}ـ]/gu, '').replace(/ٱ/g, 'ا').replace(/ى/g, 'ي').trim();
+let farshEntries;
+function bindFarshSearch(query) {
+  if (!farshEntries) farshEntries = B.sites.flatMap((site, id) => site.k === 'usul' ? [] : [{
+    id, forms: site.v.map(face => farshKey(face[0])), site
+  }]);
+  const field = $('farshQuery'), results = $('farshResults');
+  field.value = query;
+  function update() {
+    const q = farshKey(field.value);
+    const matches = farshEntries.filter(entry => !q || entry.forms.some(form => form.includes(q)));
+    results.replaceChildren();
+    if (!matches.length) { results.textContent = 'لا توجد مواضع مطابقة'; return; }
+    let shown = 0;
+    function more() {
+      const batch = matches.slice(shown, shown + 40);
+      for (const {site, id} of batch) {
+        const row = document.createElement('button');
+        row.className = 'it';
+        row.dataset.farshId = id;
+        row.textContent = site.v[0][0] + ' · ' + B.suras[site.s - 1].name + '، الآية ' + ar(site.a);
+        results.append(row);
+      }
+      shown += batch.length;
+      if (shown < matches.length) {
+        const next = document.createElement('button');
+        next.className = 'btn'; next.textContent = 'عرض المزيد';
+        next.onclick = () => { next.remove(); more(); }; results.append(next);
+      }
+    }
+    more();
+  }
+  results.onclick = event => {
+    const item = event.target.closest('[data-farsh-id]');
+    if (!item) return;
+    const id = Number(item.dataset.farshId), site = B.sites[id], saved = field.value;
+    openKufiWitness(site.s + ':' + site.a, site.v[0][0], baseFaces([id]), () => sheetIndex('farsh', saved));
+  };
+  field.oninput = update;
+  update();
+}
 function sheetIndex(tab = 'sura', q = '') {
-  const T = [['sura', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['page', 'الصفحات']];
+  const T = [['sura', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['page', 'الصفحات'], ['farsh', 'فرش الكلمات']];
   let h = head('الفهرس');
   h += '<div class="tabs t4">' + T.map(([k, n]) => '<button data-tab="' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><div class="lst">';
   const pg = (s, a) => pageOfAyah(ayahIdx.get(s + ':' + a));
+  if (tab === 'farsh') {
+    openSheet(h + pairControls() + '<input type="search" class="srch" id="farshQuery" aria-label="بحث في فرش الكلمات" placeholder="ابحث بالكلمة أو بأحد أوجهها"><div id="farshResults"></div></div>');
+    bindPairControls();
+    bindFarshSearch(q);
+    return;
+  }
   if (tab === 'sura') {
     h += '<input class="srch" id="srch" placeholder="اسم السورة أو رقمها أو مكية/مدنية" value="' + esc(q) + '">';
     const qq = q.trim().replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));

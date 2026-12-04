@@ -1,4 +1,4 @@
-@font-face{font-family:var(--qf,AM);src:url(fonts/AmiriQuran-Regular.ttf);font-display:swap}
+@font-face{font-family:AmiriQuran;src:url(fonts/AmiriQuran-Regular.ttf);font-display:swap}
 @font-face{font-family:AM;src:url(fonts/Amiri-Regular.ttf);font-display:swap}
 :root{--qf:AM;--g:#275d77;--gd:#1b4357;--gl:#e1edf3;--gt:#e4eff4;--bg:#eef4f7;--pg:#ffffff;--fr:#86b3c9;--tx:#111a16;--mu:#4f6470;--ln:#dce9ef;--num:#2f7194}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -410,3 +410,54 @@ body.bg-night .rwd{background:#141a1e;border-color:#2f4f5e}body.bg-night .rdq{co
 .qtres{text-align:center;font-size:44px;color:var(--g);font-weight:bold;margin:10px 0}
 .qth{color:var(--mu);font-size:13px;margin-top:10px;text-align:center;line-height:1.7}
 .qt .lst .it{display:flex;justify-content:space-between;align-items:center;gap:10px}.qt .lst .it>span:first-child{flex:1;text-align:right}
+
+@font-face{font-family:HafsV22;src:url(fonts/UthmanicHafs_V22.woff2) format('woff2');font-display:swap}
+body.hafs-v22 #pages{--qf:HafsV22,AM,serif}
+#pages .plainFarsh{display:inline;border:0;padding:0;background:none;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted;text-decoration-color:var(--fr);text-underline-offset:.18em}
+.tabs.t4:has([data-tab="farsh"]){display:flex;flex-wrap:wrap}
+
+body.hafs-v22 #pages .quran-marks{font-family:AmiriQuran,AM,serif}
+#modes{grid-template-columns:auto auto auto auto repeat(3,minmax(0,1fr)) auto auto;align-items:center}
+#modes #topFarsh{max-width:5em;line-height:1.1;padding:3px}
+@media(max-width:480px){#modes{gap:1px}#modes button{font-size:13px;min-width:0;padding-inline:2px}#modes svg{width:19px}}
+#readingLayout:has(#pairMargin:not([hidden])){display:grid;grid-template-columns:clamp(95px,26vw,220px) minmax(0,1fr);max-width:920px;margin:auto;align-items:start}
+#readingLayout #pages{min-width:0}
+#pairMargin{margin:8px 3px;padding:6px;border:1px solid var(--ln);background:var(--pg);color:var(--tx);border-radius:10px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;max-height:76vh;overflow:auto;position:sticky;top:52px}
+#pairMargin strong,#pairControls label{display:block}
+#pairMargin article{border-top:1px solid var(--ln);padding-block:6px}
+#pairControls{margin-block:10px;border:1px solid var(--ln);border-radius:10px}
+#pairControls select{margin:4px;max-width:85%}
+
+#pairMargin .pair-first{color:#ae2434}
+#pairMargin .pair-second{color:#165aaa}
+body.bg-night #pairMargin .pair-first{color:#ff9ba6}
+body.bg-night #pairMargin .pair-second{color:#8cc4ff}
+
+@font-face{font-family:Sousi;src:url(fonts/UthmanicSousi-v3.woff2) format('woff2');font-display:swap}
+body.susi-script #pages,body.susi-script #sheet .res,body.susi-script #pop h2{--qf:Sousi,AM,serif}
+
+@font-face{font-family:qunbul;src:url(fonts/qunbul.otf)}
+body[data-reader=qunbul] #pages,body[data-reader=qunbul] #sheet .res,body[data-reader=qunbul] #pop h2{--qf:qunbul,AM,serif}
+
+@font-face{font-family:bazzi;src:url(fonts/bazzi.woff2)}
+body[data-reader=bazzi] #pages,body[data-reader=bazzi] #sheet .res,body[data-reader=bazzi] #pop h2{--qf:bazzi,AM,serif}
+
+.editionPage{display:block;width:100%;height:auto}.printTitle{text-align:center;color:var(--gd);padding:.35rem}#togglePrint{margin:.4rem}
+
+.printCanvas{position:relative}.printSpot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}.printSpot:focus-visible{outline:2px solid var(--g)}.printEntry{display:grid;width:100%;text-align:start;gap:.25rem;padding:.65rem 1rem;color:var(--tx);background:var(--pg);border:0;border-bottom:1px solid var(--ln);font:inherit}.printEntry small,.printEntry span{color:var(--gd)}
+.sampleText,.sampleWord{-webkit-user-select:text;user-select:text}.lines.sampleText{font-family:AmiriQuran,AM,serif}.lines.sampleText .ln{height:calc(var(--fs)*2.1)}.sampleWord{cursor:pointer}.sampleText .differs{color:#ae2434}body.bg-night .sampleText .differs{color:#ff9ba6}
+
+.sampleText .nb{position:relative;box-sizing:border-box;min-width:1.5em;height:1.5em;margin-inline:.16em;border:1px solid currentColor}
+.sampleText .nb::before,.sampleText .nb::after{content:"";position:absolute;inset:-.11em;border:1px solid currentColor;border-radius:32%;pointer-events:none}
+.sampleText .nb::after{transform:rotate(45deg)}
+.sampleSakt{position:relative;display:inline-block;min-width:1.22em;text-align:center;line-height:1}
+.saktOriginal{position:absolute;inset:0;color:transparent}
+.saktVisual{display:block;position:relative;pointer-events:none;user-select:none;-webkit-user-select:none}
+.saktVisual::after{content:attr(data-letters)}
+.saktSigns{position:absolute;inset-inline:0;top:-.78em;display:flex}
+.saktVisual i{flex:1;font:normal .31em/1 AM,serif;text-align:center}
+.saktVisual i::before{content:"س"}
+
+@font-face{font-family:WardanLowWaw;src:url('fonts/wardan-low-waw.ttf') format('truetype')}.wardanLowWaw{font-family:WardanLowWaw,serif}
+
+.sampleWitness{border:none;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
