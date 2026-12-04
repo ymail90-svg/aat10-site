@@ -675,8 +675,12 @@ async function updatePairMargin() {
         }
       }
     }
-    panel.innerHTML = '<button id="editPair">تغيير المقارنة</button><p><span class="pair-first">' + esc(narratorName(RWV)) + '</span><br><span class="pair-second">' + esc(narratorName(other)) + '</span></p>' + (rows.join('') || '<p>لا خلاف مسجّل في فرش هذه الصفحة.</p>');
-    $('editPair').onclick = () => sheetIndex('farsh');
+    const rws = [...RWS.values()].filter((r) => r.status === 'ready' && r.q);
+    const pick = (id, cur, skip) => '<select id="' + id + '" class="pair-sel">' + rws.filter((r) => r.id !== skip).map((r) => '<option value="' + r.id + '"' + (r.id === cur ? ' selected' : '') + ' title="' + esc(narratorName(r)) + '">' + esc(r.n) + '</option>').join('') + '</select>';
+    panel.innerHTML = '<div class="pair-pick"><span class="pair-first">' + pick('pairA', RWV.id, other.id) + '</span><span class="pair-second">' + pick('pairB', other.id, RWV.id) + '</span><button id="stopPairM">إيقاف المقارنة</button></div>' + (rows.join('') || '<p>لا خلاف مسجّل في فرش هذه الصفحة.</p>');
+    $('pairA').onchange = (e) => openRw(e.target.value);
+    $('pairB').onchange = (e) => { compareId = e.target.value; LS.set('farshComparison', compareId); updatePairMargin(); };
+    $('stopPairM').onclick = () => { compareId = ''; LS.set('farshComparison', ''); render(); };
   } catch { if (revision === marginRevision) panel.textContent = 'تعذّر تحميل بيانات المقارنة.'; }
 }
 function pairControls() {

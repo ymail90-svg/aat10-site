@@ -471,3 +471,4 @@ body:not(.botOn) .below{margin-bottom:24px!important}
 body.hafsOnly #topFarsh,body.hafsOnly #bRw,body.hafsOnly #pairMargin{display:none!important}
 body.hafsOnly .n.shw::after{display:none}
 body.hafsOnly #modes{grid-template-columns:auto auto auto auto auto repeat(3,minmax(0,1fr)) auto}
+.pair-pick{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.pair-sel{width:100%;font:inherit;font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:3px 2px;background:#fff;color:inherit}.pair-first .pair-sel{color:#a33}.pair-second .pair-sel{color:#1a5fa0}#stopPairM{font-size:11px;border:0;border-radius:8px;background:var(--gt);color:var(--gd);padding:3px}
