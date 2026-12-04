@@ -1466,20 +1466,21 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     RWV = RWS.get(REG.home || 'hafs');
     const hp = location.hash.match(/page=(\d+)/); if (hp) st.page = +hp[1];
     if (!(st.page >= 1 && st.page <= 604)) st.page = 1;
-    const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { if (hr[1] !== 'hafs' && !QIR) { QIR = true; document.body.classList.remove('hafsOnly'); } await openRw(hr[1]); return; }
+    const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { if (hr[1] !== 'hafs' && !QIR) { QIR = true; document.body.classList.remove('hafsOnly'); $('bQir').textContent = 'حفص'; } await openRw(hr[1]); return; }
     render(); wake(); autoTheme(); dailyTip();
     { const last = Object.keys(STOPS).filter((id) => STOPS[id]).sort((x, y) => STOPS[y].t - STOPS[x].t)[0];
       if (last) { const e = $('toast'); e.innerHTML = 'موقف «' + sName(last) + '»: ' + stopLabel(STOPS[last]) + ' <button id="stopGo" class="stpgo">انتقل إليه</button>'; e.classList.add('show'); setTimeout(hideToast, 7000); $('stopGo').onclick = () => goStop(last); } }
   } catch (e) { $('pages').innerHTML = '<div class="pg"><div class="in"><p class="ld">تعذّر تحميل المصحف. تحقق من الاتصال ثم أعد فتح الصفحة.</p></div></div>'; }
 })();
 function setQir(on) {
-  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on);
+  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'القراءات'; $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'الدخول إلى مصحف القراءات العشر');
   if (!on && RWV && RWV.id !== 'hafs') return openRw('hafs');
   if (B) render();
   if (on) toast('مصحف القراءات العشر: اختر الرواية من الأعلى');
 }
 document.body.classList.toggle('hafsOnly', !QIR);
-$('bQir').onclick = () => setQir(true);
+$('bQir').onclick = () => setQir(!QIR);
+if (QIR) { $('bQir').textContent = 'حفص'; $('bQir').setAttribute('aria-label', 'العودة إلى مصحف حفص فقط'); }
 window.__app = { st, go, setMode, openRw };
 
 // ===== اختبار الحفظ: آيات عشوائية من جزء أو سورة، تُعرض بدايتها ويُكمل الحافظ =====
