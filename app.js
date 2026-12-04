@@ -702,6 +702,43 @@ function bindPairControls() {
 }
 $('topFarsh').onclick = () => sheetIndex('farsh');
 $('bTools').onclick = () => { const on = document.body.classList.toggle('botOn'); $('bTools').classList.toggle('on', on); $('bTools').setAttribute('aria-expanded', on); };
+// ===== غطاء السطور: يخفي الآيات، ويُسحب باللمس إلى الأسفل والأعلى، ويقف على حدود الأسطر =====
+const COV = { on: false, idx: 0, page: 0 };
+function covStops(pg) {   // حدود الأسطر داخل الصفحة: أعلى أول سطر ثم أسفل كل سطر
+  const rows = pg.querySelectorAll('.lines>*'), top0 = pg.getBoundingClientRect().top, out = [];
+  if (rows.length) { out.push(rows[0].getBoundingClientRect().top - top0); rows.forEach((r) => out.push(r.getBoundingClientRect().bottom - top0)); }
+  else { const lh = parseFloat(getComputedStyle(pg).fontSize) * 2 || 40; for (let y = 8; y < pg.scrollHeight; y += lh) out.push(y); }
+  return out;
+}
+function placeCover() {
+  const pg = $('page'); let c = document.querySelector('.cov');
+  if (!COV.on || st.mode === 'tj' || !pg) { if (c) c.remove(); return; }
+  if (COV.page !== st.page) { COV.page = st.page; COV.idx = 0; }
+  if (window.ResizeObserver && !pg._covRO) { pg._covRO = new ResizeObserver(() => requestAnimationFrame(placeCover)); pg._covRO.observe(pg); const ls = pg.querySelector('.lines'); if (ls) pg._covRO.observe(ls); }   /* يتبع تغيّر حجم الخط */
+  if (!c || c.parentNode !== pg) { if (c) c.remove(); c = document.createElement('div'); c.className = 'cov'; c.setAttribute('aria-hidden', 'true');
+    ['touchstart', 'touchend', 'click'].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));   /* لا يقلّب الصفحة ولا يفتح نافذة الآية */ pg.appendChild(c); covDrag(c); }
+  const S = covStops(pg); COV.idx = Math.max(0, Math.min(COV.idx, S.length - 1));
+  c.style.top = (S[COV.idx] || 0) + 'px';
+}
+function covDrag(c) {
+  let y0 = null, t0 = 0, moved = false;
+  c.addEventListener('pointerdown', (e) => { y0 = e.clientY; t0 = parseFloat(c.style.top) || 0; moved = false; c.classList.add('drag'); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+  c.addEventListener('pointermove', (e) => {
+    if (y0 === null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 6) moved = true;
+    const pg = $('page'); c.style.top = Math.max(0, Math.min(pg.clientHeight - 24, t0 + dy)) + 'px';
+  });
+  const end = () => {
+    if (y0 === null) return; y0 = null; c.classList.remove('drag');
+    const S = covStops($('page'));
+    if (!moved) COV.idx = Math.min(COV.idx + 1, S.length - 1);   // لمسة: اكشف السطر التالي
+    else { const y = parseFloat(c.style.top) || 0; let b = 0; S.forEach((v, i) => { if (Math.abs(v - y) < Math.abs(S[b] - y)) b = i; }); COV.idx = b; }
+    placeCover();
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+$('bCover').onclick = () => { COV.on = !COV.on; COV.idx = 0; COV.page = st.page; $('bCover').classList.toggle('on', COV.on); $('bCover').setAttribute('aria-pressed', COV.on); placeCover(); };
+addEventListener('resize', () => requestAnimationFrame(placeCover));
+if (document.fonts) document.fonts.ready.then(() => placeCover());
 function render() {
   document.body.dataset.reader = RWV.id;
   document.body.classList.toggle('susi-script', RWV.id === 'susi');
@@ -710,6 +747,7 @@ function render() {
   updatePairMargin();
   if (st.mode === 'tj') return renderTj();
   $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); markSampleDifferences();
+  placeCover();
   const s = firstSura(st.page);
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
