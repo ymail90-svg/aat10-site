@@ -825,13 +825,15 @@ let VCR = null;
 $('bVcmd').onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('متصفحك لا يدعم التعرّف على الصوت، جرّب متصفح Chrome', 3000); return; }
-  if (VCR) { try { VCR.abort(); } catch (e) {} return; }
+  if (VCR && VCR.live) { VCR.fin(); return; } // ضغطة أثناء الاستماع: تنفيذ ما سُمع أو إيقاف
+  if (VCR) { try { VCR.abort(); } catch (e) {} VCR = null; } // بقايا جلسة سابقة لم تُغلق (iOS)
   if (typeof VZ !== 'undefined' && VZ.on) vStop('');
   setTimeout(vFlat, 0);
   // iOS لا يُرسل النتيجة النهائية أحيانًا: نأخذ النتائج المؤقتة وننفّذ عند السكوت أو انتهاء الاستماع
   const r = new SR(); r.lang = 'ar-SA'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1; VCR = r;
-  let got = '', done = false, tm = null;
-  const run = () => { if (done) return; done = true; clearTimeout(tm); try { r.stop(); } catch (e) {} if (got) { hideToast(); vcDo(got); } else toast('لم أسمع شيئًا', 2500); };
+  let got = '', done = false, tm = null; r.live = true;
+  const off = () => { r.live = false; if (VCR === r) VCR = null; $('bVcmd').classList.remove('on'); };
+  const run = () => { if (done) return; done = true; clearTimeout(tm); off(); try { r.abort(); } catch (e) {} if (got) { hideToast(); vcDo(got); } else toast('لم أسمع شيئًا', 2500); };
   $('bVcmd').classList.add('on'); toast('أستمع… قل الأمر', 0);
   r.onresult = (ev) => {
     let t = ''; for (let x = 0; x < ev.results.length; x++) t += ev.results[x][0].transcript;
@@ -839,9 +841,10 @@ $('bVcmd').onclick = () => {
     const last = ev.results[ev.results.length - 1]; clearTimeout(tm);
     if (last && last.isFinal) run(); else tm = setTimeout(run, 1300);
   };
-  r.onerror = (e) => { if (got || e.error === 'aborted') return; done = true; clearTimeout(tm); toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : e.error === 'network' ? 'الأوامر الصوتية تحتاج إلى اتصال بالإنترنت' : 'تعذّر التعرّف على الصوت', 2500); };
-  r.onend = () => { VCR = null; $('bVcmd').classList.remove('on'); run(); };
-  try { r.start(); } catch (e) { VCR = null; $('bVcmd').classList.remove('on'); }
+  r.onerror = (e) => { if (got || e.error === 'aborted') return; done = true; clearTimeout(tm); off(); toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : e.error === 'network' ? 'الأوامر الصوتية تحتاج إلى اتصال بالإنترنت' : 'تعذّر التعرّف على الصوت', 2500); };
+  r.fin = run;
+  r.onend = () => { off(); run(); };
+  try { r.start(); } catch (e) { done = true; off(); toast('تعذّر تشغيل الميكروفون، أعد الضغط', 2500); }
 };
 window.__vcDo = vcDo;
 if (document.fonts) document.fonts.ready.then(() => placeCover());
