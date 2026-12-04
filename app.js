@@ -449,8 +449,8 @@ function fitLines(root) {
   (root || document).querySelectorAll('.lines').forEach((box) => {
     const W = box.clientWidth; if (!W) return;
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
-    const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.getBoundingClientRect().width); });
-      if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.getBoundingClientRect().width); }); return m; };
+    const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); });
+      if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
     let mx = widest(box);
     box.classList.remove('measure');
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
@@ -643,9 +643,20 @@ async function markSampleDifferences() {
   }
 }
 let marginRevision = 0;
+// عند ظهور هامش المقارنة: تُبنى الصفحة بعرضها الكامل ثم تُصغَّر كلها بالنسبة نفسها، فتبقى الأسطر ومواضع الآيات كما هي دون إعادة تدفق
+function fitPair() {
+  const L = $('readingLayout'), P = $('pages'), m = $('pairMargin'); if (!L || !P || !m) return;
+  P.style.zoom = ''; P.style.width = '';
+  if (m.hidden) { fitLines(); return; }
+  const full = L.clientWidth, col = P.getBoundingClientRect().width;
+  if (!full || !col || col >= full) { fitLines(); return; }
+  P.style.width = full + 'px'; P.style.zoom = (col / full).toFixed(4); fitLines();
+}
+addEventListener('resize', () => { if (!$('pairMargin').hidden) fitPair(); });
 async function updatePairMargin() {
   const revision = ++marginRevision, panel = $('pairMargin'), other = RWS.get(compareId);
   panel.hidden = !(other && RWV.q && RWV.id !== other.id && st.mode === 'show');
+  fitPair();
   if (panel.hidden) return;
   panel.textContent = 'تحميل الفرش…';
   try {
