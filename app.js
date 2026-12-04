@@ -18,6 +18,7 @@ const verP = (async () => { try { const r = await fetch('data/ver.json', { cache
 const dvSet = (url) => { if (DV && DV[url] && DVS[url] !== DV[url]) { DVS[url] = DV[url]; LS.set('dv', DVS); } };
 try { caches.keys().then((ks) => ks.forEach((k) => { if (k.startsWith('q10-data-') && k !== CACHE) caches.delete(k); })); } catch (e) {}
 
+let QIR = LS.get('qir', false); // false: مصحف حفص فقط، true: مصحف القراءات العشر
 let skL = new Set(); let REG, B, M = null, RWV = null; // السجل، بيانات حفص، المصحف الحالي، الرواية الحالية
 const RWS = new Map(); // id -> {q, ...}
 const st = { page: LS.get('page', 1), mode: 'show', revealed: new Set(), marks: new Map(), last: null, showAll: false, part: null };
@@ -95,7 +96,7 @@ function loadShw(j) {
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
 const shwOf = (k, kufi = false) => {
-  if (!SHWON) return null;
+  if (!SHWON || !QIR) return null;
   const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = !kufi && m && k in m ? m[k] : [k];
   // الحكم المتكرر مخزَّن مرة واحدة في القواعد، والموضع يحمل رقم القاعدة وكلمته وترتيبه
   const L = ks.flatMap((x) => (SHD.ayat[x] || []).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e))); return L.length ? L : null;
@@ -655,7 +656,7 @@ function fitPair() {
 addEventListener('resize', () => { if (!$('pairMargin').hidden) fitPair(); });
 async function updatePairMargin() {
   const revision = ++marginRevision, panel = $('pairMargin'), other = RWS.get(compareId);
-  panel.hidden = !(other && RWV.q && RWV.id !== other.id && st.mode === 'show');
+  panel.hidden = !(QIR && other && RWV.q && RWV.id !== other.id && st.mode === 'show');
   fitPair();
   if (panel.hidden) return;
   panel.textContent = 'تحميل الفرش…';
@@ -1007,7 +1008,9 @@ function sheetMenu() { sheetBack = null;
   const chk = (k, label) => '<label class="opt">' + label + '<input type="checkbox" data-set="' + k + '"' + (SET[k] ? ' checked' : '') + '></label>';
   const sec = (id, title, body) => { const o = MENU_OPEN === id; return '<div class="acc' + (o ? ' on' : '') + '"><button class="acch" data-acc="' + id + '" aria-expanded="' + o + '"><span>' + title + '</span>' + ic(o ? IC.chD : IC.chL) + '</button>' + (o ? '<div class="accb">' + body + '</div>' : '') + '</div>'; };
   let h = '<div class="mn">' + head('القائمة');
-  h += '<button class="mcard" data-act="rw"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>القراءات العشر</b><small>اختيار الرواية وتنزيلها</small></span>' + ic(IC.chL) + '</button>';
+  h += QIR ? '<button class="mcard" data-act="rw"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>القراءات العشر</b><small>اختيار الرواية وتنزيلها</small></span>' + ic(IC.chL) + '</button>'
+    + '<button class="mcard" data-act="hafs"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>مصحف حفص فقط</b><small>الخروج من مصحف القراءات</small></span>' + ic(IC.chL) + '</button>'
+    : '<button class="mcard" data-act="qir"><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>مصحف القراءات العشر</b><small>الروايات والفرش والشواهد والمقارنة</small></span>' + ic(IC.chL) + '</button>';
   h += '<div class="mh2"><div class="mh2t"><b>الورد اليوم</b><span>' + ar(t.r.length) + ' صفحة اليوم</span></div><div class="mbar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="mpct">الختمة ' + ar(pct) + '٪</div>'
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>';
   h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['farsh', IC.star, 'الفرش'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
@@ -1049,7 +1052,7 @@ $('sheet').addEventListener('click', (e) => {
   const g = t.closest('[data-go]'); if (g) { closeSheet(); if (st.mode === 'tj') { st.page = +g.dataset.go; render(); scrollTo(0, 0); } else go(+g.dataset.go); return; }
   const bg = t.closest('[data-bg]'); if (bg) { SET.bg = bg.dataset.bg; LS.set('bg', SET.bg); applySet(); return reMenu(); }
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
-  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
+  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'qir' || k === 'hafs') { closeSheet(); return setQir(k === 'qir'); } if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
 $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big') render(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
@@ -1462,12 +1465,20 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     RWV = RWS.get(REG.home || 'hafs');
     const hp = location.hash.match(/page=(\d+)/); if (hp) st.page = +hp[1];
     if (!(st.page >= 1 && st.page <= 604)) st.page = 1;
-    const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { await openRw(hr[1]); return; }
+    const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { if (hr[1] !== 'hafs' && !QIR) { QIR = true; document.body.classList.remove('hafsOnly'); } await openRw(hr[1]); return; }
     render(); wake(); autoTheme(); dailyTip();
     { const last = Object.keys(STOPS).filter((id) => STOPS[id]).sort((x, y) => STOPS[y].t - STOPS[x].t)[0];
       if (last) { const e = $('toast'); e.innerHTML = 'موقف «' + sName(last) + '»: ' + stopLabel(STOPS[last]) + ' <button id="stopGo" class="stpgo">انتقل إليه</button>'; e.classList.add('show'); setTimeout(hideToast, 7000); $('stopGo').onclick = () => goStop(last); } }
   } catch (e) { $('pages').innerHTML = '<div class="pg"><div class="in"><p class="ld">تعذّر تحميل المصحف. تحقق من الاتصال ثم أعد فتح الصفحة.</p></div></div>'; }
 })();
+function setQir(on) {
+  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on);
+  if (!on && RWV && RWV.id !== 'hafs') return openRw('hafs');
+  if (B) render();
+  if (on) toast('مصحف القراءات العشر: اختر الرواية من الأعلى');
+}
+document.body.classList.toggle('hafsOnly', !QIR);
+$('bQir').onclick = () => setQir(true);
 window.__app = { st, go, setMode, openRw };
 
 // ===== اختبار الحفظ: آيات عشوائية من جزء أو سورة، تُعرض بدايتها ويُكمل الحافظ =====
