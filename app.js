@@ -738,6 +738,104 @@ function covDrag(c) {
 }
 $('bCover').onclick = () => { COV.on = !COV.on; COV.idx = 0; COV.page = st.page; $('bCover').classList.toggle('on', COV.on); $('bCover').setAttribute('aria-pressed', COV.on); placeCover(); };
 addEventListener('resize', () => requestAnimationFrame(placeCover));
+
+// ===== الأوامر الصوتية (التعرّف من المتصفح، بلا خدمة مدفوعة) =====
+// «سورة الكهف»، «صفحة ٢٨٢»، «الجزء العاشر»، «آية الكرسي»، «ابحث عن …»، «ما الخلاف في …»، أو قراءة جزء من آية
+let FX = null; // الآية المبرَزة: {key, until}
+function fxAyah(key, scroll) {
+  requestAnimationFrame(() => {
+    const pg = $('page'); if (!pg) return;
+    const box = pg.querySelector('.lines') || pg, marks = [...box.querySelectorAll('[data-stop]')], mk = box.querySelector('[data-stop="' + key + '"]');
+    const r = document.createRange(); const i = mk ? marks.indexOf(mk) : marks.length; const start = i > 0 ? marks[i - 1] : null;
+    if (start) r.setStartAfter(start); else r.setStart(box, 0);
+    box.querySelectorAll('.sur,.bsm').forEach((h) => { if ((!start || start.compareDocumentPosition(h) & 4) && (!mk || h.compareDocumentPosition(mk) & 4)) r.setStartAfter(h); });
+    if (mk) { r.setEndAfter(mk); mk.classList.add('fxn'); } else r.setEnd(box, box.childNodes.length);
+    if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set('vfx', new Highlight(r));
+    if (scroll) { const b = r.getBoundingClientRect(); scrollBy({ top: b.top - innerHeight * 0.3, behavior: 'smooth' }); }
+  });
+}
+function fxSet(key) {
+  FX = { key, until: Date.now() + 8000 }; fxAyah(key, true);
+  setTimeout(() => { if (FX && Date.now() >= FX.until) { FX = null; if (window.CSS && CSS.highlights) CSS.highlights.delete('vfx'); document.querySelectorAll('.n.fxn').forEach((e) => e.classList.remove('fxn')); } }, 8100);
+}
+const VC_ORD = ['اول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس', 'سابع', 'ثامن', 'تاسع', 'عاشر'];
+const VC_UNIT = { 'واحد': 1, 'واحده': 1, 'احد': 1, 'اثنين': 2, 'اثنان': 2, 'اثنتين': 2, 'اثنا': 2, 'اثني': 2, 'ثلاث': 3, 'ثلاثه': 3, 'اربع': 4, 'اربعه': 4, 'خمس': 5, 'خمسه': 5, 'ست': 6, 'سته': 6, 'سبع': 7, 'سبعه': 7, 'ثمان': 8, 'ثماني': 8, 'ثمانيه': 8, 'تسع': 9, 'تسعه': 9, 'عشر': 10, 'عشره': 10,
+  'عشرين': 20, 'عشرون': 20, 'ثلاثين': 30, 'ثلاثون': 30, 'اربعين': 40, 'اربعون': 40, 'خمسين': 50, 'خمسون': 50, 'ستين': 60, 'ستون': 60, 'سبعين': 70, 'سبعون': 70, 'ثمانين': 80, 'ثمانون': 80, 'تسعين': 90, 'تسعون': 90,
+  'مئه': 100, 'مائه': 100, 'مئتين': 200, 'مائتين': 200, 'مئتان': 200, 'ثلاثمئه': 300, 'ثلاثمائه': 300, 'اربعمئه': 400, 'اربعمائه': 400, 'خمسمئه': 500, 'خمسمائه': 500, 'ستمئه': 600, 'ستمائه': 600 };
+const vcN = (t) => t.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\s+/g, ' ').trim();
+function vcNum(t) {   // «282» أو «مئتين واثنين وثمانين» أو «العاشر» أو «الحادي عشر» أو «الثلاثين»
+  const d = t.match(/\d+/); if (d) return +d[0];
+  const w = t.split(/\s+/).map((x) => x.replace(/^و(?=..)/, '').replace(/^ال(?=..)/, '')).filter(Boolean);
+  let n = 0, ok = false;
+  for (const x of w) {
+    const o = VC_ORD.indexOf(x); if (o >= 0) { n += o + 1; ok = true; continue; }
+    if (x === 'حادي') { n += 1; ok = true; continue; }
+    if (x in VC_UNIT) { n += VC_UNIT[x]; ok = true; }
+  }
+  return ok ? n : null;
+}
+const VC_NAMED = { 'ايه الكرسي': '2:255', 'ايه الدين': '2:282', 'خواتيم البقره': '2:285', 'ايه النور': '24:35' };
+const VC_JUZ = { 'عم': 30, 'تبارك': 29, 'قد سمع': 28 };
+function vcSura(t) {
+  const k = vcN(t).replace(/^ال/, '').replace(/\s+/g, ''); let best = null, bd = 9;
+  B.suras.forEach((s, i) => { const nm = vcN(s.name).replace(/^ال/, '').replace(/\s+/g, ''); const d = vLev(k, nm); if (d < bd) { bd = d; best = i + 1; } });
+  return best && bd <= Math.max(1, Math.floor(k.length / 4)) ? best : null;
+}
+function vcFind(words) {   // يحدد موضع عبارة مقروءة من المصحف (كلمات vNorm)
+  const F = vFlat(), out = [];
+  for (let j = 0; j < Math.min(3, words.length - 2) && !out.length; j++) {
+    const K = Math.min(words.length - j, 8); if (K < 3) break;
+    const at = (q) => { let bad = 0; for (let m = 0; m < K; m++) if (!F.w[q + m] || !vEq(words[j + m], F.w[q + m])) if (++bad > (K >= 5 ? 1 : 0)) return false; return true; };
+    for (const q of (F.ix.get(vLoose(words[j])) || [])) if (at(q)) out.push(q);
+    if (!out.length) for (let q = 0; q < F.w.length; q++) if (vEq(words[j], F.w[q]) && at(q)) out.push(q);
+  }
+  if (!out.length) return null;
+  const pc = pageFirst[st.page - 1]; out.sort((x, y) => Math.abs(F.ai[x] - pc) - Math.abs(F.ai[y] - pc));
+  return { i: F.ai[out[0]], n: out.length };
+}
+function vcOpenAyah(i, msg) { const [s, a] = B.ayahs[i], key = s + ':' + a; go(pageOfAyah(i)); fxSet(key); toast(msg || ('سورة ' + B.suras[s - 1].name + ' — الآية ' + ar(a)), 2500); return key; }
+function vcDo(raw) {
+  const t = vcN(raw).replace(/^(افتح|اذهب الي|انتقل الي|اعرض)\s+/, '');
+  let m;
+  if ((m = t.match(/^(ابحث|بحث)( عن)?\s+(.+)$/))) { closeSheet(); sheetSearch(raw.replace(/^\s*(ابحث|بحث)(\s+عن)?\s+/, '')); return; }
+  if ((m = t.match(/^(ما )?(الخلاف|خلاف|اختلاف القراء|القراءات)( في)?\s+(.+)$/))) {
+    let i = null; const nm = Object.keys(VC_NAMED).find((x) => m[4].includes(x));
+    if (nm) i = ayahIdx.get(VC_NAMED[nm]); else { const f = vcFind(m[4].split(/\s+/).map(vNorm).filter(Boolean)); if (f) i = f.i; }
+    if (i == null) { toast('لم أتعرّف على الآية: «' + m[4] + '»', 3000); return; }
+    if (!QIR) setQir(true);
+    const [s, a] = B.ayahs[i], key = s + ':' + a; vcOpenAyah(i);
+    if (!SHWON) { toast('الشواهد مخفية: فعّلها من القائمة ثم أعد الأمر', 3000); return; }
+    loadShw(B.juzByPage[pageOfAyah(i) - 1]).then(() => { if (shwOf(key)) ayahSheet(key, false); else toast('لا خلاف مسجّلًا في الآية ' + ar(a) + ' من سورة ' + B.suras[s - 1].name, 3000); });
+    return;
+  }
+  for (const [nm, key] of Object.entries(VC_NAMED)) if (t.startsWith(nm)) { vcOpenAyah(ayahIdx.get(key)); return; }
+  if ((m = t.match(/^(ال)?صفحه\s+(.+)$/))) { const n = vcNum(m[2]); if (n >= 1 && n <= 604) { go(n); toast('صفحة ' + ar(n)); } else toast('لم أفهم رقم الصفحة', 2500); return; }
+  if ((m = t.match(/^(ال)?جزء\s+(.+)$/))) { const n = VC_JUZ[m[2]] || vcNum(m[2]); if (n >= 1 && n <= 30) { const [s, a] = B.juzStarts[n - 1]; go(pageOfAyah(ayahIdx.get(s + ':' + a))); toast('الجزء ' + ar(n)); } else toast('لم أفهم رقم الجزء', 2500); return; }
+  if ((m = t.match(/^سور[هت]\s+(.+?)(\s+(الايه|ايه|ايت)\s+(.+))?$/))) {
+    const s = vcSura(m[1]); if (!s) { toast('لم أتعرّف على السورة: «' + m[1] + '»', 2500); return; }
+    const a = m[4] ? vcNum(m[4]) : null, key = s + ':' + a;
+    if (a && ayahIdx.has(key)) { vcOpenAyah(ayahIdx.get(key)); return; }
+    go(pageOfAyah(ayahIdx.get(s + ':1'))); toast('سورة ' + B.suras[s - 1].name); return;
+  }
+  const words = raw.split(/\s+/).map(vNorm).filter(Boolean);
+  if (words.length >= 3) { const f = vcFind(words); if (f) { vcOpenAyah(f.i); return; } }
+  toast('لم أفهم: «' + raw + '» — قل مثلًا: سورة الكهف، صفحة ٢٨٢، الجزء العاشر، آية الكرسي، ابحث عن …، ما الخلاف في …، أو اقرأ جزءًا من آية', 4500);
+}
+let VCR = null;
+$('bVcmd').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('متصفحك لا يدعم التعرّف على الصوت، جرّب متصفح Chrome', 3000); return; }
+  if (VCR) { try { VCR.abort(); } catch (e) {} return; }
+  if (typeof VZ !== 'undefined' && VZ.on) vStop('');
+  setTimeout(vFlat, 0);
+  const r = new SR(); r.lang = 'ar-SA'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; VCR = r;
+  $('bVcmd').classList.add('on'); toast('أستمع… قل الأمر', 0);
+  r.onresult = (ev) => { const t = ev.results[0][0].transcript.trim(); hideToast(); if (t) vcDo(t); };
+  r.onerror = (e) => { toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : 'تعذّر التعرّف على الصوت', 2500); };
+  r.onend = () => { VCR = null; $('bVcmd').classList.remove('on'); if ($('toast').textContent.startsWith('أستمع')) hideToast(); };
+  try { r.start(); } catch (e) { VCR = null; $('bVcmd').classList.remove('on'); }
+};
+window.__vcDo = vcDo;
 if (document.fonts) document.fonts.ready.then(() => placeCover());
 function render() {
   document.body.dataset.reader = RWV.id;
@@ -748,6 +846,7 @@ function render() {
   if (st.mode === 'tj') return renderTj();
   $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); markSampleDifferences();
   placeCover();
+  if (FX && Date.now() < FX.until) fxAyah(FX.key, false);
   const s = firstSura(st.page);
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
