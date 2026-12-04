@@ -817,6 +817,7 @@ function vcDo(raw) {
     if (a && ayahIdx.has(key)) { vcOpenAyah(ayahIdx.get(key)); return; }
     go(pageOfAyah(ayahIdx.get(s + ':1'))); toast('سورة ' + B.suras[s - 1].name); return;
   }
+  if (t.split(' ').length <= 3) { const s = vcSura(t); if (s) { go(pageOfAyah(ayahIdx.get(s + ':1'))); toast('سورة ' + B.suras[s - 1].name); return; } } // اسم السورة وحده
   const words = raw.split(/\s+/).map(vNorm).filter(Boolean);
   if (words.length >= 3) { const f = vcFind(words); if (f) { vcOpenAyah(f.i); return; } }
   toast('لم أفهم: «' + raw + '» — قل مثلًا: سورة الكهف، صفحة ٢٨٢، الجزء العاشر، آية الكرسي، ابحث عن …، ما الخلاف في …، أو اقرأ جزءًا من آية', 4500);
@@ -834,12 +835,14 @@ $('bVcmd').onclick = () => {
   let got = '', done = false, tm = null; r.live = true;
   const off = () => { r.live = false; if (VCR === r) VCR = null; $('bVcmd').classList.remove('on'); };
   const run = () => { if (done) return; done = true; clearTimeout(tm); off(); try { r.abort(); } catch (e) {} if (got) { hideToast(); vcDo(got); } else toast('لم أسمع شيئًا', 2500); };
-  $('bVcmd').classList.add('on'); toast('أستمع… قل الأمر', 0);
+  $('bVcmd').classList.add('on'); toast('لحظة…', 0);
+  // لا نطلب الكلام إلا بعد أن يعمل الميكروفون فعلًا، حتى لا تضيع أول الكلمات
+  r.onaudiostart = () => { if (!got && !done) toast('أستمع… تكلّم الآن', 0); };
   r.onresult = (ev) => {
     let t = ''; for (let x = 0; x < ev.results.length; x++) t += ev.results[x][0].transcript;
     got = t.replace(/\s+/g, ' ').trim(); if (got) toast('«' + got + '»', 0);
     const last = ev.results[ev.results.length - 1]; clearTimeout(tm);
-    if (last && last.isFinal) run(); else tm = setTimeout(run, 1300);
+    if (last && last.isFinal) run(); else tm = setTimeout(run, 2200);
   };
   r.onerror = (e) => { if (got || e.error === 'aborted') return; done = true; clearTimeout(tm); off(); toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : e.error === 'network' ? 'الأوامر الصوتية تحتاج إلى اتصال بالإنترنت' : 'تعذّر التعرّف على الصوت', 2500); };
   r.fin = run;
