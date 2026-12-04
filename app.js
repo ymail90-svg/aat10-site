@@ -352,7 +352,7 @@ function mTok(tk, w, key, hidden) {
       const skW = (w, body) => (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w))) ? '<span class="skw">' + '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' + body + '</span>' : body;
       const html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
         : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
-      if (hidden || ss || SET.tap !== 'one') return html;
+      if (hidden || ss || SET.tap !== 'one' || !QIR) return html;
       const entries = wordFarshEntries(key, tk);
       return entries.length ? '<button class="plainFarsh" data-farsh-word="' + esc(tk) + '" data-k="' + key + '">' + html + '</button>' : html;
 }
@@ -1173,7 +1173,7 @@ function baseFaces(ids) {
 }
 function plainFarsh(tk, w, key) {
   const ids = B.wordSites[w] || [];
-  if (!ids.some(id => B.sites[id].k !== 'usul')) return markedWord(tk);
+  if (!QIR || !ids.some(id => B.sites[id].k !== 'usul')) return markedWord(tk);
   return '<button class="v plainFarsh" data-w="' + w + '" data-k="' + key + '">' + markedWord(tk) + '</button>';
 }
 function openWord(el) {
