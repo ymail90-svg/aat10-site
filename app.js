@@ -828,11 +828,19 @@ $('bVcmd').onclick = () => {
   if (VCR) { try { VCR.abort(); } catch (e) {} return; }
   if (typeof VZ !== 'undefined' && VZ.on) vStop('');
   setTimeout(vFlat, 0);
-  const r = new SR(); r.lang = 'ar-SA'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; VCR = r;
+  // iOS لا يُرسل النتيجة النهائية أحيانًا: نأخذ النتائج المؤقتة وننفّذ عند السكوت أو انتهاء الاستماع
+  const r = new SR(); r.lang = 'ar-SA'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1; VCR = r;
+  let got = '', done = false, tm = null;
+  const run = () => { if (done) return; done = true; clearTimeout(tm); try { r.stop(); } catch (e) {} if (got) { hideToast(); vcDo(got); } else toast('لم أسمع شيئًا', 2500); };
   $('bVcmd').classList.add('on'); toast('أستمع… قل الأمر', 0);
-  r.onresult = (ev) => { const t = ev.results[0][0].transcript.trim(); hideToast(); if (t) vcDo(t); };
-  r.onerror = (e) => { toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : 'تعذّر التعرّف على الصوت', 2500); };
-  r.onend = () => { VCR = null; $('bVcmd').classList.remove('on'); if ($('toast').textContent.startsWith('أستمع')) hideToast(); };
+  r.onresult = (ev) => {
+    let t = ''; for (let x = 0; x < ev.results.length; x++) t += ev.results[x][0].transcript;
+    got = t.replace(/\s+/g, ' ').trim(); if (got) toast('«' + got + '»', 0);
+    const last = ev.results[ev.results.length - 1]; clearTimeout(tm);
+    if (last && last.isFinal) run(); else tm = setTimeout(run, 1300);
+  };
+  r.onerror = (e) => { if (got || e.error === 'aborted') return; done = true; clearTimeout(tm); toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة' : e.error === 'no-speech' ? 'لم أسمع شيئًا' : e.error === 'network' ? 'الأوامر الصوتية تحتاج إلى اتصال بالإنترنت' : 'تعذّر التعرّف على الصوت', 2500); };
+  r.onend = () => { VCR = null; $('bVcmd').classList.remove('on'); run(); };
   try { r.start(); } catch (e) { VCR = null; $('bVcmd').classList.remove('on'); }
 };
 window.__vcDo = vcDo;
