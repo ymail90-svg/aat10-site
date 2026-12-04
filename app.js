@@ -1152,10 +1152,10 @@ async function openRw(id) {
   catch (e) { hideToast(); toast('تعذّر تنزيل المصحف، تحقق من الاتصال'); }
 }
 
-const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
+const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
-function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' ? 'AM' : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); }
+function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' ? 'AM' : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); }
 let MENU_OPEN = 'about'; // القسم المفتوح في القائمة
 function reMenu() { const y = $('sheet').scrollTop; sheetMenu(); $('sheet').scrollTop = y; }
 function sheetMenu() { sheetBack = null;
@@ -1180,7 +1180,7 @@ function sheetMenu() { sheetBack = null;
   h += sec('look', 'الخط والمظهر',
     '<div class="opt"><span>ترتيب الأسطر</span><select data-layout>' + [['v1', 'طبعة المجمع ١٤٠٥'], ['v2', 'طبعة المجمع ١٤٢١'], ['flow', 'نص يلتف مع الشاشة']].filter(([k]) => k === 'flow' || (B.lines && B.lines[k])).map(([k, n]) => '<option value="' + k + '"' + (SET.layout === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     '<div class="opt"><span>نوع الخط</span><select data-font>' + [['AM', 'أميري'], ['HafsV22', 'الخط العثماني (جميع الروايات)'], ['sys', 'خط الجهاز']].map(([k, n]) => '<option value="' + k + '"' + (SET.font === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
-    chk('big', 'تكبير الخط (يلتف النص مع الشاشة)') +
+    chk('big', 'تكبير الخط (يلتف النص مع الشاشة)') + chk('vcmd', 'إظهار زر الأوامر الصوتية (المايك)') +
     '<div class="opt"><span>المظهر</span><select data-k="theme">' + [['manual', 'حسب الخلفية'], ['auto', 'تلقائي (حسب الجوال)']].map(([k, n]) => '<option value="' + k + '"' + (SET.theme === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     '<div class="opt bgo"><span>لون الخلفية</span><div class="swl">' + BGS.map(([k, c, n]) => '<button data-bg="' + k + '" class="' + (SET.bg === k ? 'on' : '') + '" aria-label="' + n + '"><i style="background:' + c + '">' + (SET.bg === k ? ic(IC.ok) : '') + '</i><span>' + n + '</span></button>').join('') + '</div></div>');
   h += sec('flip', 'تقليب الصفحات والشاشة', chk('edge', 'تقليب الصفحة بلمس حافتي الشاشة') +
