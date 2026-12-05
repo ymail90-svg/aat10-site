@@ -1309,13 +1309,12 @@ function vMatch(heard, final) {
       if (bk === 0 && final && j >= heard.length - 2) { VZ.skip = { key: VZ.key, i }; vPart(VZ.key, i); vSay('لم أتبيّن «' + heard.slice(j).join(' ') + '» — تابع القراءة أو أعد الكلمة'); return; }
       // نسبة الصحة ٨٠٪: يُتجاوز ما لا يزيد على خُمس كلمات الآية مما لم يتبيّنه المتعرّف (سقط أو بُدّل أو زِيد)، وتُعلَّم الآية «تردد» لا خطأ
       if (bk === 0 && (final || j <= n - 3)) {
-        const tol = Math.max(1, Math.floor(exp.length * 0.2)), ok2 = (d) => !heard[j + 1] || !exp[i + d + 1] || vEq(heard[j + 1], exp[i + d + 1]);
+        const tol = Math.max(1, Math.floor(exp.length * 0.2)), ok2 = (d) => !!heard[j + 1] && !!exp[i + d + 1] && vEq(heard[j + 1], exp[i + d + 1]); // لا يُتقدَّم إلا بكلمتين مسموعتين تؤكدان الموضع
         let la = 0; for (let d = 1; d <= 3 && i + d < hi; d++) if (vEq(heard[j], exp[i + d]) && ok2(d)) { la = d; break; }
         const hes = () => { if (st.marks.get(VZ.key) !== 'mistake') st.marks.set(VZ.key, 'hesitation'); };
         if (la && ms + la <= tol) { ms += la; hes(); i += la; continue; }                                   // سقطت كلمات من السماع
-        if (heard[j + 1] && vEq(heard[j + 1], exp[i]) && ms + 1 <= tol) { ms++; hes(); j++; continue; }   // كلمة زائدة سُمعت
-        if (heard[j + 1] && exp[i + 1] && vEq(heard[j + 1], exp[i + 1]) && ms + 1 <= tol) { ms++; hes(); i++; j++; continue; } // كلمة سُمعت بغير لفظها
-        if (final && j >= heard.length - 1 && ms + 1 <= tol) { ms++; hes(); i++; j++; continue; }        // آخر الكلام
+        if (heard[j + 2] && exp[i + 1] && vEq(heard[j + 1], exp[i]) && vEq(heard[j + 2], exp[i + 1]) && ms + 1 <= tol) { ms++; hes(); j++; continue; }   // كلمة زائدة سُمعت
+        if (heard[j + 2] && exp[i + 2] && vEq(heard[j + 1], exp[i + 1]) && vEq(heard[j + 2], exp[i + 2]) && ms + 1 <= tol) { ms++; hes(); i++; j++; continue; } // كلمة سُمعت بغير لفظها
         st.marks.set(VZ.key, 'mistake'); VZ.base = i; st.part = i ? { key: VZ.key, n: i } : null; render(); vScroll();
         VZ.err = true; VZ.loc = true; VZ.pos = heard.length; VZ.skip = null;
         vSay('خطأ في الآية ' + ar(VZ.key.split(':')[1]) + ' بعد الكلمة ' + ar(i) + ' — سُمع: «' + heard.slice(j, j + 3).join(' ') + '» — أعد القراءة من موضع الخطأ أو من أول الآية', true); return;
