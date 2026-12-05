@@ -584,3 +584,7 @@ body.bg-night #hzBar{background:rgba(16,30,40,.85);border-color:rgba(255,255,255
 .hzkey{display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 10px;font-size:12px;color:var(--mu)}.hzkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
 .hzgap{color:var(--mu);letter-spacing:2px}.qtt small{font-family:inherit;font-size:13px;color:var(--mu)}
 body.bg-night .hzgrid button{background:#16242e;color:#dce8ee}body.bg-night .hzcard,body.bg-night .hzgapb{background:#2a1d1a!important}
+
+.hz .hzme{background:#eaf4ff}.lst .it.qok{background:#e3f5ea;border-color:#1f8a4c}.lst .it.qno{background:#fdecea;border-color:#c0392b}
+.qtt.mzt{font-size:21px;line-height:2.1}.hzsep{color:var(--mu);margin:0 6px}
+body.bg-night .hz .hzme{background:#18324a}

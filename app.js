@@ -2220,7 +2220,7 @@ async function sheetHifz(rid) {
   const gap = hzGap(rid), ED = hzErrDue(rid), MD = Object.values(P.mt || {}).filter((x) => !x.next || x.next <= hzD()).length;
   if (plan && gap >= 3) h += '<div class="grp hzgapb"><h3>انقطعت ' + ar(gap) + ' أيام — لم يُحذف شيء من إنجازك</h3><div class="opt hzn">رُتّبت المراجعة بحسب الضعف وتُوزَّع على الأيام القادمة بقدر وقتك. خطة الاستعادة المقترحة: إيقاف الحفظ الجديد حتى تستقر المراجعة، ثم يعود تلقائيًا.</div><div class="opt"><button class="btn" data-hz="rec:stop">أوقف الجديد مؤقتًا</button><button class="btn o" data-hz="rec:ext">مدّد دورة المراجعة</button></div></div>';
   if (ED.length) h += '<button class="opt hzcard" data-hz="errs"><span><b>الأخطاء المستحقة</b><small>' + ar(ED.length) + ' موضعًا بأعلى أولوية</small></span>' + ic(IC.chL) + '</button>';
-  h += '<div class="hzgrid"><button data-hz="test">' + ic(IC.quiz) + '<b>الاختبارات</b></button><button data-hz="mt">' + ic(IC.list) + '<b>المتشابهات' + (MD ? ' · ' + ar(MD) : '') + '</b></button><button data-hz="stats">' + ic(IC.cal) + '<b>الإحصائيات</b></button></div>';
+  h += '<div class="hzgrid"><button data-hz="test">' + ic(IC.quiz) + '<b>الاختبارات</b></button><button data-hz="mt">' + ic(IC.list) + '<b>المتشابهات' + (MD ? ' · ' + ar(MD) : '') + '</b></button><button data-hz="stats">' + ic(IC.cal) + '<b>الإحصائيات</b></button><button data-hz="diff">' + ic(IC.book) + '<b>فروق القراءات</b></button><button data-hz="jam">' + ic(IC.star) + '<b>الجمع والأوجه</b></button><button data-hz="matn">' + ic(IC.list) + '<b>الشاطبية والدرّة</b></button></div>';
   if (!plan) h += '<div class="grp"><h3>لا توجد خطة نشطة لهذه الرواية</h3><div class="opt"><span>أنشئ خطة حفظ أو مراجعة</span><button class="btn" data-hz="new">خطة جديدة</button></div></div>';
   else {
     h += '<div class="grp"><h3>واجب اليوم · ' + ar(done) + ' من ' + ar(nT) + '</h3><div class="prog"><i style="width:' + (nT ? Math.round((done / nT) * 100) : 0) + '%"></i></div>';
@@ -2296,6 +2296,9 @@ $('sheet').addEventListener('click', async (e) => {
   if (k === 'test') return sheetHzTest(rid);
   if (k === 'mt') return sheetHzMt(rid);
   if (k === 'stats') return sheetHzStats(rid);
+  if (k === 'diff') { if (QS.to === QS.from || !QIR) { QS.from = 'hafs'; QS.to = rid !== 'hafs' ? rid : QS.to; } return sheetHzDiff(); }
+  if (k === 'jam') return sheetHzJam();
+  if (k === 'matn') return sheetHzMatn();
   if (k === 'errs') { const Q = []; for (const E of hzErrDue(rid)) { const [s, a] = E.k.split(':').map(Number), i = g.idx(s, a); if (g.key(i) === E.k) Q.push({ t: 'err', i, E }); } if (!Q.length) return toast('لا أخطاء مستحقة'); HQ = { rid, Q, k: 0, ok: 0, bad: [] }; HZT.type = 'err'; return hzQShow(false); }
   if (k === 'rec') { const p = P.plans.find((y) => !y.paused); if (!p) return; if (v === 'stop') { p.noNew = true; p.noNewAuto = true; toast('أُوقف الحفظ الجديد حتى تستقر المراجعة'); } else { p.cycle = Math.round(p.cycle * 1.5); toast('صارت دورة المراجعة ' + ar(p.cycle) + ' يومًا'); } delete P.days[hzD()]; hzSave(); return sheetHifz(rid); }
   if (k === 'rr') { hzRateRange(rid, +v, +x, +b.dataset.r); toast('سُجّلت نتيجة التسميع'); return sheetHifz(rid); }
@@ -2628,3 +2631,149 @@ function hzGap(rid) { const P = hzProf(rid), last = P.log.length ? P.log[P.log.l
 // ----- التذكير داخل التطبيق مرة في اليوم -----
 setTimeout(async () => { try { const rid = HZ.rid; if (!rid || !hzProf(rid).plans.some((p) => !p.paused) || LS.get('hzRem', '') === hzD()) return; const T = await hzToday(rid), n = T.tasks.filter((t) => !t.done).length, e = hzErrDue(rid).length;
   if (n || e) { LS.set('hzRem', hzD()); toast('واجب الحفظ اليوم: ' + ar(n) + ' مهام' + (e ? ' و' + ar(e) + ' أخطاء للمراجعة' : '') + ' — من القائمة: الحفظ والنشاط', 5000); } } catch (er) {} }, 4000);
+
+// ===== المرحلة الرابعة: الفروق بين الروايات، الجمع والأوجه، حفظ الشاطبية والدرّة =====
+// البيانات من الشواهد نفسها (data/qiraat-index.json و data/mutun.json تُبنى منها عند النشر)، ولا تُنشأ بيانات بديلة
+let QX = null, MTN = null;
+const qxLoad = async () => QX || (QX = await getJSON('data/qiraat-index.json'));
+const mtnLoad = async () => MTN || (MTN = await getJSON('data/mutun.json'));
+const qxFace = (e, rid) => { const i = QX.ids.indexOf(rid), f = e[2].find(([, x]) => x.includes(i)); return f ? f[0] : null; };
+const qxCat = (e) => (e[4] === 'f' ? 'الفرش' : e[1].replace(/^أصول:\s*/, '').split(/[«(:]/)[0].trim());
+const qxWho = (ids) => ids.map((i) => hzName(QX.ids[i])).join('، ');
+const qxId = (e) => e[0] + '|' + e[1];
+const QS = LS.get('hzq', { from: 'hafs', to: 'warsh', scope: 'all', cat: 'all', per: 10, mtn: 'الشاطبية', mper: 3 });
+const qsSave = () => LS.set('hzq', QS);
+function qxScope(e) {
+  const [s] = e[0].split(':').map(Number), sc = QS.scope;
+  if (sc === 'all') return true; if (sc[0] === 's') return s === +sc.slice(1);
+  if (sc[0] === 'j') { const j = +sc.slice(1), i = ayahIdx.get(e[0]); if (i == null) return false; return juzOf(i) === j; }
+  return true;
+}
+const qxCatOk = (e) => QS.cat === 'all' || (QS.cat === 'f') === (e[4] === 'f');
+const scopeOpts = () => [['all', 'القرآن كله']].concat(Array.from({ length: 30 }, (_, k) => ['j' + (k + 1), 'الجزء ' + ar(k + 1)])).concat(B.suras.map((s, k) => ['s' + (k + 1), 'سورة ' + s.name]));
+const qsel = (k, o) => '<select data-qs="' + k + '">' + o.map(([v, n]) => '<option value="' + v + '"' + (String(QS[k]) === String(v) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>';
+const rwOpts = () => [...RWS.values()].filter((r) => r.status === 'ready' && r.id !== 'ashr').map((r) => [r.id, r.n]);
+// ----- الوضع الثاني: حفظ الفروق بين روايتين -----
+async function sheetHzDiff() {
+  openSheet(head('حفظ فروق القراءات') + '<div id="hzL">جارٍ التحميل…</div>'); sheetBack = () => sheetHifz(HZ.rid);
+  try { await qxLoad(); } catch (e) { $('hzL').textContent = 'تعذّر التحميل'; return; }
+  const L = QX.e.filter((e) => qxScope(e) && qxCatOk(e) && qxFace(e, QS.from) !== qxFace(e, QS.to) && qxFace(e, QS.to));
+  const P = hzProf(QS.to), D = (P.qd ||= {}), d = hzD(), due = L.filter((e) => D[qxId(e)] && D[qxId(e)].next <= d), fresh = L.filter((e) => !D[qxId(e)]), known = L.length - fresh.length;
+  let h = head('حفظ فروق القراءات') + '<div class="hz"><div class="grp"><div class="opt"><span>الرواية التي تحفظها</span>' + qsel('from', rwOpts()) + '</div><div class="opt"><span>الرواية التي تتعلمها</span>' + qsel('to', rwOpts()) + '</div>' +
+    '<div class="opt"><span>النطاق</span>' + qsel('scope', scopeOpts()) + '</div><div class="opt"><span>النوع</span>' + qsel('cat', [['all', 'الأصول والفرش'], ['f', 'فرش الحروف'], ['u', 'الأصول (قاعدة لكل باب)']]) + '</div>' +
+    '<div class="opt"><span>مواضع جديدة يوميًا</span>' + qsel('per', [[5, '٥'], [10, '١٠'], [20, '٢٠'], [40, '٤٠']]) + '</div></div>';
+  h += '<div class="stat"><div><b>' + ar(L.length) + '</b><span>موضع خلاف</span></div><div><b>' + ar(known) + '</b><span>تعلّمتها</span></div><div><b>' + ar(due.length) + '</b><span>مستحقة</span></div></div>';
+  h += '<div class="hzgrid"><button data-qx="learn">' + ic(IC.book) + '<b>تعلّم ' + ar(Math.min(QS.per, fresh.length)) + '</b></button><button data-qx="due">' + ic(IC.cal) + '<b>راجع ' + ar(due.length) + '</b></button><button data-qx="test">' + ic(IC.quiz) + '<b>اختبرني</b></button></div>';
+  h += '<div class="grp"><h3>المواضع (' + esc(hzName(QS.from)) + ' ← ' + esc(hzName(QS.to)) + ')</h3>' + L.slice(0, 60).map((e) => { const [s, a] = e[0].split(':'), m = D[qxId(e)];
+    return '<button class="printEntry" data-qxe="' + QX.e.indexOf(e) + '"><small>' + esc(B.suras[s - 1].name) + ' · ' + ar(a) + ' · ' + esc(qxCat(e)) + (e[5] > 1 ? ' · ' + ar(e[5]) + ' موضعًا' : '') + '</small><b>' + esc(e[1].replace(/^أصول:\s*/, '')) + '</b><span>' + esc(hzName(QS.from)) + ': ' + esc(qxFace(e, QS.from) || '—') + '<br>' + esc(hzName(QS.to)) + ': <b>' + esc(qxFace(e, QS.to)) + '</b>' + (m ? ' · <em style="color:' + HZ_LV[m.lvl][1] + '">' + HZ_LV[m.lvl][0] + '</em>' : '') + '</span></button>'; }).join('') + (L.length > 60 ? '<p class="note">أول ٦٠ موضعًا؛ ضيّق النطاق لرؤية غيرها</p>' : '') + '</div></div>';
+  openSheet(h); HQX = { L, fresh, due };
+}
+let HQX = null;
+// بطاقة الموضع: الوجهان والقاعدة والشاهد والاستماع وفتح الموضع في مصحف الرواية
+function qxCard(e, back) {
+  const [s, a] = e[0].split(':'), i = QX.ids.indexOf(QS.to);
+  let h = head('وجه الخلاف') + '<div class="hz"><p class="note">' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + ' · ' + esc(qxCat(e)) + (e[5] > 1 ? ' · يطّرد في ' + ar(e[5]) + ' موضعًا' : '') + '</p><div class="qtt" style="font-size:24px">' + esc(e[1].replace(/^أصول:\s*/, '')) + '</div>';
+  h += e[2].map(([f, ids]) => '<div class="opt' + (ids.includes(i) ? ' hzme' : '') + '"><span><b>' + esc(f) + '</b><small style="display:block;color:var(--mu);font-size:12.5px">' + esc(qxWho(ids)) + '</small></span></div>').join('');
+  h += '<div class="hzb" style="margin-top:8px;flex-wrap:wrap"><button class="btn o" data-qxs="' + QX.e.indexOf(e) + '">الشاهد والقاعدة</button><button class="btn o" data-qxo="' + e[0] + '">افتح في مصحف ' + esc(hzName(QS.to)) + '</button>' + (AUD_RW[QS.to] ? '<button class="btn o" data-qxp="' + e[0] + '">استمع</button>' : '') + '</div></div>';
+  sheetBack = back; openSheet(h);
+}
+// اختبار وجه القراءة: اختيار من متعدد، والنتيجة تجدول الموضع (لكل رواية مستقلًا)
+function qxQuiz(list, title, mode) {
+  if (!list.length) return toast('لا مواضع');
+  HQX.q = list.sort(() => Math.random() - 0.5).slice(0, 20).map((e) => qxMake(e, mode)).filter(Boolean); HQX.k = 0; if (!HQX.q.length) return toast('لا أسئلة في هذا النطاق'); HQX.ok = 0; HQX.title = title; HQX.mode = mode; qxShow();
+}
+function qxMake(e, mode) {
+  const ids = QX.ids, gs = e[2]; if (gs.length < 2) return null;
+  const pick = (L) => L[Math.floor(Math.random() * L.length)];
+  let t = mode;
+  if (mode === 'mix') t = pick(['face', 'who', 'agree', 'shahid']);
+  if (mode === 'diff') t = 'face';
+  if (t === 'shahid' && !(e[3] || []).length) t = 'face';
+  if (t === 'face') { const r = mode === 'diff' ? QS.to : ids[pick(pick(gs)[1])]; const right = qxFace(e, r); return { e, t, r, ask: 'كيف قرأ ' + hzName(r) + '؟', opts: gs.map((g) => g[0]), right }; }
+  if (t === 'who') { const g = pick(gs); return { e, t, ask: 'من قرأ: «' + g[0] + '»؟', opts: gs.map((x) => qxWho(x[1])), right: qxWho(g[1]) }; }
+  if (t === 'agree') { const a = ids[pick(pick(gs)[1])], b = ids[pick(pick(gs)[1])]; if (a === b) return qxMake(e, 'face'); const same = qxFace(e, a) === qxFace(e, b); return { e, t, ask: 'هل يتفق ' + hzName(a) + ' و' + hzName(b) + '؟', opts: ['يتفقان', 'يختلفان'], right: same ? 'يتفقان' : 'يختلفان' }; }
+  if (t === 'shahid') { const others = QX.e.filter((x) => x !== e && x[4] === e[4]).sort(() => Math.random() - 0.5).slice(0, 3); return { e, t, ask: 'هذا الشاهد لأيّ موضع؟', verse: e[3][0], opts: [e].concat(others).map((x) => x[1].replace(/^أصول:\s*/, '') + ' (' + B.suras[x[0].split(':')[0] - 1].name + ' ' + ar(x[0].split(':')[1]) + ')').sort(() => Math.random() - 0.5), right: e[1].replace(/^أصول:\s*/, '') + ' (' + B.suras[e[0].split(':')[0] - 1].name + ' ' + ar(e[0].split(':')[1]) + ')' }; }
+}
+async function qxShow(ans) {
+  const q = HQX.q[HQX.k], [s, a] = q.e[0].split(':'); let vt = '';
+  if (q.verse) { const M0 = await mtnLoad(), v = M0[q.verse]; vt = v ? '<div class="qtt" style="font-size:19px">' + esc(v.t) + '<small> (' + esc(v.src) + ' ' + ar(v.n) + ')</small></div>' : ''; }
+  let h = head(HQX.title) + '<div class="qt"><div class="qtp">السؤال ' + ar(HQX.k + 1) + ' من ' + ar(HQX.q.length) + '<span>صحيح ' + ar(HQX.ok) + '</span></div>';
+  if (q.t !== 'shahid' && q.t !== 'bayt') h += '<div class="qtsr">' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + ' · ' + esc(qxCat(q.e)) + '</div><div class="qtt" style="font-size:24px">' + esc(q.e[1].replace(/^أصول:\s*/, '')) + '</div>';
+  h += vt + '<div class="qtc">' + esc(q.ask) + '</div><div class="lst">' + q.opts.map((o, k) => '<button class="it' + (ans != null ? (o === q.right ? ' qok' : k === ans ? ' qno' : '') : '') + '" data-qxa="' + k + '">' + esc(o) + '</button>').join('') + '</div>';
+  if (ans != null) h += '<button class="btn qtgo" data-qx="nx">' + (HQX.k + 1 < HQX.q.length ? 'التالي' : 'النتيجة') + '</button>' + (QX && QX.e.indexOf(q.e) >= 0 ? '<button class="btn o qtgo" data-qxs="' + QX.e.indexOf(q.e) + '">الشاهد والقاعدة</button>' : '');
+  sheetBack = HQX.mode === 'mtn' ? () => sheetHzMatn() : HQX.mode === 'diff' ? () => sheetHzDiff() : () => sheetHzJam(); openSheet(h + '</div>');
+}
+function qxRate(e, ok, rid) { const D = (hzProf(rid).qd ||= {}), id = qxId(e), d = hzD(), m = D[id] ||= { add: d, lvl: 1, n: 0 }; m.n++; m.lvl = ok ? Math.min(4, m.lvl + 1) : 1; m.next = hzAdd(d, ok ? HZ_EI[m.lvl + 1] || 30 : 1); hzSave(); }
+$('sheet').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-qx],[data-qxe],[data-qxs],[data-qxo],[data-qxp],[data-qxa],[data-mz]'); if (!b) return; e.stopImmediatePropagation(); const ds = b.dataset;
+  if (ds.qxe) return qxCard(QX.e[+ds.qxe], () => sheetHzDiff());
+  if (ds.qxs) { const x = QX.e[+ds.qxs], sh = $('sheet').innerHTML, back = sh.includes('data-qxa') ? () => qxShow(HQX.ans) : sh.includes('data-qx="lnext"') ? () => qxLearn() : () => qxCard(x, () => sheetHzDiff()); return openKufiWitness(x[0], x[1], shwItems([{ w: x[1], r: x[2].map(([f, ids]) => [f, ids.map((n) => QX.ids[n])]), v: x[3] }]), back); }
+  if (ds.qxo || ds.qxp) { const k = ds.qxo || ds.qxp, [s, a] = k.split(':').map(Number); closeSheet(); if (RWV.id !== QS.to) await openRw(QS.to); const g = await hzGeo(QS.to); setMode('show'); go(g.pg[g.idx(s, a)]); if (ds.qxp) audPlay(k); return; }
+  if ('qxa' in ds) { if (HQX.ans != null) return; const q = HQX.q[HQX.k], ok = q.opts[+ds.qxa] === q.right; HQX.ans = +ds.qxa; if (ok) HQX.ok++;
+    if (HQX.mode === 'diff') qxRate(q.e, ok, QS.to); else if (HQX.mode !== 'mtn') qxRate(q.e, ok, 'jam'); return qxShow(HQX.ans); }
+  if (ds.mz) return mzClick(ds.mz, b);
+  const k = ds.qx;
+  if (k === 'learn') { if (!HQX.fresh.length) return toast('تعلّمت كل مواضع هذا النطاق'); const L = HQX.fresh.slice(0, QS.per); for (const x of L) qxRate(x, true, QS.to); HQX.learn = L; HQX.li = 0; return qxLearn(); }
+  if (k === 'lnext') { HQX.li++; return HQX.li < HQX.learn.length ? qxLearn() : qxQuiz(HQX.learn.slice(), 'اختبار ما تعلّمته', 'diff'); }
+  if (k === 'due') return qxQuiz(HQX.due.slice(), 'مراجعة الفروق', 'diff');
+  if (k === 'test') return qxQuiz(HQX.L.slice(), 'اختبار وجه القراءة', 'diff');
+  if (k === 'nx') { HQX.ans = null; HQX.k++; if (HQX.k < HQX.q.length) return qxShow(); sheetBack = HQX.mode === 'diff' ? () => sheetHzDiff() : () => sheetHzJam(); return openSheet(head('النتيجة') + '<div class="qt"><div class="qtres">' + ar(HQX.ok) + ' / ' + ar(HQX.q.length) + '</div><p class="note">جُدولت مراجعة ما أخطأت فيه غدًا</p></div>'); }
+  if (k === 'jgo') { await qxLoad(); const L = QX.e.filter((x) => qxScope(x) && qxCatOk(x)); HQX = { L }; return qxQuiz(L.slice(), 'الجمع والأوجه', QS.jt || 'mix'); }
+}, true);
+function qxLearn() { const e = HQX.learn[HQX.li]; qxCard(e, () => sheetHzDiff()); const sh = $('sheet').querySelector('.hz'); sh.insertAdjacentHTML('beforeend', '<p class="note">الموضع ' + ar(HQX.li + 1) + ' من ' + ar(HQX.learn.length) + '</p><button class="btn" data-qx="lnext" style="width:100%">' + (HQX.li + 1 < HQX.learn.length ? 'التالي' : 'اختبرني فيها') + '</button>'); }
+$('sheet').addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.qs; if (!k) return; QS[k] = /^(per|mper)$/.test(k) ? +e.target.value : e.target.value; qsSave(); if (k === 'mtn' || k === 'mper') sheetHzMatn(); else if ($('sheet').querySelector('[data-qx="jgo"]')) sheetHzJam(); else sheetHzDiff(); }, true);
+// ----- الوضع الثالث: الجمع بين القراءات (المتفقون والمختلفون، الأوجه، النسبة، الشاهد) -----
+async function sheetHzJam() {
+  sheetBack = () => sheetHifz(HZ.rid); await qxLoad().catch(() => {}); const R = hzProf('jam').qd || {}, n = Object.keys(R).length, good = Object.values(R).filter((m) => m.lvl >= 3).length;
+  openSheet(head('الجمع والأوجه') + '<div class="hz"><div class="grp"><div class="opt"><span>نوع الأسئلة</span>' + qsel('jt', [['mix', 'متنوعة'], ['face', 'وجه قراءة الراوي'], ['who', 'نسبة القراءة إلى القرّاء'], ['agree', 'المتفقون والمختلفون'], ['shahid', 'معرفة الشاهد']]) + '</div>' +
+    '<div class="opt"><span>النطاق</span>' + qsel('scope', scopeOpts()) + '</div><div class="opt"><span>النوع</span>' + qsel('cat', [['all', 'الأصول والفرش'], ['f', 'فرش الحروف'], ['u', 'أصول القراءات']]) + '</div></div>' +
+    '<div class="stat"><div><b>' + ar(n) + '</b><span>موضعًا تدرّبت عليه</span></div><div><b>' + ar(good) + '</b><span>أتقنتها</span></div><div><b>' + ar(n - good) + '</b><span>تحتاج مراجعة</span></div></div>' +
+    '<button class="btn" data-qx="jgo" style="width:100%">ابدأ التدريب</button><p class="note">الأوجه كما في طرق التطبيق المعتمدة (الشاطبية والدرّة)، وإتقان رواية لا يُحسب لغيرها.</p></div>');
+}
+// ----- حفظ الشاطبية والدرّة: خطة مستقلة للمتن، بالأبيات الموجودة في قاعدة الشواهد -----
+const MZ = () => (HZ.matn ||= {});
+// ترتيب أبواب المتن: الأصول بترتيبها في الشاطبية (والدرّة على ترتيبها)، ثم الفرش بترتيب السور، ثم رقم البيت في بابه
+const MZ_U = ['البسملة', 'أم القرآن', 'الإدغام الكبير', 'الحرفين المتقاربين', 'هاء الكناية', 'المد والقصر', 'الهمزتين من كلمة', 'الهمزتان من كلمة', 'الهمزتين من كلمتين', 'الهمزتان من كلمتين', 'الهمز المفرد', 'النقل', 'نقل حركة', 'وقف حمزة', 'ذال إذ', 'دال قد', 'تاء التأنيث', 'لام هل', 'الإدغام الصغير', 'الفتح والإمالة', 'هاء التأنيث', 'الراءات', 'اللامات', 'الوقف على أواخر', 'مرسوم الخط', 'ياءات الإضافة', 'الزوائد'];
+function mzOrd(v) { const b = v.bab; let k = MZ_U.findIndex((x) => b.includes(x)); if (k < 0) { k = 999; B.suras.forEach((x, i) => { if (b.includes(x.name) && 100 + i < k) k = 100 + i; }); } return k * 1000 + v.n; }
+async function sheetHzMatn() {
+  sheetBack = () => sheetHifz(HZ.rid); openSheet(head('حفظ الشاطبية والدرّة') + '<div id="hzL">جارٍ التحميل…</div>');
+  const M0 = await mtnLoad(), all = Object.entries(M0).filter(([, v]) => v.src === QS.mtn).sort((x, y) => mzOrd(x[1]) - mzOrd(y[1])), Z = MZ(), d = hzD();
+  const mine = all.filter(([id]) => Z[id]), due = mine.filter(([id]) => Z[id].next <= d), next = all.filter(([id]) => !Z[id]).slice(0, QS.mper);
+  let h = head('حفظ الشاطبية والدرّة') + '<div class="hz"><div class="grp"><div class="opt"><span>المتن</span>' + qsel('mtn', [['الشاطبية', 'الشاطبية'], ['الدرّة', 'الدرّة']]) + '</div><div class="opt"><span>أبيات جديدة يوميًا</span>' + qsel('mper', [[1, '١'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']]) + '</div></div>';
+  h += '<div class="stat"><div><b>' + ar(mine.length) + '</b><span>بيتًا محفوظًا</span></div><div><b>' + ar(due.length) + '</b><span>مستحقة</span></div><div><b>' + ar(all.length) + '</b><span>في القاعدة</span></div></div>';
+  h += '<div class="hzgrid"><button data-mz="new">' + ic(IC.book) + '<b>احفظ ' + ar(next.length) + '</b></button><button data-mz="due">' + ic(IC.cal) + '<b>راجع ' + ar(due.length) + '</b></button><button data-mz="quiz">' + ic(IC.quiz) + '<b>اختبرني</b></button></div>';
+  h += '<p class="note">تُعرض الأبيات المستشهد بها في التطبيق فقط (' + ar(all.length) + ' بيتًا من ' + (QS.mtn === 'الشاطبية' ? '١١٧٣' : '٢٤٠') + ')، بترتيب أبواب المتن، وهي قيد المراجعة العلمية؛ وأرقام الأبيات كما في قاعدة الشواهد.</p>';
+  if (mine.length) h += '<div class="grp"><h3>محفوظي</h3>' + mine.slice(-30).reverse().map(([id, v]) => '<div class="opt"><span>' + esc(v.t.split(' ... ')[0]) + '…<small style="display:block;color:' + HZ_LV[Z[id].lvl][1] + '">' + ar(v.n) + ' · ' + esc(v.bab) + ' · ' + HZ_LV[Z[id].lvl][0] + '</small></span></div>').join('') + '</div>';
+  openSheet(h + '</div>'); HMZ = { all, due, next };
+}
+let HMZ = null;
+// جلسة البيت: يُكرَّر بالنظر، ثم يُخفى عجزه فيُكمَل، ثم يُخفى كله، ثم يُقيَّم؛ مع القارئ المقصود ومواضعه
+function mzShow() {
+  const [id, v] = HMZ.L[HMZ.i], [sadr, ajz] = v.t.split(' ... '), st0 = HMZ.st, reps = 3;
+  const show = st0 === 0 ? esc(sadr) + ' <span class="hzsep">…</span> ' + esc(ajz || '') : st0 === 1 ? esc(sadr) + ' <span class="hzsep">…</span> <span class="hzgap">' + (HMZ.rev ? esc(ajz || '') : '……………') + '</span>' : '<span class="hzgap">' + (HMZ.rev ? esc(v.t) : '……………… … ………………') + '</span>';
+  const links = (v.k || []).slice(0, 6).map((k) => { const [s, a] = k.split(':'); return '<button class="btn o" data-mz="go:' + k + '">' + esc(B.suras[s - 1].name) + ' ' + ar(a) + '</button>'; }).join('');
+  let h = head(QS.mtn) + '<div class="hz"><p class="note">' + esc(v.bab) + ' · رقم ' + ar(v.n) + ' · ' + ar(HMZ.i + 1) + ' من ' + ar(HMZ.L.length) + ' · ' + ['القراءة بالنظر', 'أكمل البيت', 'سمّع البيت غيبًا'][st0] + (st0 === 0 ? ' (' + ar(HMZ.c) + ' / ' + ar(reps) + ')' : '') + '</p><div class="qtt mzt">' + show + '</div>';
+  if (st0 === 0) h += '<button class="btn" data-mz="rep" style="width:100%">قرأته +١</button>';
+  else if (!HMZ.rev) h += '<button class="btn" data-mz="rev" style="width:100%">أظهر</button>';
+  else h += st0 === 1 ? '<button class="btn" data-mz="st2" style="width:100%">التالي: التسميع غيبًا</button>' : '<div class="grp"><h3>قيّم حفظك للبيت</h3>' + HZ_LV.map(([n, c], i) => '<button class="opt hzrt" data-mz="r:' + i + '"><span><i style="background:' + c + '"></i>' + n + '</span></button>').join('') + '</div>';
+  if (links) h += '<div class="grp"><h3>مواضعه في القرآن</h3><div class="hzb" style="flex-wrap:wrap;padding:8px">' + links + '</div></div>';
+  sheetBack = () => sheetHzMatn(); openSheet(h + '</div>');
+}
+async function mzClick(k, b) {
+  const Z = MZ(), d = hzD();
+  if (k === 'new' || k === 'due') { const L = k === 'new' ? HMZ.next : HMZ.due; if (!L.length) return toast(k === 'new' ? 'لا أبيات جديدة' : 'لا مراجعة مستحقة'); HMZ.L = L; HMZ.i = 0; HMZ.st = k === 'new' ? 0 : 2; HMZ.c = 0; HMZ.rev = false; HMZ.mode = k; return mzShow(); }
+  if (k === 'rep') { HMZ.c++; if (HMZ.c >= 3) { HMZ.st = 1; HMZ.rev = false; } return mzShow(); }
+  if (k === 'rev') { HMZ.rev = true; return mzShow(); }
+  if (k === 'st2') { HMZ.st = 2; HMZ.rev = false; return mzShow(); }
+  if (k.startsWith('r:')) { const r = +k.slice(2), [id] = HMZ.L[HMZ.i], m = Z[id] ||= { add: d, lvl: 0, n: 0 }; m.n++; m.lvl = r; m.next = hzAdd(d, r <= 1 ? 1 : r === 2 ? 2 : HZ_EI[Math.min(5, m.n + 1)]); hzSave();
+    HMZ.i++; if (HMZ.i < HMZ.L.length) { HMZ.st = HMZ.mode === 'new' ? 0 : 2; HMZ.c = 0; HMZ.rev = false; return mzShow(); } toast('انتهت الجلسة'); return sheetHzMatn(); }
+  if (k.startsWith('go:')) { const key = k.slice(3), [s, a] = key.split(':').map(Number); closeSheet(); const i = ayahIdx.get(key); if (RWV.mushaf === 'base' && i != null) go(pageOfAyah(i)); else { const g = await hzGeo(RWV.id); go(g.pg[g.idx(s, a)]); } return; }
+  if (k === 'quiz') { // إكمال البيت، والحكم المستفاد، والقارئ المقصود، وربط البيت بموضعه
+    await qxLoad(); const mine = Object.keys(Z).filter((id) => MTN[id] && MTN[id].src === QS.mtn); if (!mine.length) return toast('احفظ أبياتًا أولًا');
+    const byV = {}; for (const e of QX.e) for (const v of e[3] || []) (byV[v] ||= []).push(e);
+    const Q = []; for (const id of mine.sort(() => Math.random() - 0.5).slice(0, 15)) { const E = byV[id] || []; const t = E.length && Math.random() < 0.6 ? 'shahid' : 'bayt';
+      if (t === 'shahid') { const q = qxMake(E[0], Math.random() < 0.5 ? 'who' : 'shahid'); if (q) { q.verse = id; Q.push(q); continue; } }
+      const v = MTN[id], [sd, aj] = v.t.split(' ... '); if (!aj) continue; const others = Object.values(MTN).filter((x) => x.src === v.src && x !== v).sort(() => Math.random() - 0.5).slice(0, 3).map((x) => x.t.split(' ... ')[1]).filter(Boolean);
+      Q.push({ e: E[0] || ['1:1', '', [], [], 'f', 1, []], t: 'bayt', ask: 'أكمل البيت: «' + sd + '»', opts: [aj].concat(others).sort(() => Math.random() - 0.5), right: aj }); }
+    HQX = { q: Q, k: 0, ok: 0, title: 'اختبار ' + QS.mtn, mode: 'mtn' }; if (!Q.length) return toast('لا أسئلة'); return qxShow(); }
+}

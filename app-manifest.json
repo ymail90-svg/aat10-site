@@ -1,12 +1,12 @@
 {
 "files": {
 "app.css": [
-"ad261557d0df",
-64411
+"d8054908c748",
+64669
 ],
 "app.js": [
-"e2603f163710",
-269197
+"2864cfbf0c87",
+292120
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -80,6 +80,10 @@
 "90bf6df4736d",
 1966646
 ],
+"data/mutun.json": [
+"798bafaeec15",
+247095
+],
 "data/qcfp1.json": [
 "88103efd4d0b",
 1150807
@@ -87,6 +91,10 @@
 "data/qcfp2.json": [
 "eaac42d8f747",
 1150689
+],
+"data/qiraat-index.json": [
+"a618625f416b",
+1446520
 ],
 "data/riwayat.json": [
 "0a78cd977d29",
@@ -233,8 +241,8 @@
 1424254
 ],
 "data/ver.json": [
-"129cf863cc84",
-2219
+"8dba686a2572",
+2296
 ],
 "favicon-32.png": [
 "f52ff05743c5",
@@ -289,7 +297,7 @@
 261785
 ],
 "index.html": [
-"e1ec3b8fdf20",
+"703e3d1defb0",
 8935
 ],
 "jaafar-sample.js": [
