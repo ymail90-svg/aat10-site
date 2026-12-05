@@ -1015,7 +1015,7 @@ let TPD = null;
 function tpShow(q) {
   if (QIR) { toast('البحث بالموضوع متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
   (TPD || (TPD = getJSON('data/topics.json').catch(() => { TPD = null; return null; }))).then((D) => {
-    if (!D) { toast('فهرس المواضيع لم يُضف بعد', 3000); return; }
+    if (!D) { closePop(); sheetSearch(q); toast('فهرس المواضيع لم يُضف بعد: هذه نتائج البحث عن الكلمة «' + q + '»', 4000); return; } // إلى أن يُضاف الفهرس: بحث نصي
     const k = vcN(q).replace(/^(في |عن )/, ''), hit = D.topics.filter((x) => (x.k || []).some((w) => k.includes(w) || w.includes(k)));
     if (!hit.length) { toast('لم أجد موضوع «' + q + '» في الفهرس', 3000); return; }
     const keys = [...new Set(hit.flatMap((x) => x.v))].filter((x) => ayahIdx.has(x)).sort((x, y) => ayahIdx.get(x) - ayahIdx.get(y));
@@ -1039,7 +1039,7 @@ function vcDo(raw) {
     if (nm) { const V = vFlat(); ws = V.w.slice(V.st[self], self + 1 < V.st.length ? V.st[self + 1] : V.w.length); } else ws = qw; // المقطع المقروء هو أساس المقارنة
     mtShow(ws, self, q); return;
   }
-  if ((m = t.match(/^(ابحث عن )?(ايات|احكام|حكم)\s+(.+)$/))) { tpShow(m[3]); return; }
+  if ((m = t.match(/^(ابحث عن )?(ال)?(ايات|ايه|احكام|حكم)\s+(.+)$/))) { tpShow(m[4].replace(/^(التي|الذي|اللي)?\s*(تدل|يدل|تتحدث|يتحدث|تتكلم|تذكر|يذكر|جاءت|وردت|نزلت|فيها|فيه)?\s*(علي|عن|في)?\s*/, '').trim()); return; }
   if ((m = t.match(/^(ابحث|بحث)( عن)?\s+(.+)$/))) { closeSheet(); sheetSearch(raw.replace(/^\s*(ابحث|بحث)(\s+عن)?\s+/, '')); return; }
   if ((m = t.match(/^(ما )?(الخلاف|خلاف|اختلاف القراء|القراءات)( في)?\s+(.+)$/))) {
     let i = null; const nm = Object.keys(VC_NAMED).find((x) => m[4].includes(x));
