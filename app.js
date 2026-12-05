@@ -1677,7 +1677,11 @@ document.addEventListener('click', (ev) => {
   }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
-  const kw = t.closest('.kcw'); if (kw) { const hk = kw.dataset.hk || kw.dataset.k, hw = +(kw.dataset.hw || kw.dataset.w), i = ayahIdx.get(hk), p = hw - ayahStart[i], L = (SHD.ayat[hk] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (kcCats(hw) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
+  const kw = t.closest('.kcw'); if (kw) { const hk = kw.dataset.hk || kw.dataset.k, hw = +(kw.dataset.hw || kw.dataset.w), i = ayahIdx.get(hk), p = hw - ayahStart[i], L = (SHD.ayat[hk] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length && !QIR) { // مصحف حفص وحده: اسم الحكم ووجه حفص فقط، بلا شواهد ولا ذكر لغيره من القراء
+    const F = [...new Set(L.map((e) => { const f = (e.r || []).find((x) => x[1].includes('hafs')); return f ? f[0] : ''; }).filter(Boolean))];
+    closePop(); openSheet(head('حكم الكلمة') + '<div class="kcn">' + (kcCats(hw) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + (F.length ? '<p class="note" style="padding:0 14px 12px">حفص: ' + esc(F.join('، ')) + '</p>' : ''));
+    return; }
+  if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (kcCats(hw) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
   if (t.id === 'usb') return openUsul(); if (t.id === 'qusb') return openQUsul();
   const hd = t.closest('.hid'); if (hd) { reveal(hd.dataset.k); return; }
   if (pop.classList.contains('show') && !t.closest('#scrim')) { closePop(); ev.stopPropagation(); }
