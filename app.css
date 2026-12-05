@@ -596,3 +596,5 @@ body.bg-night .hz .hzme{background:#18324a}
 .hzdd{border-top:1px solid var(--ln)}.hzdd summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:4px 14px;cursor:pointer;list-style:none;font-size:16px}.hzdd summary::-webkit-details-marker{display:none}.hzdd summary b{font-weight:normal;font-size:14px;color:var(--g);border:1px solid var(--fr);border-radius:10px;padding:5px 12px}.hzdd summary b::after{content:' ▾'}.hzdd[open] summary b::after{content:' ▴'}.hzdd .jz{padding:0 10px 10px}
 
 .printEntry.fxe .fxr{display:block;font-size:13.5px;line-height:1.7;color:var(--tx)}.printEntry.fxe .fxr em{font-style:normal;font-weight:bold;color:var(--gd)}
+
+.lines.qwait{visibility:hidden}

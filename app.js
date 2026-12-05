@@ -616,11 +616,20 @@ function qcfLoad() { const v = qcfV(); if (QGS[v]) { QG = QGS[v]; return; } if (
 const qcfOn = () => /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()];
 const lay = () => (qcfOn() ? 'v' + qcfV() : SET.layout);
 const qcfFam = (p) => 'qcf' + qcfV() + '_' + p;
+// خط كل صفحة يُنزَّل فعلًا (لا يكفي تعريفه): الصفحة الحالية والمجاورتان، فلا يُقاس السطر بخط بديل عند التقليب
+const QFL = new Map();
 function qcfFace(p) {
-  const v = qcfV(), k = v + ':' + p; if (p < 1 || p > 604 || QF.has(k)) return; QF.add(k);
-  const url = (window.QREMOTE || '') + 'fonts/qcf' + v + '/p' + String(p).padStart(3, '0') + '.woff2'; // في التطبيق المحمول تُجلب من الموقع
-  const e = document.createElement('style'); e.textContent = '@font-face{font-family:' + qcfFam(p) + ';src:url(' + url + ");font-display:block}"; document.head.append(e);
-  if (p === st.page) document.fonts.load('30px ' + qcfFam(p)).then(() => { if (st.page === p) fitLines(); }).catch(() => {});
+  const v = qcfV(), k = v + ':' + p; if (p < 1 || p > 604) return;
+  if (!QF.has(k)) { QF.add(k);
+    const url = (window.QREMOTE || '') + 'fonts/qcf' + v + '/p' + String(p).padStart(3, '0') + '.woff2'; // في التطبيق المحمول تُجلب من الموقع
+    const e = document.createElement('style'); e.textContent = '@font-face{font-family:' + qcfFam(p) + ';src:url(' + url + ");font-display:block}"; document.head.append(e);
+    QFL.set(k, document.fonts.load('30px ' + qcfFam(p)).catch(() => {})); }
+}
+// الصفحة الحالية: تُخفى أسطرها حتى يصل خطها ثم تُوزن، بدل أن تظهر مضطربة (بعد إدراج الصفحة)
+function qcfWait(p) {
+  qcfFace(p); const k = qcfV() + ':' + p;
+  { const box = document.querySelector('#page .lines.qcf'); let ok = false; try { ok = document.fonts.check('30px ' + qcfFam(p)); } catch (er) {}
+    if (!ok && box) { box.classList.add('qwait'); QFL.get(k).then(() => { if (st.page === p) { fitLines(); document.querySelectorAll('#page .lines.qwait').forEach((x) => x.classList.remove('qwait')); } }); } }
 }
 // صفحة بخط المجمع من بيانات أسطر الطبعة نفسها (Quran.com عبر zonetecde/mushaf-layout): لكل سطر كلماته [رقم الكلمة في المتن، رمزها، رقم الآية إن ختمت]
 // و[-1-رقم الآية، ''، رقم الآية] لرقم آية جاء في أول السطر التالي. ١٥ سطرًا كما في المطبوع
@@ -707,7 +716,7 @@ function fitLines(root) {
     const ws = []; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => ws.push([t, t.offsetWidth]));
     box.classList.remove('measure');
     // الكلمات المتباعدة: يُحسب الخط من أكثر الأسطر (لا من أطولها وحده)، ثم يُكبَّر السطر القصير قليلًا ويُصغَّر الطويل قليلًا ليملأ العرض
-    if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText')) {
+    if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText') && !box.classList.contains('qcf')) { // خط المجمع: أسطره مصممة لتملأ العرض
       const sw = ws.map((x) => x[1]).filter(Boolean).sort((a, b) => a - b), base = Math.max(sw[Math.floor(sw.length * 0.8)] || mx, mx * 0.9);
       if (st.page !== 1) mx = base;
       for (const [t, nw] of ws) { const k = Math.max(0.9, Math.min(1.08, base / (nw || base))); if (Math.abs(k - 1) > 0.005) t.style.fontSize = 'calc(var(--fs) * ' + k.toFixed(3) + ')'; }
@@ -1199,7 +1208,7 @@ function render() {
   closePop();
   updatePairMargin();
   if (st.mode === 'tj') return renderTj();
-  $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); markSampleDifferences();
+  $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); if (qcfOn()) qcfWait(st.page); markSampleDifferences();
   placeCover();
   if (FX && Date.now() < FX.until) fxAyah(FX.key, false);
   const s = firstSura(st.page);
