@@ -118,11 +118,11 @@ function kcOfEntry(e) {
 }
 function kcFace(e, rid) {   // حكم الوجه الذي تقرأ به الرواية المعروضة؛ الوجه الأصلي (فتح، تحقيق، إظهار، قصر…) لا يُلوَّن
   const f = (e.r || []).find((x) => x[1].includes(rid)); if (!f) return [];
-  const w = e.w || '', L = f[0], out = [];
-  if (/^(sad|qila|hila)$/.test(e.rule || '')) return /إشمام/.test(L) ? ['ishmam'] : ['farsh'];
-  if (!/^أصول:/.test(w)) return ['farsh'];
-  if (/ياءات الإضافة/.test(w)) return ['yaidafa'];
-  if (/الزوائد/.test(w)) return /إثبات|بإثبات/.test(L) ? ['zawaid'] : [];
+  const w = e.w || '', L = f[0], out = [], asHafs = f[1].includes('hafs'); // الفرش والياءات تُلوَّن حيث تخالف الروايةُ حفصًا فقط
+  if (/^(sad|qila|hila)$/.test(e.rule || '')) return /إشمام/.test(L) ? ['ishmam'] : asHafs ? [] : ['farsh'];
+  if (!/^أصول:/.test(w)) return asHafs ? [] : ['farsh'];
+  if (/ياءات الإضافة/.test(w)) return asHafs ? [] : ['yaidafa'];
+  if (/الزوائد/.test(w)) return /إثبات|بإثبات/.test(L) && !asHafs ? ['zawaid'] : [];
   if (/الإمالة/.test(w)) { if (/إمالة|بالإضجاع/.test(L)) out.push('imala'); if (/تقليل|بين اللفظين/.test(L)) out.push('taqlil'); return out; }
   if (/الإدغام/.test(w)) return /إدغام/.test(L) ? ['idgham'] : [];
   if (/المد المنفصل/.test(w)) return [];
@@ -137,7 +137,7 @@ function kcFace(e, rid) {   // حكم الوجه الذي تقرأ به الرو
     if (!out.length && /النبيء/.test(w) && /بالهمز/.test(L)) out.push('tahqiq');
     return out;
   }
-  if (/هاء الضمير/.test(w)) return /بضم/.test(L) ? ['farsh'] : [];
+  if (/هاء الضمير/.test(w)) return /بضم/.test(L) && !asHafs ? ['farsh'] : [];
   return [];
 }
 const KCE = new Map(); // رقم الكلمة في متن حفص -> مداخل الشواهد عليها
@@ -190,7 +190,7 @@ function kcWord(tk, w, key, body, ss, uu, mm, tq) {
 }
 function kcLegend() {
   openSheet(head('مفتاح ألوان الأحكام') + '<div class="kleg">' + KC.map(([k, n, d]) => '<div class="klr"><i style="background:var(--k-' + k + ')"></i><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>').join('') +
-    '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. في مصحف حفص يُلوَّن ما يقرأ به حفص في مواضع الخلاف (المتصل، ياءات الإضافة، الفرش، إمالة «مجريها»…)، ولا يُلوَّن الوجه الأصلي كالفتح والتحقيق والإظهار. وفي المصحف الجامع يُلوَّن باب الخلاف. المطبَّق الآن: حفص والجامع وورش، وبقية الروايات تُضاف تباعًا.</p></div>');
+    '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. في مصحف حفص تُلوَّن أحكام حفص الخاصة فقط (المد المتصل، إمالة «مجريها»، تسهيل «ءأعجمي»…)، ولا يُلوَّن الفرش. وفي الروايات الأخرى يُلوَّن الفرش وياءات الإضافة حيث تخالف حفصًا، ولا يُلوَّن الوجه الأصلي كالفتح والتحقيق والإظهار. وفي المصحف الجامع يُلوَّن باب الخلاف. المطبَّق الآن: حفص والجامع وورش، وبقية الروايات تُضاف تباعًا.</p></div>');
 }
 function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
