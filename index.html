@@ -15,9 +15,23 @@
 <meta property="og:image" content="cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="cover.jpg">
-<link rel="stylesheet" href="app.css?v=191">
+<link rel="stylesheet" href="app.css?v=192">
 </head>
 <body>
+<div id="start" class="st0" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+ <div class="stIn">
+  <svg class="stBook" viewBox="0 0 200 70" aria-hidden="true"><defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9ff" stop-opacity=".95"/><stop offset="1" stop-color="#5fb8e6" stop-opacity=".55"/></linearGradient></defs><path d="M100 62C82 44 52 36 10 40c22-22 58-30 90-4z" fill="url(#stg)"/><path d="M100 62c18-18 48-26 90-22-22-22-58-30-90-4z" fill="url(#stg)"/><path d="M14 52c34-8 64-4 86 14M186 52c-34-8-64-4-86 14" fill="none" stroke="#9fdcff" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <h1 id="stTitle">مصحف القراءات العشر</h1>
+  <label class="stL" for="stLang" data-st="lang">لغة التطبيق</label>
+  <div class="stSel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="stLang"><option value="ar">العربية</option><option value="en">English</option><option value="ru">Русский</option></select><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="stL" data-st="pick">اختر المصحف</div>
+  <div class="stOpts" role="radiogroup">
+   <button class="stO" role="radio" data-q="hafs" data-st="hafs">حفص عن عاصم</button>
+   <button class="stO" role="radio" data-q="ashr" data-st="ashr">القراءات العشر</button>
+  </div>
+  <button class="stGo" id="stGo"><span data-st="go">دخول المصحف</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+ </div>
+</div>
 <span id="tSura" hidden></span><span id="tSub" hidden></span>
 
 <div class="modes" id="modes" role="tablist">
@@ -82,7 +96,7 @@
 <div class="pop" id="pop" role="dialog"></div>
 <div class="rwd" id="rwDrop" role="menu"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="jaafar-sample.js?v=191"></script>
-<script src="app.js?v=191"></script>
+<script src="jaafar-sample.js?v=192"></script>
+<script src="app.js?v=192"></script>
 </body>
 </html>
