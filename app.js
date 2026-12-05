@@ -1887,42 +1887,35 @@ let RECENT = LS.get('recent', []);
 function pushRecent() { const s = firstSura(st.page); RECENT = [{ p: st.page, s, rw: RWV.id }].concat(RECENT.filter((x) => !(x.p === st.page && x.rw === RWV.id))).slice(0, 6); LS.set('recent', RECENT); }
 const farshKey = text => text.normalize('NFD').replace(/ٰ/g, 'ا').replace(/[\p{M}ـ]/gu, '').replace(/ٱ/g, 'ا').replace(/ى/g, 'ي').trim();
 let farshEntries;
+// البحث بالكلمة في فرش القرآن كله، لا يتعلق براوٍ: لكل موضع أوجهه كلها ومن قرأ بكل وجه (data/farsh-index.json من الشواهد)
 function bindFarshSearch(query) {
-  if (!farshEntries) farshEntries = B.sites.flatMap((site, id) => site.k === 'usul' ? [] : [{
-    id, forms: site.v.map(face => farshKey(face[0])), site
-  }]);
   const field = $('farshQuery'), results = $('farshResults');
-  field.value = query;
-  function update() {
-    const q = farshKey(field.value);
-    const matches = farshEntries.filter(entry => !q || entry.forms.some(form => form.includes(q)));
-    results.replaceChildren();
-    if (!matches.length) { results.textContent = 'لا توجد مواضع مطابقة'; return; }
+  field.value = query; field.placeholder = 'اكتب الكلمة، مثل: هيت';
+  async function update() {
+    const q = farshKey(field.value || ''); results.replaceChildren();
+    if (!q) { results.innerHTML = '<p class="note">اكتب كلمة فيظهر فرشها عند جميع القرّاء في كل مواضعها.</p>'; return; }
+    if (!FIX) { results.textContent = 'جارٍ التحميل…'; try { FIX = await getJSON('data/farsh-index.json'); } catch (e) { results.textContent = 'تعذّر التحميل'; return; } }
+    if (farshKey(field.value || '') !== q) return;
+    const nm = (n) => hzName(FIX.ids[n]);
+    const m = FIX.e.filter(([, w, r]) => farshKey(w).includes(q) || r.some(([fc]) => farshKey(fc).includes(q)));
+    results.innerHTML = '<p class="note">' + (m.length ? 'المواضع: ' + ar(m.length) : 'لا مواضع مطابقة') + '</p>';
     let shown = 0;
-    function more() {
-      const batch = matches.slice(shown, shown + 40);
-      for (const {site, id} of batch) {
-        const row = document.createElement('button');
-        row.className = 'it';
-        row.dataset.farshId = id;
-        row.textContent = site.v[0][0] + ' · ' + B.suras[site.s - 1].name + '، الآية ' + ar(site.a);
-        results.append(row);
-      }
-      shown += batch.length;
-      if (shown < matches.length) {
-        const next = document.createElement('button');
-        next.className = 'btn'; next.textContent = 'عرض المزيد';
-        next.onclick = () => { next.remove(); more(); }; results.append(next);
-      }
-    }
+    const more = () => {
+      const html = m.slice(shown, shown + 30).map(([kk, w, r], i) => { const [s, a] = kk.split(':');
+        return '<button class="printEntry fxe" data-fx="' + (shown + i) + '"><small>' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + '</small><b>' + esc(w) + '</b>' +
+          r.map(([fc, ids]) => '<span class="fxr"><em>' + esc(fc) + '</em>: ' + ids.map(nm).map(esc).join('، ') + '</span>').join('') + '</button>'; }).join('');
+      results.insertAdjacentHTML('beforeend', html); shown = Math.min(m.length, shown + 30);
+      results.querySelector('.fxmore')?.remove();
+      if (shown < m.length) results.insertAdjacentHTML('beforeend', '<button class="btn fxmore" style="width:100%">عرض المزيد</button>');
+    };
     more();
+    results.onclick = (e) => {
+      if (e.target.closest('.fxmore')) { e.stopPropagation(); return more(); }
+      const b = e.target.closest('[data-fx]'); if (!b) return; e.stopPropagation();
+      const [kk, w, r] = m[+b.dataset.fx], saved = field.value;
+      openKufiWitness(kk, w, shwItems([{ w, r: r.map(([fc, x]) => [fc, x.map((n) => FIX.ids[n])]) }]), () => sheetIndex('farsh', saved));
+    };
   }
-  results.onclick = event => {
-    const item = event.target.closest('[data-farsh-id]');
-    if (!item) return;
-    const id = Number(item.dataset.farshId), site = B.sites[id], saved = field.value;
-    openKufiWitness(site.s + ':' + site.a, site.v[0][0], baseFaces([id]), () => sheetIndex('farsh', saved));
-  };
   field.oninput = update;
   update();
 }
