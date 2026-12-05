@@ -509,3 +509,4 @@ body.nocol .kc,body.nocol .v.kc,body.nocol .u.kc{color:inherit}body.nocol .kx::a
 .kcn{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.kcn span{display:flex;align-items:center;gap:5px;font-size:14px}.kcn i,.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 
 .lines.qcf .sur,.lines.qcf .bsm{font-family:var(--qf,AM)}.lines.qcf .n.qn{font-family:inherit}
+.lines.qcf .qfb{font-family:var(--qf,AM);font-size:.8em}

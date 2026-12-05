@@ -551,14 +551,19 @@ function ayahAtWord(w) { let lo = 0, hi = ayahStart.length - 1; while (lo < hi) 
 // data/qcf1.json: لكل آية [الصفحة، علامة الحزب «۞» إن وُجدت، رموز الكلمات وعلامات الوقف بترتيب كلمات المتن («_» لا رمز)، رقم الآية]
 // صورة الهمزة كما في نص المجمع (حفص V22) لكلمات كتبها المتن بالكشيدة (ٱلْـَٔاخِرِ ← ٱلْأٓخِرِ): للعرض فقط، data/hfix.json
 let HFIX = {}; getJSON('data/hfix.json').then((d) => { HFIX = d; try { if (RWV.mushaf === 'base' && st.page) render(); } catch (e) {} }).catch(() => {});
-let QG = null, QGW = null; const QF = new Set();
-function qcfLoad() { if (qcfLoad.p) return; qcfLoad.p = getJSON('data/qcf1.json').then((d) => { QG = d; render(); }).catch(() => { qcfLoad.p = null; }); }
-const qcfOn = () => SET.font === 'QCF1' && RWV.mushaf === 'base' && !!QG && !!(B.lines && B.lines.v1);
-const lay = () => (qcfOn() ? 'v1' : SET.layout);
+// طبعة ١٤٢١ (QCF V2): data/qcf2.json بالبنية نفسها، والرموز لكل كلمة مصفوفة (رمز الكلمة وما يليها من علامات الوقف كما في نص المجمع V22)
+// فتُهمل علامات المتن في هذا الخط. الآية التي لم تُحسم رموزها (null) تُكتب بالخط النصي
+let QG = null, QGW = null; const QGS = {}, QF = new Set();
+const qcfV = () => (SET.font === 'QCF2' ? 2 : 1);
+function qcfLoad() { const v = qcfV(); if (QGS[v]) { QG = QGS[v]; return; } if (qcfLoad[v]) return; qcfLoad[v] = getJSON('data/qcf' + v + '.json').then((d) => { QGS[v] = d; if (qcfV() === v) { QG = d; render(); } }).catch(() => { qcfLoad[v] = null; }); }
+const qcfOn = () => /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()] && !!(B.lines && B.lines['v' + qcfV()]);
+const lay = () => (qcfOn() ? 'v' + qcfV() : SET.layout);
+const qcfFam = (p) => 'qcf' + qcfV() + '_' + p;
 function qcfFace(p) {
-  if (p < 1 || p > 604 || QF.has(p)) return; QF.add(p);
-  const e = document.createElement('style'); e.textContent = "@font-face{font-family:qcf" + p + ";src:url(fonts/qcf1/QCF_P" + String(p).padStart(3, '0') + ".woff2) format('woff2');font-display:block}"; document.head.append(e);
-  if (p === st.page) document.fonts.load('30px qcf' + p).then(() => { if (st.page === p) fitLines(); }).catch(() => {});
+  const v = qcfV(), k = v + ':' + p; if (p < 1 || p > 604 || QF.has(k)) return; QF.add(k);
+  const url = v === 2 ? 'fonts/qcf2/QCF2' + String(p).padStart(3, '0') + '.woff' : 'fonts/qcf1/QCF_P' + String(p).padStart(3, '0') + '.woff2';
+  const e = document.createElement('style'); e.textContent = '@font-face{font-family:' + qcfFam(p) + ';src:url(' + url + ");font-display:block}"; document.head.append(e);
+  if (p === st.page) document.fonts.load('30px ' + qcfFam(p)).then(() => { if (st.page === p) fitLines(); }).catch(() => {});
 }
 function pageHafsLines(p, L) {
   // حدود الصفحة من أسطر الطبعة نفسها (قد تختلف بين الطبعتين)
@@ -568,11 +573,11 @@ function pageHafsLines(p, L) {
   for (let i = from; i < to; i++) {
     const [s, a, t] = B.ayahs[i]; const key = s + ':' + a; let w = ayahStart[i]; const toks = t.split(' ');
     const skip = a === 1 && s !== 1 && s !== 9 ? 4 : 0; let seen = 0; const hidA = isHidden(key);
-    const q = qcfOn() ? QG[i] : null;
+    const q = qcfOn() ? QG[i] : null, qa = q && Array.isArray(q[2]); let qi = 0;
     let lastIdx = -1; toks.forEach((tk, j) => { if (!MARK.test(tk)) lastIdx = j; });
     toks.forEach((tk, j) => {
-      if (MARK.test(tk)) { if (words[w - 1] !== undefined) { const g = q ? q[2][j - skip] : null; if (g !== '_') words[w - 1] += ' ' + esc(g || tk); } return; }
-      QGW = q && j >= skip ? q[2][j - skip] : null;
+      if (MARK.test(tk)) { if (words[w - 1] !== undefined && !qa) { const g = q ? q[2][j - skip] : null; if (g !== '_') words[w - 1] += ' ' + esc(g || tk); } return; }
+      QGW = q && j >= skip ? (qa ? q[2][qi++] : q[2][j - skip]) : null;
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
@@ -584,12 +589,13 @@ function pageHafsLines(p, L) {
       if (hid) h = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + h + '</span>';
       QGW = null;
       if (q && j === skip && q[1]) h = esc(q[1]) + ' ' + h;
+      if (qcfOn() && !q) h = '<span class="qfb">' + h + '</span>';
       if (j === lastIdx) h += ' ' + nSp(s, a, q ? q[3] : null);
       words[w] = h; lastW = w; w++;
     });
   }
   const starts = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]);
-  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines' + (qcfOn() ? ' qcf" style="font-family:qcf' + p + '' : '') + '">';
+  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines' + (qcfOn() ? ' qcf" style="font-family:' + qcfFam(p) + '' : '') + '">';
   if (qcfOn()) { qcfFace(p); qcfFace(p + 1); qcfFace(p - 1); }
   let k = 0;
   for (const x of L) {
@@ -1314,7 +1320,7 @@ async function openRw(id) {
 const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
-function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || SET.font === 'QCF1' ? 'AM' : SET.font); if (SET.font === 'QCF1' && !QG) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
+function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
 let MENU_OPEN = 'about'; // القسم المفتوح في القائمة
 function reMenu() { const y = $('sheet').scrollTop; sheetMenu(); $('sheet').scrollTop = y; }
 function sheetMenu() { sheetBack = null;
@@ -1338,7 +1344,7 @@ function sheetMenu() { sheetBack = null;
   h += sec('qr', 'القراءات والشواهد', qs);
   h += sec('look', 'الخط والمظهر',
     '<div class="opt"><span>ترتيب الأسطر</span><select data-layout>' + [['v1', 'طبعة المجمع ١٤٠٥'], ['v2', 'طبعة المجمع ١٤٢١'], ['flow', 'نص يلتف مع الشاشة']].filter(([k]) => k === 'flow' || (B.lines && B.lines[k])).map(([k, n]) => '<option value="' + k + '"' + (SET.layout === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
-    '<div class="opt"><span>نوع الخط</span><select data-font>' + [['AM', 'أميري'], ['HafsV22', 'الخط العثماني (جميع الروايات)'], ['QCF1', 'خط صفحات مصحف المدينة ١٤٠٥ (حفص)'], ['sys', 'خط الجهاز']].map(([k, n]) => '<option value="' + k + '"' + (SET.font === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+    '<div class="opt"><span>نوع الخط</span><select data-font>' + [['AM', 'أميري'], ['HafsV22', 'الخط العثماني (جميع الروايات)'], ['QCF1', 'خط صفحات مصحف المدينة ١٤٠٥ (حفص)'], ['QCF2', 'خط صفحات مصحف المدينة ١٤٢١ (حفص)'], ['sys', 'خط الجهاز']].map(([k, n]) => '<option value="' + k + '"' + (SET.font === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     chk('big', 'تكبير الخط (يلتف النص مع الشاشة)') + chk('vcmd', 'إظهار زر الأوامر الصوتية (المايك)') +
     '<div class="opt"><span>المظهر</span><select data-k="theme">' + [['manual', 'حسب الخلفية'], ['auto', 'تلقائي (حسب الجوال)']].map(([k, n]) => '<option value="' + k + '"' + (SET.theme === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     '<div class="opt bgo"><span>لون الخلفية</span><div class="swl">' + BGS.map(([k, c, n]) => '<button data-bg="' + k + '" class="' + (SET.bg === k ? 'on' : '') + '" aria-label="' + n + '"><i style="background:' + c + '">' + (SET.bg === k ? ic(IC.ok) : '') + '</i><span>' + n + '</span></button>').join('') + '</div></div>');
