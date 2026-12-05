@@ -461,8 +461,9 @@ function pageHafs(p) {
     const parts = [];
     for (const tk of toks) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      if (RWV.plain) { parts.push(plainFarsh(tk, w, key)); w++; continue; }
-      const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
+      const td = HFIX[w] || tk;
+      if (RWV.plain) { parts.push(plainFarsh(td, w, key)); w++; continue; }
+      const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
       parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
     }
     txt += parts.join(' ') + num;
@@ -548,6 +549,8 @@ const lnStart = (L) => { const x = L.find((y) => typeof y[0] === 'number'); retu
 function ayahAtWord(w) { let lo = 0, hi = ayahStart.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ayahStart[m] <= w) lo = m; else hi = m - 1; } return lo; }
 // ===== خط صفحات مصحف المدينة QCF V1 (طبعة ١٤٠٥): لكل صفحة خطها، وكل كلمة حرف واحد فيه (حفص فقط) =====
 // data/qcf1.json: لكل آية [الصفحة، علامة الحزب «۞» إن وُجدت، رموز الكلمات وعلامات الوقف بترتيب كلمات المتن («_» لا رمز)، رقم الآية]
+// صورة الهمزة كما في نص المجمع (حفص V22) لكلمات كتبها المتن بالكشيدة (ٱلْـَٔاخِرِ ← ٱلْأٓخِرِ): للعرض فقط، data/hfix.json
+let HFIX = {}; getJSON('data/hfix.json').then((d) => { HFIX = d; try { if (RWV.mushaf === 'base' && st.page) render(); } catch (e) {} }).catch(() => {});
 let QG = null, QGW = null; const QF = new Set();
 function qcfLoad() { if (qcfLoad.p) return; qcfLoad.p = getJSON('data/qcf1.json').then((d) => { QG = d; render(); }).catch(() => { qcfLoad.p = null; }); }
 const qcfOn = () => SET.font === 'QCF1' && RWV.mushaf === 'base' && !!QG && !!(B.lines && B.lines.v1);
@@ -573,9 +576,10 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      if (hid) h = markedWord(tk);
-      else if (RWV.plain) h = plainFarsh(tk, w, key);
-      else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
+      const td = HFIX[w] || tk;
+      if (hid) h = markedWord(td);
+      else if (RWV.plain) h = plainFarsh(td, w, key);
+      else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
         h = kcWord(tk, w, key, body, ss, uu, mm, tq); }
       if (hid) h = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + h + '</span>';
       QGW = null;
