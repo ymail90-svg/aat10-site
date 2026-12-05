@@ -63,7 +63,7 @@ function pageOfAyah(i) { let p = 1; for (let k = 0; k < 604; k++) if (pageFirst[
 
 // ===== مصحف الرواية =====
 let qStart = [], QCOL = new Set(), QSILA = new Set();
-function indexM() { KMC.clear(); KMI = null; QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
+function indexM() { KMC.clear(); KSM.clear(); KMI = null; QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
 function qAyahAt(w) { let lo = 0, hi = qStart.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (qStart[m] <= w) lo = m; else hi = m - 1; } return lo; }
 // علامة السكت: «س» حمراء صغيرة فوق موضعه — لام التعريف أول الكلمة، أو «شيء» وسطها، وإلا آخر الكلمة (ساكن قبل همز)
 const skMark = (t) => '<i class="sk ' + (/^[وفبكل]?[ٱا]\S?ل[ْۡ]?[أإآءٔ]/u.test(t) ? 'skr' : /شَ?[ىي][ْۡ]?ء/u.test(t) ? 'skc' : 'skl') + '">س</i>';
@@ -143,30 +143,63 @@ function kcFace(e, rid) {   // حكم الوجه الذي تقرأ به الرو
 const KCE = new Map(); // رقم الكلمة في متن حفص -> مداخل الشواهد عليها
 // كلمة مصحف الرواية -> كلمتها في متن حفص: بالترتيب داخل الآية إذا تساوى عدد الكلمات، وإلا فلا تلوين (يُسجَّل للمراجعة)
 const KMC = new Map(); let KMI = null;
+function kcKeys(i) { const [s, a] = M.ayahs[i], key = s + ':' + a, m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]); return m && key in m ? m[key] : [key]; }
+function kcNM(i) { const [s, a, t] = M.ayahs[i]; let n = 0; for (const tk of t.split(' ')) if (!QM.test(tk)) n++; return n - (M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0); }
+function kcHWords(k) { const hi = ayahIdx.get(k); if (hi == null) return null; const [hs, ha, t] = B.ayahs[hi]; let n = 0; for (const tk of t.split(' ')) if (!MARK.test(tk)) n++; const off = ha === 1 && hs !== 1 && hs !== 9 ? 4 : 0, r = []; for (let x = off; x < n; x++) r.push(ayahStart[hi] + x); return r; }
+// كلمة مصحف الرواية -> كلمتها في متن حفص. الآية في عدّ الرواية قد تكون جزءًا من آية حفص أو تضم آيتين: تُجمع كلمات آيات حفص المقابلة
+// ويُحسب موضع الآية فيها، ويُشترط تطابق العدد على المجموعة كلها، وإلا فلا تلوين (يُسجَّل للمراجعة)
+// السورة كلها أولًا: إذا تساوى عدد كلماتها في الروايتين (دون البسملة) قوبلت الكلمات بالترتيب، فلا يضر اختلاف عدّ الآي
+const KSM = new Map();
+function kcSura(s) {
+  let S = KSM.get(s); if (S) return S;
+  const H = [], Mw = [];
+  for (let i = ayahIdx.get(s + ':1'); i != null && i < B.ayahs.length && B.ayahs[i][0] === s; i++) {
+    const [, a, t] = B.ayahs[i]; if (s === 1 && a === 1) continue; let n = 0; for (const tk of t.split(' ')) if (!MARK.test(tk)) n++;
+    for (let x = a === 1 && s !== 9 && s !== 1 ? 4 : 0; x < n; x++) H.push(ayahStart[i] + x);
+  }
+  for (let i = KMI.get(s + ':1'); i != null && i < M.ayahs.length && M.ayahs[i][0] === s; i++) {
+    const [, a, t] = M.ayahs[i]; if (s === 1 && a === 1 && M.fatihaBsm) continue; let n = 0; for (const tk of t.split(' ')) if (!QM.test(tk)) n++;
+    for (let x = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0; x < n; x++) Mw.push(qStart[i] + x);
+  }
+  S = H.length === Mw.length ? new Map(Mw.map((w, j) => [w, H[j]])) : null; KSM.set(s, S); return S;
+}
 function kcHW(key, w) {
   if (!KMI) { KMI = new Map(); M.ayahs.forEach(([s, a], i) => KMI.set(s + ':' + a, i)); }
+  const S = kcSura(+key.split(':')[0]);
+  if (S) { const hw = S.get(w); if (hw == null) return null; const hi = ayahAtWord(hw); return { w: hw, hk: B.ayahs[hi][0] + ':' + B.ayahs[hi][1] }; }
   let d = KMC.get(key);
   if (d === undefined) {
     d = null; const i = KMI.get(key);
     if (i != null) {
-      const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = m && key in m ? m[key] : [key];
-      const hi = ks.length === 1 ? ayahIdx.get(ks[0]) : null;
-      if (hi != null) {
-        const [hs, ha] = B.ayahs[hi], [s, a] = M.ayahs[i], hOff = ha === 1 && hs !== 1 && hs !== 9 ? 4 : 0, mOff = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0;
-        let nH = 0; for (const tk of B.ayahs[hi][2].split(' ')) if (!MARK.test(tk)) nH++;
-        let nM = 0; for (const tk of M.ayahs[i][2].split(' ')) if (!QM.test(tk)) nM++;
-        if (nH - hOff === nM - mOff) d = { delta: ayahStart[hi] + hOff - qStart[i] - mOff, hk: ks[0] };
+      const ks = kcKeys(i), H = []; let ok = true;
+      for (const k of ks) { const r = kcHWords(k); if (!r) { ok = false; break; } H.push(...r); }
+      if (ok) {
+        let off = 0; for (let j = i - 1; j >= 0; j--) { const kj = kcKeys(j); if (!kj.includes(ks[0])) break; off += kcNM(j); if (kj[0] !== ks[0]) break; }
+        let tail = 0; for (let j = i + 1; j < M.ayahs.length; j++) { const kj = kcKeys(j); if (!kj.includes(ks[ks.length - 1])) break; tail += kcNM(j); if (kj[kj.length - 1] !== ks[ks.length - 1]) break; }
+        const n = kcNM(i), mOff = M.bsmInText && M.ayahs[i][1] === 1 && M.ayahs[i][0] !== 1 && M.ayahs[i][0] !== 9 ? 4 : 0;
+        if (off + n + tail === H.length) d = { map: H.slice(off, off + n), base: qStart[i] + mOff, hk: ks };
       }
     }
     KMC.set(key, d);
   }
-  return d ? { w: w + d.delta, hk: d.hk } : null;
+  if (!d) return null; const hw = d.map[w - d.base]; if (hw == null) return null;
+  return { w: hw, hk: B.ayahs[ayahAtWord(hw)][0] + ':' + B.ayahs[ayahAtWord(hw)][1] };
+}
+// مواضع المدخل: «p» للفظ الأول، وبقية الألفاظ المذكورة بين القوسين (مفصولة بـ«،») تُطلب بالترتيب في نص الآية نفسها
+const kSk = (x) => x.replace(/[^\u0621-\u064A]/g, '').replace(/ؤ/g, 'و').replace(/[ئى]/g, 'ي').replace(/[ءأإآا]/g, '').replace(/ة/g, 'ه');
+function kcPos(i, e) {
+  const out = [ayahStart[i] + e.p], m = /\(([^)]*)\)\s*$/.exec(e.w || ''); if (!m || !/^أصول:/.test(e.w)) return out;
+  const ph = m[1].split('،').map((x) => kSk(x.trim().split(/\s+/)[0])).filter(Boolean); if (ph.length < 2) return out;
+  const toks = B.ayahs[i][2].split(' ').filter((t) => !MARK.test(t)).map(kSk);
+  let q = e.p + 1;
+  for (const f of ph.slice(1)) { let j = q; while (j < toks.length && toks[j] !== f) j++; if (j < toks.length) { out.push(ayahStart[i] + j); q = j + 1; } }
+  return out;
 }
 function kcIndex(ayat) {
   for (const [k, es] of Object.entries(ayat)) {
     const i = ayahIdx.get(k); if (i == null) continue;
     for (let e of es) { if (e.p == null) continue; if (e.rule && SHD.rules && SHD.rules[e.rule]) e = Object.assign({}, SHD.rules[e.rule], e);
-      const w = ayahStart[i] + e.p; (KCE.get(w) || KCE.set(w, []).get(w)).push(e); }
+      for (const w of kcPos(i, e)) (KCE.get(w) || KCE.set(w, []).get(w)).push(e); }
   }
 }
 function kcCats(w) {
