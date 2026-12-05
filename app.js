@@ -461,7 +461,7 @@ function pageHafs(p) {
     const parts = [];
     for (const tk of toks) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      const td = HFIX[w] || tk;
+      const td = fixDag(HFIX[w] || tk);
       if (RWV.plain) { parts.push(plainFarsh(td, w, key)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
       parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
@@ -481,7 +481,10 @@ function hideWaslDot(text) {
 }
 
 // كلمة من مصحف الرواية بتلوينها وعلاماتها (تُستعمل في الصفحات كلها وفي صفحة الفاتحة)
+// الألف الخنجرية بعد المدّة (ـٰ): تُكتب على الحرف نفسه كما في نص المجمع، فلا تنفصل عن حرفها على iOS (للعرض فقط)
+const fixDag = (t) => t.replace(/\u064E\u0640\u0670/g, '\u064E\u0670');
 function mTok(tk, w, key, hidden) {
+      tk = fixDag(tk);
       const ss = M.ws[w];
       const mm = !hidden && RWV.id === 'qalun' && M.im ? M.im[w] : null;
       const body = hideWaslDot(sourceScript(RWV.id) ? esc(tk) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
@@ -624,7 +627,7 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      const td = HFIX[w] || tk;
+      const td = fixDag(HFIX[w] || tk);
       if (hid) h = markedWord(td);
       else if (RWV.plain) h = plainFarsh(td, w, key);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
