@@ -531,8 +531,48 @@ function pageMOpen(p) {
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
 }
 const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class="btn mfarsh" data-print-farsh>فرش الصفحة · ما يخالف حفص</button>' : '');
+// صفحات مصاحف الروايات بأسطر طبعة المجمع: كل كلمة في سطر كلمتها المقابلة في متن حفص (kcHW)، وما لم يُقابَل يتبع ما قبله
+// فإن قلّ ما قوبل عن ٦٠٪ من كلمات الصفحة وُزّعت الكلمات على عدد الأسطر نفسه بأقرب توازن لأطوالها
+function pageMLines(p) {
+  const L = B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
+  const hs = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]), nl = hs.length; if (!nl) return null;
+  const W = [], tail = (h) => { if (W.length) W[W.length - 1].h += ' ' + h; };
+  let mapped = 0, prev = 0;
+  for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) {
+    const [s, a, t] = M.ayahs[i], key = s + ':' + a, hidden = isHidden(key), toks = t.split(' '); let w = qStart[i], nw = 0;
+    for (const tk of toks) if (tk && !QM.test(tk)) nw++;
+    const m = st.marks.get(key), cls = 'hid' + (m === 'mistake' ? ' err' : m === 'hesitation' ? ' hes' : '');
+    let skipB = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0, first = true;
+    for (const tk of toks) {
+      if (!tk) continue;
+      if (QM.test(tk)) { if (!skipB && w > from && w <= to) tail(esc(qd(tk))); continue; }
+      if (skipB) { skipB--; w++; continue; }
+      if (w < from || w >= to) { w++; continue; }
+      const hm = kcHW(key, w); let li = prev;
+      if (hm) { mapped++; li = 0; while (li + 1 < nl && hs[li + 1] <= hm.w) li++; li = Math.max(prev, li); }
+      prev = li;
+      const h = hzW(key, w, mTok(tk, w, key, hidden), tk);
+      W.push({ h: hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h, li, sura: a === 1 && first ? s : 0, len: tk.length }); first = false; w++;
+    }
+    if (qStart[i] + nw + (M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 0 : 0) <= to) tail(nSp(s, a));
+  }
+  if (!W.length) return null;
+  if (mapped < W.length * 0.6) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
+  const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
+  const sa = M.ayahs[a0][0], hdr = (s) => '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>' + (s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
+  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines">';
+  let k = 0; const done = new Set();
+  for (const x of L) {
+    if (x[0] === 's') { h += '<div class="sur"><span>سُورَةُ ' + B.suras[x[1] - 1].name + '</span></div>'; done.add(x[1]); continue; }
+    if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; continue; }
+    const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
+    h += '<div class="ln' + (x[1] || ln.length <= 2 ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
+  }
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
+}
 function pageM(p) {
   if (p <= 2 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageMOpen(p); if (h) return h; }
+  if (p > 2 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageMLines(p); if (h) return h; }
   const from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
   let h = '<div class="hd"><span hidden>' + B.suras[M.ayahs[a0][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div>';
   let txt = ''; const flush = () => { if (txt) { h += '<div class="tx">' + txt + '</div>'; txt = ''; } };
@@ -662,8 +702,16 @@ function fitLines(root) {
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
     const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); });
       if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
+    box.querySelectorAll('.lt').forEach((t) => (t.style.fontSize = ''));
     let mx = widest(box);
+    const ws = []; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => ws.push([t, t.offsetWidth]));
     box.classList.remove('measure');
+    // الكلمات المتباعدة: يُحسب الخط من أكثر الأسطر (لا من أطولها وحده)، ثم يُكبَّر السطر القصير قليلًا ويُصغَّر الطويل قليلًا ليملأ العرض
+    if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText')) {
+      const sw = ws.map((x) => x[1]).filter(Boolean).sort((a, b) => a - b), base = Math.max(sw[Math.floor(sw.length * 0.8)] || mx, mx * 0.9);
+      if (st.page !== 1) mx = base;
+      for (const [t, nw] of ws) { const k = Math.max(0.9, Math.min(1.08, base / (nw || base))); if (Math.abs(k - 1) > 0.005) t.style.fontSize = 'calc(var(--fs) * ' + k.toFixed(3) + ')'; }
+    }
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
     if (st.page === 1 && !box.classList.contains('sampleText') && !box.classList.contains('open2') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
       const ck = SET.layout + '|' + W;
