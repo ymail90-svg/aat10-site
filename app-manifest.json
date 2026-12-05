@@ -1,0 +1,300 @@
+{
+"files": {
+"app.css": [
+"b2df201acde3",
+59076
+],
+"app.js": [
+"b192d2b863c8",
+190498
+],
+"apple-touch-icon.png": [
+"87d7faa85b87",
+41182
+],
+"data/audio/warsh-kufi.json": [
+"24849a8581ed",
+36176
+],
+"data/farsh-pairs.json": [
+"550db293226d",
+425998
+],
+"data/hfix.json": [
+"3278c5ab0f9d",
+8907
+],
+"data/m/base.json": [
+"e1f94b83d30d",
+3454666
+],
+"data/m/bazzi.json": [
+"0ba2ad51d4a4",
+1523343
+],
+"data/m/duri.json": [
+"a29fe219b6a6",
+2407971
+],
+"data/m/hisham.json": [
+"56e53340b98c",
+1770929
+],
+"data/m/khalaf.json": [
+"1d725c5950d4",
+3113272
+],
+"data/m/khalaf10.json": [
+"714dcf1caf3d",
+1892967
+],
+"data/m/kisai.json": [
+"bd1269c46821",
+2032578
+],
+"data/m/qunbul.json": [
+"704395e5c7f4",
+1516921
+],
+"data/m/shuba.json": [
+"9acb95577c75",
+1522194
+],
+"data/m/sila.json": [
+"1d7b6bd4052f",
+1784228
+],
+"data/m/susi.json": [
+"da51ac8807ef",
+1541986
+],
+"data/m/warsh.json": [
+"8af80c274c4f",
+4182545
+],
+"data/m/yaqub.json": [
+"90bf6df4736d",
+1966646
+],
+"data/qcfp1.json": [
+"88103efd4d0b",
+1150807
+],
+"data/qcfp2.json": [
+"eaac42d8f747",
+1150689
+],
+"data/riwayat.json": [
+"0a78cd977d29",
+5834
+],
+"data/shawahid/index.json": [
+"f834582f380a",
+379
+],
+"data/shawahid/j01.json": [
+"b3984cbae038",
+309877
+],
+"data/shawahid/j02.json": [
+"c555167975de",
+266765
+],
+"data/shawahid/j03.json": [
+"0ccb861de3a7",
+293849
+],
+"data/shawahid/j04.json": [
+"0a12b80ec475",
+285350
+],
+"data/shawahid/j05.json": [
+"e0aaacff1c66",
+248194
+],
+"data/shawahid/j06.json": [
+"13e79967e8cb",
+274105
+],
+"data/shawahid/j07.json": [
+"25e728243d0f",
+333243
+],
+"data/shawahid/j08.json": [
+"4bb99cd0c47f",
+323051
+],
+"data/shawahid/j09.json": [
+"2730cf1504d2",
+317704
+],
+"data/shawahid/j10.json": [
+"6ae535c5c55d",
+260010
+],
+"data/shawahid/j11.json": [
+"dd81433fa867",
+318876
+],
+"data/shawahid/j12.json": [
+"709e59cc5dfd",
+348268
+],
+"data/shawahid/j13.json": [
+"3be4d6dd0d89",
+315266
+],
+"data/shawahid/j14.json": [
+"266fe0167a1c",
+302431
+],
+"data/shawahid/j15.json": [
+"43842aa829a6",
+355600
+],
+"data/shawahid/j16.json": [
+"920ef55ec5b6",
+416135
+],
+"data/shawahid/j17.json": [
+"b6094b89f1ba",
+294547
+],
+"data/shawahid/j18.json": [
+"feb31c6d2bb0",
+336035
+],
+"data/shawahid/j19.json": [
+"172a1cad4fbc",
+365800
+],
+"data/shawahid/j20.json": [
+"c83c6f33543a",
+340015
+],
+"data/shawahid/j21.json": [
+"203d40715bcf",
+312685
+],
+"data/shawahid/j22.json": [
+"d6e98bd844f1",
+302035
+],
+"data/shawahid/j23.json": [
+"92e1998317dc",
+351750
+],
+"data/shawahid/j24.json": [
+"aba86eaf50e2",
+334850
+],
+"data/shawahid/j25.json": [
+"1fac5f221f0a",
+369222
+],
+"data/shawahid/j26.json": [
+"9c8b87f737f0",
+303019
+],
+"data/shawahid/j27.json": [
+"4c0be190ac68",
+395574
+],
+"data/shawahid/j28.json": [
+"84dbb75a404d",
+286365
+],
+"data/shawahid/j29.json": [
+"7e33f0b1583e",
+343562
+],
+"data/shawahid/j30.json": [
+"be251a21652a",
+363444
+],
+"data/shawahid/rules.json": [
+"ca229fde473e",
+135219
+],
+"data/tafsir/ar.json": [
+"9d5c8f4cf44b",
+2507404
+],
+"data/tafsir/en.json": [
+"324971a7b9b0",
+1115395
+],
+"data/tafsir/ru.json": [
+"8a2f837f2668",
+1424254
+],
+"data/ver.json": [
+"96565c615878",
+2178
+],
+"favicon-32.png": [
+"f52ff05743c5",
+2242
+],
+"fonts/Amiri-Regular.ttf": [
+"a5f4fe8279d5",
+431116
+],
+"fonts/AmiriQuran-Regular.ttf": [
+"7fa35fe59f61",
+136920
+],
+"fonts/OFL-Amiri.txt": [
+"b7b61322eb93",
+4389
+],
+"fonts/UthmanicHafs-LICENSE.txt": [
+"0adbc3d56c3f",
+1945
+],
+"fonts/UthmanicHafs_V22.woff2": [
+"acf2778e55a8",
+106856
+],
+"fonts/UthmanicSousi-v3.woff2": [
+"d753299ce74b",
+100196
+],
+"fonts/bazzi.woff2": [
+"eccbb9528c27",
+95984
+],
+"fonts/qunbul.otf": [
+"83bdb20314fd",
+209852
+],
+"fonts/wardan-low-waw-license.txt": [
+"6e2747d40e9f",
+5208
+],
+"fonts/wardan-low-waw.ttf": [
+"7ad6463c48d4",
+5896
+],
+"icon-192.png": [
+"e21013036167",
+45876
+],
+"icon-512.png": [
+"e2a15c284e43",
+261785
+],
+"index.html": [
+"f31992a6f6b0",
+8935
+],
+"jaafar-sample.js": [
+"9cf254238299",
+391269
+],
+"manifest.webmanifest": [
+"b3f8dd208875",
+533
+]
+}
+}

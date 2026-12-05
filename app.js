@@ -561,7 +561,7 @@ const lay = () => (qcfOn() ? 'v' + qcfV() : SET.layout);
 const qcfFam = (p) => 'qcf' + qcfV() + '_' + p;
 function qcfFace(p) {
   const v = qcfV(), k = v + ':' + p; if (p < 1 || p > 604 || QF.has(k)) return; QF.add(k);
-  const url = 'fonts/qcf' + v + '/p' + String(p).padStart(3, '0') + '.woff2';
+  const url = (window.QREMOTE || '') + 'fonts/qcf' + v + '/p' + String(p).padStart(3, '0') + '.woff2'; // في التطبيق المحمول تُجلب من الموقع
   const e = document.createElement('style'); e.textContent = '@font-face{font-family:' + qcfFam(p) + ';src:url(' + url + ");font-display:block}"; document.head.append(e);
   if (p === st.page) document.fonts.load('30px ' + qcfFam(p)).then(() => { if (st.page === p) fitLines(); }).catch(() => {});
 }
@@ -677,7 +677,7 @@ function printedPage(p) {
     '" aria-label="أوجه ' + label + '" style="left:' + x/380*100 + '%;top:' + y/484*100 +
     '%;width:' + w/380*100 + '%;height:' + h/484*100 + '%"></button>').join('') : '';
   return '<div class="printTitle">رواية ' + esc(RWV.n) + ' عن أبي جعفر · طريق الدُّرّة</div>' +
-    '<div class="printCanvas"><img class="editionPage" src="prints/' + RWV.id + '/' + p + '.webp" alt="مصحف ' + esc(RWV.n) + '، الصفحة ' + ar(p) + '">' +
+    '<div class="printCanvas"><img class="editionPage" src="' + (window.QREMOTE || '') + 'prints/' + RWV.id + '/' + p + '.webp" alt="مصحف ' + esc(RWV.n) + '، الصفحة ' + ar(p) + '">' +
     spots + '</div><button class="btn" data-print-farsh>فرش الصفحة ' + ar(p) + '</button><div class="pnum">' + ar(p) + '</div>';
 }
 function printedKeys(page) {
