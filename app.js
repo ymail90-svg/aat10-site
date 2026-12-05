@@ -63,7 +63,7 @@ function pageOfAyah(i) { let p = 1; for (let k = 0; k < 604; k++) if (pageFirst[
 
 // ===== مصحف الرواية =====
 let qStart = [], QCOL = new Set(), QSILA = new Set();
-function indexM() { QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
+function indexM() { KMC.clear(); KMI = null; QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
 function qAyahAt(w) { let lo = 0, hi = qStart.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (qStart[m] <= w) lo = m; else hi = m - 1; } return lo; }
 // علامة السكت: «س» حمراء صغيرة فوق موضعه — لام التعريف أول الكلمة، أو «شيء» وسطها، وإلا آخر الكلمة (ساكن قبل همز)
 const skMark = (t) => '<i class="sk ' + (/^[وفبكل]?[ٱا]\S?ل[ْۡ]?[أإآءٔ]/u.test(t) ? 'skr' : /شَ?[ىي][ْۡ]?ء/u.test(t) ? 'skc' : 'skl') + '">س</i>';
@@ -86,7 +86,7 @@ function loadShw(j) {
     ]).then(([d, rules]) => {
       if (rules) { SHD.rules = rules.rules; Object.assign(SHD.verses, rules.verses); }
       Object.assign(SHD.verses, d.verses); Object.assign(SHD.ayat, d.ayat);
-      kcIndex(d.ayat); if (typeof SET !== 'undefined' && SET.col && RWV.mushaf === 'base' && Math.abs(B.juzByPage[st.page - 1] - j) <= 1) requestAnimationFrame(render);
+      kcIndex(d.ayat); KMC.clear(); if (typeof SET !== 'undefined' && SET.col && Math.abs(B.juzByPage[st.page - 1] - j) <= 1) requestAnimationFrame(render);
       for (const [m, mp] of Object.entries(d.loc || {})) Object.assign(SHD.loc[m] ||= {}, mp);
       if (B.juzByPage[st.page - 1] === j && st.mode === 'show' && !$('sheet').classList.contains('show') && !pop.classList.contains('show')) render();
       return true;
@@ -141,6 +141,27 @@ function kcFace(e, rid) {   // حكم الوجه الذي تقرأ به الرو
   return [];
 }
 const KCE = new Map(); // رقم الكلمة في متن حفص -> مداخل الشواهد عليها
+// كلمة مصحف الرواية -> كلمتها في متن حفص: بالترتيب داخل الآية إذا تساوى عدد الكلمات، وإلا فلا تلوين (يُسجَّل للمراجعة)
+const KMC = new Map(); let KMI = null;
+function kcHW(key, w) {
+  if (!KMI) { KMI = new Map(); M.ayahs.forEach(([s, a], i) => KMI.set(s + ':' + a, i)); }
+  let d = KMC.get(key);
+  if (d === undefined) {
+    d = null; const i = KMI.get(key);
+    if (i != null) {
+      const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = m && key in m ? m[key] : [key];
+      const hi = ks.length === 1 ? ayahIdx.get(ks[0]) : null;
+      if (hi != null) {
+        const [hs, ha] = B.ayahs[hi], [s, a] = M.ayahs[i], hOff = ha === 1 && hs !== 1 && hs !== 9 ? 4 : 0, mOff = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0;
+        let nH = 0; for (const tk of B.ayahs[hi][2].split(' ')) if (!MARK.test(tk)) nH++;
+        let nM = 0; for (const tk of M.ayahs[i][2].split(' ')) if (!QM.test(tk)) nM++;
+        if (nH - hOff === nM - mOff) d = { delta: ayahStart[hi] + hOff - qStart[i] - mOff, hk: ks[0] };
+      }
+    }
+    KMC.set(key, d);
+  }
+  return d ? { w: w + d.delta, hk: d.hk } : null;
+}
 function kcIndex(ayat) {
   for (const [k, es] of Object.entries(ayat)) {
     const i = ayahIdx.get(k); if (i == null) continue;
@@ -156,7 +177,7 @@ function kcCats(w) {
 }
 // صنف الكلمة واللون: الحكم الأول لونها، وعند اجتماع حكمين فأكثر تظهر نقاط صغيرة بألوانها
 function kcAttr(w, farsh) {
-  if (!SET.col || RWV.mushaf !== 'base') return null;
+  if (!SET.col) return null;
   let c = kcCats(w); if (!c && farsh && !RWV.plain) c = ['farsh']; if (!c) return null;
   return { cls: ' kc' + (c.length > 1 ? ' kx' : ''), st: ' style="--kc:var(--k-' + c[0] + ')' + (c.length > 1 ? ';--kc2:var(--k-' + c[1] + ')' + (c[2] ? ';--kc3:var(--k-' + c[2] + ')' : '') : '') + '"', c };
 }
@@ -429,8 +450,10 @@ function mTok(tk, w, key, hidden) {
       const mm = !hidden && RWV.id === 'qalun' && M.im ? M.im[w] : null;
       const body = hideWaslDot(sourceScript(RWV.id) ? esc(tk) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
       const skW = (w, body) => (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w))) ? '<span class="skw">' + '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' + body + '</span>' : body;
-      const html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
+      let html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
         : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
+      const hm = !hidden && SET.col ? kcHW(key, w) : null, kk = hm ? kcAttr(hm.w, false) : null;
+      if (kk) { const tagged = /^<span class="[^"]*"/.test(html); html = tagged ? html.replace(/^<span class="([^"]*)"/, (m0, c) => '<span class="' + c + kk.cls + '"' + kk.st) : '<span class="kcw' + kk.cls + '"' + kk.st + ' data-hw="' + hm.w + '" data-hk="' + hm.hk + '" data-k="' + key + '">' + html + '</span>'; }
       if (hidden || ss || SET.tap !== 'one' || !QIR) return html;
       const entries = wordFarshEntries(key, tk);
       return entries.length ? '<button class="plainFarsh" data-farsh-word="' + esc(tk) + '" data-k="' + key + '">' + html + '</button>' : html;
@@ -1483,7 +1506,7 @@ document.addEventListener('click', (ev) => {
   }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
-  const kw = t.closest('.kcw'); if (kw) { const i = ayahIdx.get(kw.dataset.k), p = +kw.dataset.w - ayahStart[i], L = (SHD.ayat[kw.dataset.k] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (kcCats(+kw.dataset.w) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
+  const kw = t.closest('.kcw'); if (kw) { const hk = kw.dataset.hk || kw.dataset.k, hw = +(kw.dataset.hw || kw.dataset.w), i = ayahIdx.get(hk), p = hw - ayahStart[i], L = (SHD.ayat[hk] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (kcCats(hw) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
   if (t.id === 'usb') return openUsul(); if (t.id === 'qusb') return openQUsul();
   const hd = t.closest('.hid'); if (hd) { reveal(hd.dataset.k); return; }
   if (pop.classList.contains('show') && !t.closest('#scrim')) { closePop(); ev.stopPropagation(); }
