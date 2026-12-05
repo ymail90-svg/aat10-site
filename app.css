@@ -562,3 +562,17 @@ body.zen .in>.lines{flex:1;justify-content:space-between}
 .hzd{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.hzd button,.hzs button{border:1px solid var(--fr);background:#fff;border-radius:9px;padding:4px 7px;font:inherit;font-size:12.5px;color:var(--gd)}.hzd button.on,.hzs button.on,.hzj button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .hzs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;max-height:180px;overflow:auto}
 body.bg-night .hz .hzr select,body.bg-night .hzd button,body.bg-night .hzs button{background:#16242e;color:#dce8ee}
+
+/* وضع الحفظ داخل الصفحة */
+body.hzOn #page .hzdim{opacity:.3}
+#page .hzc{background:rgba(255,214,102,.28);border-radius:6px}
+#page .hzh,#page .hzh *{color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+#page .hzh{background:repeating-linear-gradient(90deg,rgba(23,71,108,.18) 0 70%,transparent 70% 100%) bottom/100% 2px no-repeat;cursor:pointer}
+#page .hzh1{color:#2e6fd0;cursor:pointer}#page .hze{text-decoration:underline wavy #c0392b;text-underline-offset:6px}
+#hzBar{position:fixed;inset-inline:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;max-width:760px;margin:0 auto;padding:8px;border-radius:18px;background:rgba(244,250,253,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 28px rgba(10,61,99,.18);font-size:14px}
+#hzBar .hzb1{display:flex;align-items:center;gap:8px;padding:0 4px 6px}#hzBar .hzb1 b{color:var(--gd)}#hzBar .hzb1 span{color:var(--mu);font-size:13px}#hzBar .hzct{margin-inline-start:auto;font-weight:bold;color:var(--g)!important;font-size:15px!important}
+#hzBar .hzb2{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}#hzBar button,#hzBar select{min-height:36px;border:1px solid var(--fr);border-radius:10px;background:#fff;color:var(--gd);font:inherit;font-size:13.5px;padding:0 9px}
+#hzBar button.pri{background:var(--g);color:#fff;border-color:var(--g);flex:1}#hzBar button.on{background:#c0392b;color:#fff;border-color:#c0392b}#hzBar [data-hb=x]{border:0;background:none;font-size:22px;min-height:28px}
+#hzBar .hzb3{font-size:11.5px;color:var(--mu);margin-top:5px;text-align:center}
+body.hzOn #pages{padding-bottom:190px}.hzrt.sug{outline:2px solid var(--g)}.hzrt small{color:var(--mu);margin-inline-start:auto;font-size:12px}
+body.bg-night #hzBar{background:rgba(16,30,40,.85);border-color:rgba(255,255,255,.12)}body.bg-night #hzBar button,body.bg-night #hzBar select{background:#16242e;color:#dce8ee}

@@ -511,7 +511,7 @@ function pageMOpen(p) {
       if (QM.test(tk)) { if (!skipB) tail(esc(qd(tk))); continue; }
       if (skipB) { skipB--; w++; continue; }
       if (w < from || w >= to) { w++; continue; }
-      const h = mTok(tk, w, key, hidden); add(hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h); w++;
+      const h = hzW(key, w, mTok(tk, w, key, hidden), tk); add(hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h); w++;
     }
     tail(nSp(s, a));
   }
@@ -545,7 +545,7 @@ function pageM(p) {
       if (QM.test(tk)) { if (w >= from && w < to && !skipB) parts.push(esc(qd(tk))); continue; }
       if (skipB) { skipB--; w++; continue; }
       if (w < from || w >= to) { w++; continue; }
-      parts.push(mTok(tk, w, key, hidden));
+      parts.push(hzW(key, w, mTok(tk, w, key, hidden), tk));
       w++;
     }
     const num = endsHere ? ' ' + nSp(s, a) + ' ' : ' ';
@@ -600,6 +600,7 @@ function pageQ(p) {
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w]; hh = kcWord('', w, key, dots('', mm), ss, uu, mm, mm && mm[2] & 2 ? ' tq' : ''); }
       QGW = null;
       if (hid) hh = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + hh + '</span>';
+      hh = hzW(key, w, hh, '');
       if (e[2]) hh += ' ' + nSp(s, a, e[2]);
       parts.push(hh);
     }
@@ -632,6 +633,7 @@ function pageHafsLines(p, L) {
       QGW = null;
       if (q && j === skip && q[1]) h = esc(q[1]) + ' ' + h;
       if (qcfOn() && !q) h = '<span class="qfb">' + h + '</span>';
+      h = hzW(key, w, h, tk);
       if (j === lastIdx) h += ' ' + nSp(s, a, q ? q[3] : null);
       words[w] = h; lastW = w; w++;
     });
@@ -833,7 +835,7 @@ function samplePage(page) {
 document.addEventListener('keydown',e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sampleWord, .differs[data-sample-key][role=button]')) { e.preventDefault(); e.target.click(); }
 });
-const pageHTML = (p) => usingPrint() ? printedPage(p) : sampleAt(p) && st.mode === 'show' ? samplePage(p) : (RWV.mushaf !== 'base' ? pageM(p) : qcfOn() ? pageQ(p) : ( !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) ? pageHafsLines(p, B.lines[lay()][p - 1]) : pageHafs(p));
+const pageHTML = (p) => usingPrint() ? printedPage(p) : sampleAt(p) && st.mode === 'show' && !(HS && HS.on) ? samplePage(p) : (RWV.mushaf !== 'base' ? pageM(p) : qcfOn() ? pageQ(p) : ( !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) ? pageHafsLines(p, B.lines[lay()][p - 1]) : pageHafs(p));
 function pageKeys() {
   const k = [];
   if (RWV.mushaf === 'base') { const from = pageFirst[st.page - 1], to = st.page < 604 ? pageFirst[st.page] : B.ayahs.length; for (let i = from; i < to; i++) k.push(B.ayahs[i][0] + ':' + B.ayahs[i][1]); }
@@ -1434,7 +1436,7 @@ try { tfUI(); } catch (e) {}
 setTimeout(() => { try { tfLoad(SET.tlang).catch(() => {}); } catch (e) {} }, 2500);
 let TFT = null, TFP = null, TFFIRED = 0;
 document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest || !e.target.closest('#page') || e.button > 0 || st.mode === 'mem' || e.target.closest('.cov')) return;
+  if (!e.target.closest || !e.target.closest('#page') || e.button > 0 || st.mode === 'mem' || e.target.closest('.cov') || (HS && HS.on && e.target.closest('[data-hw]'))) return;
   const x = e.clientX, y = e.clientY, t = e.target; TFP = [x, y]; clearTimeout(TFT);
   TFT = setTimeout(() => { TFT = null; const k = tfKeyAt(x, y, t); if (k) { TFFIRED = Date.now(); if (navigator.vibrate) navigator.vibrate(15); tfShow(k); } }, 1000);
 });
@@ -2191,8 +2193,7 @@ function hzRate(rid, t, r) {
 async function hzOpen(rid, t) {
   closeSheet(); if (RWV.id !== rid) await openRw(rid);
   const g = await hzGeo(rid); HZ.cur = { rid, id: t.id }; hzSave();
-  setMode(t.type === 'new' ? 'show' : 'mem'); go(g.pg[t.a]);
-  toast((t.type === 'new' ? 'احفظ: ' : 'سمّع: ') + hzLbl(g, t.a, t.b), 3500);
+  setMode('show'); go(g.pg[t.a]); hzBegin(rid, t);
 }
 function hzStats(rid, g) {
   const P = hzProf(rid), plan = P.plans[0], R = hzMerge(((plan && plan.known) || []).concat(P.seg.map((s) => [s.a, s.b])));
@@ -2230,6 +2231,8 @@ async function sheetHifz(rid) {
   }
   const paused = P.plans.filter((x) => x.paused);
   if (paused.length) h += '<div class="grp"><h3>خطط موقوفة</h3>' + paused.map((x) => '<div class="opt"><span>' + esc(hzPlanTxt(x)) + '</span><span class="hzb"><button class="btn o" data-hz="resume:' + x.id + '">استئناف</button><button class="btn o" data-hz="del:' + x.id + '">حذف</button></span></div>').join('') + '</div>';
+  const ER = Object.values(P.err || {}).sort((x, y) => y.n - x.n);
+  if (ER.length) h += '<div class="grp"><h3>مراجعة الأخطاء · ' + ar(ER.length) + '</h3>' + ER.slice(0, 12).map((E) => { const [s, a] = E.k.split(':'); return '<button class="opt" data-hzg="' + E.k + '"><span>' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + '<small style="display:block;color:var(--mu);font-size:12.5px">' + E.t.map((i) => HZ_ERR[i]).join('، ') + '</small></span><em style="font-style:normal">×' + ar(E.n) + '</em></button>'; }).join('') + '</div>';
   if (plan) h += '<button class="btn o" data-hz="new" style="width:100%;margin-top:6px">خطة أخرى</button>';
   h += '<button class="btn o" data-act="prog2" style="width:100%;margin-top:6px">النشاط والختمة</button></div>';
   openSheet(h);
@@ -2267,12 +2270,15 @@ function hzWizDraw(g) {
     '<div class="opt"><span>الوقت المتاح يوميًا (دقيقة)</span><input type="number" min="10" max="600" data-hzw="min" value="' + w.min + '" style="width:70px"></div>' +
     '<div class="opt"><span>دقائق تسميع الصفحة الواحدة</span><input type="number" min="2" max="30" data-hzw="mpp" value="' + w.mpp + '" style="width:60px"></div>' +
     '<div class="opt"><span>التوزيع على الصلوات</span><span class="hzd">' + HZ_PR.map(([k, n]) => '<button data-hzp="' + k + '" class="' + (w.pray.includes(k) ? 'on' : '') + '">' + n + '</button>').join('') + '</span></div></div>';
+  w.steps = Object.assign({}, HZ_STD, w.steps || {});
+  h += '<div class="grp"><h3>عدد التكرارات في جلسة الحفظ</h3>' + HZ_ST.map(([k, n]) => '<div class="opt"><span>' + n + '</span><input type="number" min="0" max="50" data-hzst="' + k + '" value="' + w.steps[k] + '" style="width:60px"></div>').join('') + '</div>';
   h += '<button class="btn" data-hz="save" style="width:100%">حفظ الخطة</button></div>';
   sheetBack = () => sheetHifz(w.rid); openSheet(h);
 }
 function hzWizKnown(g) { const R = []; for (const j of HZW.kj) R.push([g.juz[j - 1], j < 30 ? g.juz[j] : g.n]); for (const s of HZW.ks) R.push(g.suraRange(s)); return hzMerge(R); }
 $('sheet').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-hz],[data-hzj],[data-hzs],[data-hzd],[data-hzp]'); if (!b) return; e.stopImmediatePropagation();
+  const b = e.target.closest('[data-hz],[data-hzj],[data-hzs],[data-hzd],[data-hzp],[data-hzg]'); if (!b) return; e.stopImmediatePropagation();
+  if (b.dataset.hzg) { const rid = HZ.rid, g = await hzGeo(rid), [s, a] = b.dataset.hzg.split(':').map(Number); closeSheet(); if (RWV.id !== rid) await openRw(rid); setMode('show'); return go(g.pg[g.idx(s, a)]); }
   const rid = HZ.rid, g = HZG[rid] || await hzGeo(rid), P = hzProf(rid);
   if (b.dataset.hzj) { const v = +b.dataset.hzj, L = HZW.kj, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
   if (b.dataset.hzs) { const v = +b.dataset.hzs, L = HZW.ks, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
@@ -2297,8 +2303,151 @@ $('sheet').addEventListener('click', async (e) => {
 }, true);
 $('sheet').addEventListener('change', async (e) => {
   const t = e.target; if (t.id === 'hzRw') return sheetHifz(t.value);
+  if (t.dataset.hzst && HZW) { HZW.steps[t.dataset.hzst] = Math.max(0, +t.value || 0); return; }
   const k = t.dataset.hzw; if (!k || !HZW) return; const g = await hzGeo(HZW.rid);
   if (k === 'fs' || k === 'fa') { const s = k === 'fs' ? +t.value : g.ay[HZW.from || 0][0], a = k === 'fa' ? Math.max(1, +t.value) : 1; HZW.from = g.idx(s, a); HZW.pos = 0; if (k === 'fs') hzWizDraw(g); return; }
   HZW[k] = ['amt', 'cycle', 'min', 'mpp'].includes(k) ? Math.max(1, +t.value || 1) : t.value;
   if (k === 'dir') { HZW.pos = 0; HZW.from = 0; } if (k === 'kind' || k === 'dir') hzWizDraw(g);
 }, true);
+
+// ===== المرحلة الثانية: وضع الحفظ داخل صفحة المصحف نفسه =====
+// HS (var: تُقرأ أثناء الرسم الأول قبل تعريفها) — جلسة واحدة: مقطع الواجب [a,b) في مصحف الرواية، والآية الحالية، والمرحلة وعدّادها
+var HS = null;
+const HZ_ST = [['listen', 'الاستماع'], ['read', 'القراءة بالنظر'], ['recite', 'التسميع غيبًا'], ['link', 'ربط الآيات'], ['full', 'تسميع المقطع كاملًا']];
+const HZ_STD = { listen: 3, read: 5, recite: 3, link: 3, full: 3 };
+const HZ_ERR = ['نسيان الكلمة', 'استبدال كلمة', 'إسقاط كلمة', 'تقديم أو تأخير', 'تكرار كلمة', 'خطأ في الحركة', 'خطأ تجويدي', 'خطأ في الرواية', 'خطأ في المتشابهات', 'خطأ في ربط الآيات', 'ملاحظة خاصة'];
+// غلاف كل كلمة أثناء الجلسة: ما خارج المقطع خافت، والمخفي يُكشف بالتلميح أو بلمسه
+function hzW(key, w, html, tk) {
+  if (!HS || !HS.on) return html;
+  if (!HS.set.has(key)) return '<span class="hzdim">' + html + '</span>';
+  const cur = key === HS.keys[HS.i - HS.a], hid = HS.hid.has(key) && !HS.rev.has(w);
+  const c = 'hzw' + (cur ? ' hzc' : '') + (HS.err.has(key + '|' + w) ? ' hze' : '');
+  if (!hid) return '<span class="' + c + '" data-hw="' + w + '" data-k="' + key + '">' + html + '</span>';
+  if (HS.h1.has(w) && tk) return '<span class="' + c + ' hzh1" data-hw="' + w + '" data-k="' + key + '">' + esc(farshKey(tk).replace(/[^ء-ي]/g, '').charAt(0)) + 'ـ</span>';
+  return '<span class="' + c + ' hzh" data-hw="' + w + '" data-k="' + key + '">' + html + '</span>';
+}
+async function hzBegin(rid, t) {
+  const g = await hzGeo(rid), plan = hzProf(rid).plans.find((x) => !x.paused) || {}, keys = [];
+  for (let i = t.a; i < t.b; i++) keys.push(g.key(i));
+  HS = { on: true, rid, t, a: t.a, b: t.b, i: t.a, keys, set: new Set(keys), hid: new Set(), rev: new Set(), h1: new Set(), err: new Set(), hints: [0, 0, 0], errs: 0,
+    steps: Object.assign({}, HZ_STD, plan.steps || {}), stage: t.type === 'new' ? 'listen' : 'full', cnt: 0, rec: null };
+  if (HS.stage === 'listen' && !audOn()) HS.stage = 'read';
+  hzStage(HS.stage); hzBar();
+}
+function hzStage(s) {
+  HS.stage = s; HS.cnt = 0; HS.rev.clear(); HS.h1.clear(); audStop();
+  const cur = HS.keys[HS.i - HS.a];
+  HS.hid = new Set(s === 'recite' ? [cur] : s === 'link' ? HS.keys.slice(0, HS.i - HS.a + 1) : s === 'full' ? HS.keys : []);
+  const k0 = s === 'full' || s === 'link' ? HS.keys[0] : cur, p = HZG[HS.rid].pg[HZG[HS.rid].idx(...k0.split(':').map(Number))];
+  if (p !== st.page) go(p); else render();
+  if (s === 'listen') hzListen();
+  hzBar();
+}
+function hzListen(all) {
+  if (!audOn()) return toast('لا تلاوة مسجّلة لهذه الرواية في التطبيق');
+  const k = all ? HS.keys[0] : HS.keys[HS.i - HS.a], [s, a] = k.split(':').map(Number), [, a2] = (all ? HS.keys[HS.keys.length - 1] : k).split(':').map(Number);
+  AUD.s = s; AUD.f = a; AUD.t = s === +HS.keys[HS.keys.length - 1].split(':')[0] ? a2 : nAy(s); AUD.rep = HS.stage === 'listen' ? Math.max(1, HS.steps.listen - HS.cnt) : 1; audStart(k);
+}
+// كل انتهاء لآخر ملف من الآية في مرحلة الاستماع يُعدّ مرة
+[AUD.a, AUD.b].forEach((x) => x.addEventListener('ended', () => { if (HS && HS.on && HS.stage === 'listen' && AUD.i === AUD.L.length - 1) setTimeout(() => hzCount(), 0); }));
+function hzCount() { HS.cnt++; if (HS.cnt >= HS.steps[HS.stage]) return hzNextStage(); hzBar(); }
+function hzNextStage() {
+  const order = HS.t.type === 'new' ? ['listen', 'read', 'recite', 'link'] : [], last = HS.i === HS.b - 1;
+  if (HS.stage === 'full') return hzFinish();
+  let k = order.indexOf(HS.stage) + 1;
+  while (k < order.length && ((order[k] === 'link' && HS.i === HS.a) || (order[k] === 'listen' && !audOn()))) k++;
+  if (k < order.length) return hzStage(order[k]);
+  if (!last) { HS.i++; return hzStage(audOn() ? 'listen' : 'read'); }
+  hzStage('full');
+}
+function hzMove(d) { const i = HS.i + d; if (i < HS.a || i >= HS.b) return; HS.i = i; hzStage(HS.t.type === 'new' ? (audOn() ? 'listen' : 'read') : HS.stage); }
+// التلميحات: ١ الحرف الأول من الكلمة التالية المخفية، ٢ الكلمة نفسها، ٣ الآية كاملة
+function hzHint(lv) {
+  const ws = [...document.querySelectorAll('#page .hzh, #page .hzh1')]; if (!ws.length) return toast('لا كلمات مخفية');
+  const first = ws.find((e) => HS.keys.indexOf(e.dataset.k) >= 0); const w = +first.dataset.hw, k = first.dataset.k;
+  HS.hints[lv - 1]++;
+  if (lv === 1) { if (HS.h1.has(w)) HS.rev.add(w); else HS.h1.add(w); }
+  else if (lv === 2) HS.rev.add(w);
+  else document.querySelectorAll('#page [data-k="' + k + '"][data-hw]').forEach((e) => HS.rev.add(+e.dataset.hw));
+  render(); hzBar();
+}
+document.addEventListener('click', (e) => {
+  if (!HS || !HS.on) return; const x = e.target.closest('#page .hzh, #page .hzh1'); if (!x) return;
+  e.stopImmediatePropagation(); e.preventDefault(); HS.rev.add(+x.dataset.hw); HS.hints[1]++; render(); hzBar();
+}, true);
+// تسجيل الخطأ بالضغط المطوّل على الكلمة
+let HZLP = null, HZLPF = 0;
+document.addEventListener('click', (e) => { if (Date.now() - HZLPF < 700 && e.target.closest && e.target.closest('#page')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+document.addEventListener('pointerdown', (e) => {
+  if (!HS || !HS.on) return; const x = e.target.closest && e.target.closest('#page [data-hw]'); if (!x) return;
+  const p0 = [e.clientX, e.clientY]; clearTimeout(HZLP);
+  HZLP = setTimeout(() => { HZLP = null; HZLPF = Date.now(); if (navigator.vibrate) navigator.vibrate(15); hzErrSheet(x.dataset.k, +x.dataset.hw); }, 600);
+  const stop = (ev) => { if (ev.type !== 'pointermove' || Math.hypot(ev.clientX - p0[0], ev.clientY - p0[1]) > 10) { clearTimeout(HZLP); ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => document.removeEventListener(t, stop)); } };
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => document.addEventListener(t, stop));
+});
+function hzErrSheet(k, w) {
+  const [s, a] = k.split(':');
+  openSheet(head('تسجيل خطأ') + '<div class="hz"><p class="note">' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + ' · ' + esc(hzName(HS.rid)) + '</p>' +
+    HZ_ERR.map((n, i) => '<button class="opt" data-hze="' + k + '|' + w + '|' + i + '"><span>' + n + '</span></button>').join('') + '</div>');
+}
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hze]'); if (!b) return; e.stopImmediatePropagation();
+  const [k, w, ty] = b.dataset.hze.split('|'), P = hzProf(HS.rid), id = k + '|' + w, d = hzD();
+  const E = (P.err ||= {})[id] ||= { k, w: +w, t: [], n: 0, first: d, lvl: 1 };
+  E.n++; E.last = d; E.lvl = 1; E.next = hzAdd(d, 1); if (!E.t.includes(+ty)) E.t.push(+ty);
+  HS.err.add(id); HS.errs++; hzSave(); closeSheet(); render(); hzBar(); toast('سُجّل الخطأ: ' + HZ_ERR[+ty]);
+}, true);
+// تسجيل صوت المستخدم: آخر تسجيل لكل آية محفوظ على الجهاز (IndexedDB) ولا يُرفع إلى أي خدمة
+const hzDB = () => new Promise((ok, no) => { const r = indexedDB.open('q10', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function hzRecPut(id, blob) { const db = await hzDB(); return new Promise((ok) => { const tx = db.transaction('rec', 'readwrite'); blob ? tx.objectStore('rec').put(blob, id) : tx.objectStore('rec').delete(id); tx.oncomplete = ok; tx.onerror = ok; }); }
+async function hzRecGet(id) { const db = await hzDB(); return new Promise((ok) => { const r = db.transaction('rec').objectStore('rec').get(id); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); }
+const hzRecId = () => HS.rid + '|' + (HS.stage === 'full' ? HS.keys[0] + '-' + HS.keys[HS.keys.length - 1] : HS.keys[HS.i - HS.a]);
+async function hzRec() {
+  if (HS.rec) { HS.rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast('التسجيل غير مدعوم في هذا المتصفح');
+  try { const sm = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(sm), ch = [], id = hzRecId();
+    mr.ondataavailable = (e) => ch.push(e.data);
+    mr.onstop = async () => { sm.getTracks().forEach((t) => t.stop()); HS.rec = null; await hzRecPut(id, new Blob(ch, { type: mr.mimeType || 'audio/webm' })); toast('حُفظ تسجيلك'); hzBar(); };
+    audStop(); mr.start(); HS.rec = mr; hzBar();
+  } catch (e) { toast('اسمح باستخدام الميكروفون ثم أعد المحاولة'); }
+}
+async function hzRecPlay() { const b = await hzRecGet(hzRecId()); if (!b) return toast('لا تسجيل لهذا الموضع بعد'); const u = URL.createObjectURL(b), x = new Audio(u); x.onended = () => URL.revokeObjectURL(u); x.play().catch(() => toast('تعذّر التشغيل')); }
+async function hzRecDel() { await hzRecPut(hzRecId(), null); toast('حُذف التسجيل'); }
+// اقتراح التقييم من الأخطاء والتلميحات، والتقييم نفسه صريح من المستخدم
+function hzFinish() {
+  audStop(); const H = HS.hints[0] * 0.5 + HS.hints[1] + HS.hints[2] * 3, x = HS.errs + H, sug = x === 0 ? 4 : x <= 1 ? 3 : x <= 3 ? 2 : x <= 6 ? 1 : 0;
+  const T = hzProf(HS.rid).days[hzD()], k = T ? T.tasks.findIndex((t) => t.id === HS.t.id && !t.done) : -1, rid = HS.rid;
+  HS.on = false; hzBar(); render();
+  if (k < 0) return toast('انتهت الجلسة');
+  hzRateSheet(rid, k); const b = document.querySelector('#sheet [data-hz="r:' + k + ':' + sug + '"]'); if (b) { b.classList.add('sug'); b.insertAdjacentHTML('beforeend', '<small>مقترح: أخطاء ' + ar(HS.errs) + ' · تلميحات ' + ar(HS.hints.reduce((p, q) => p + q, 0)) + '</small>'); }
+}
+function hzBar() {
+  let bar = $('hzBar'); if (!HS || !HS.on) { if (bar) bar.remove(); document.body.classList.remove('hzOn'); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'hzBar'; document.body.append(bar); }
+  document.body.classList.add('hzOn');
+  const g = HZG[HS.rid], nm = HZ_ST.find((x) => x[0] === HS.stage)[1], n = HS.steps[HS.stage], k = HS.keys[HS.i - HS.a], [s, a] = k.split(':');
+  const sp = [0.75, 1, 1.25, 1.5].map((v) => '<option value="' + v + '"' + (AUD.rate === v ? ' selected' : '') + '>' + ar(v) + '×</option>').join('');
+  bar.innerHTML = '<div class="hzb1"><b>' + nm + '</b><span>' + (HS.stage === 'full' ? esc(hzLbl(g, HS.a, HS.b)) : esc(B.suras[s - 1].name) + ' ' + ar(a) + ' · ' + ar(HS.i - HS.a + 1) + '/' + ar(HS.b - HS.a)) + '</span><span class="hzct">' + ar(HS.cnt) + ' / ' + ar(n) + '</span><button data-hb="x" aria-label="إغلاق">×</button></div>' +
+    '<div class="hzb2"><button data-hb="prev" aria-label="الآية السابقة">‹</button><button class="pri" data-hb="cnt">' + (HS.stage === 'listen' ? 'استمعت +١' : 'تمّت +١') + '</button><button data-hb="next" aria-label="الآية التالية">›</button><button data-hb="redo">أعد</button><button data-hb="skip">تخطَّ</button><button data-hb="end">إنهاء</button></div>' +
+    '<div class="hzb2">' + (audOn() ? '<button data-hb="play">▶ الآية</button><button data-hb="playall">▶ المقطع</button><select data-hb="rate">' + sp + '</select>' : '') +
+    '<button data-hb="h1">حرف</button><button data-hb="h2">كلمة</button><button data-hb="h3">آية</button><button data-hb="hide">' + (HS.hid.size ? 'أظهر' : 'أخفِ') + '</button>' +
+    '<button data-hb="rec" class="' + (HS.rec ? 'on' : '') + '">' + (HS.rec ? '■ إيقاف' : '● سجّل') + '</button><button data-hb="me">تسجيلي</button><button data-hb="del">حذف</button><button data-hb="col" class="' + (SET.col ? 'on' : '') + '">الألوان</button></div>' +
+    '<div class="hzb3">اضغط مطوّلًا على كلمة لتسجيل خطأ · المسها لكشفها</div>';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#hzBar [data-hb]'); if (!b || b.tagName === 'SELECT') return; const k = b.dataset.hb;
+  if (k === 'x') { HS.on = false; audStop(); hzBar(); return render(); }
+  if (k === 'cnt') return hzCount();
+  if (k === 'next' || k === 'prev') return hzMove(k === 'next' ? 1 : -1);
+  if (k === 'redo') return hzStage(HS.stage);
+  if (k === 'skip') return hzNextStage();
+  if (k === 'end') return hzFinish();
+  if (k === 'play' || k === 'playall') return hzListen(k === 'playall');
+  if (/^h[123]$/.test(k)) return hzHint(+k[1]);
+  if (k === 'hide') { HS.hid = HS.hid.size ? new Set() : new Set(HS.stage === 'full' || HS.stage === 'link' ? HS.keys.slice(0, HS.stage === 'full' ? HS.keys.length : HS.i - HS.a + 1) : [HS.keys[HS.i - HS.a]]); HS.rev.clear(); render(); return hzBar(); }
+  if (k === 'rec') return hzRec();
+  if (k === 'me') return hzRecPlay();
+  if (k === 'del') return hzRecDel();
+  if (k === 'col') { SET.col = !SET.col; LS.set('col', SET.col); try { kcUI(); } catch (er) {} render(); return hzBar(); }
+});
+document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('#hzBar select[data-hb="rate"]')) { AUD.rate = +e.target.value; LS.set('arate', AUD.rate); AUD.a.playbackRate = AUD.rate; } });
