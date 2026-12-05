@@ -2085,7 +2085,7 @@ const HZ = LS.get('hz', { prof: {}, cur: null }); const hzSave = () => LS.set('h
 const HZ_INT = [0, 1, 3, 7, 14, 30]; // الربط والتثبيت: يوم الحفظ، ثم بعد ١، ٣، ٧، ١٤، ٣٠ يومًا من تاريخ الحفظ
 const HZ_LV = [['لم يحفظ', '#9aa3ab'], ['ضعيف', '#c0392b'], ['يحتاج إلى تثبيت', '#e67e22'], ['جيد', '#2e6fd0'], ['متقن', '#1f8a4c']];
 const HZ_PR = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
-const HZ_UN = [['ayah', 'آيات'], ['page', 'صفحات'], ['rub', 'أرباع'], ['hizb', 'أحزاب'], ['juz', 'أجزاء']];
+const HZ_UN = [['ayah', 'آيات'], ['half', 'أنصاف أوجه'], ['page', 'صفحات'], ['rub', 'أرباع'], ['hizb', 'أحزاب'], ['juz', 'أجزاء']];
 const HZ_WD = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const hzD = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const hzAdd = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return hzD(d); };
@@ -2128,6 +2128,7 @@ function hzCut(g, path, pos, unit, amt, known) {
     out.push(i); if (i0 == null) i0 = i;
     const nx = path[k + 1];
     if (unit === 'ayah') units++;
+    else if (unit === 'half') { pages += g.wt[i]; if (pages >= amt * 0.5 - 0.05) units = amt; } // نصف وجه: بالوزن الفعلي للآيات في صفحتها
     else if (unit === 'page') { if (nx == null || g.pg[nx] !== g.pg[i]) units++; }
     else { const L = unit === 'juz' ? g.juz : unit === 'hizb' ? g.rub.filter((_, q) => q % 4 === 0) : g.rub; if (nx == null || L.includes(nx)) units++; }
     if (units >= amt) break;
@@ -2234,7 +2235,7 @@ async function sheetHifz(rid) {
   openSheet(h);
 }
 function hzPlanTxt(p) {
-  const u = p.amt === 1 ? { ayah: 'آية', page: 'صفحة', rub: 'ربع', hizb: 'حزب', juz: 'جزء' }[p.unit] : HZ_UN.find((x) => x[0] === p.unit)[1];
+  const u = p.amt === 1 ? { ayah: 'آية', half: 'نصف وجه', page: 'صفحة', rub: 'ربع', hizb: 'حزب', juz: 'جزء' }[p.unit] : HZ_UN.find((x) => x[0] === p.unit)[1];
   return (p.kind === 'new' ? 'حفظ ' + ar(p.amt) + ' ' + u + ' يوميًا · ' : 'مراجعة فقط · ') + 'دورة المراجعة ' + ar(p.cycle) + ' يومًا · ' + ar(p.week.length) + ' أيام في الأسبوع' + (p.pray && p.pray.length ? ' · على ' + ar(p.pray.length) + ' صلوات' : '');
 }
 function hzRateSheet(rid, k) {
