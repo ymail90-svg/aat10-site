@@ -1365,12 +1365,13 @@ $('stLang').onchange = stText;
 document.querySelectorAll('#start .stO').forEach((b) => { b.onclick = () => stPick(b.dataset.q); });
 $('stGo').onclick = () => {
   SET.tlang = $('stLang').value; LS.set('tlang', SET.tlang); tfUI(); tfLoad(SET.tlang).catch(() => {}); LS.set('started', true);
+  if (/start/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   const el = $('start'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 380);
   if (STQ === 'ashr') { if (!QIR) setQir(true); if (RWS.get('ashr') && RWV.id !== 'ashr') openRw('ashr'); }
   else if (QIR || RWV.id !== 'hafs') setQir(false);
 };
 // تُستدعى بعد اكتمال تعريف الإعدادات (SET تُعرَّف لاحقًا في الملف)
-setTimeout(() => { try { if (!LS.get('started', false) && !/[#&](rw|p|s)=/.test(location.hash)) stShow(); } catch (e) {} }, 0);
+setTimeout(() => { try { if (/start/.test(location.hash) || (!LS.get('started', false) && !/(rw|page)=/.test(location.hash))) stShow(); } catch (e) {} }, 0);
 // ===== الرسائل =====
 let toastT;
 function toast(t, ms = 1600) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); if (ms) toastT = setTimeout(hideToast, ms); }
