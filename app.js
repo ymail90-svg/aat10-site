@@ -86,7 +86,7 @@ function loadShw(j) {
     ]).then(([d, rules]) => {
       if (rules) { SHD.rules = rules.rules; Object.assign(SHD.verses, rules.verses); }
       Object.assign(SHD.verses, d.verses); Object.assign(SHD.ayat, d.ayat);
-      kcIndex(d.ayat); if (typeof SET !== 'undefined' && SET.col && QIR && RWV.mushaf === 'base' && Math.abs(B.juzByPage[st.page - 1] - j) <= 1) requestAnimationFrame(render);
+      kcIndex(d.ayat); if (typeof SET !== 'undefined' && SET.col && RWV.mushaf === 'base' && Math.abs(B.juzByPage[st.page - 1] - j) <= 1) requestAnimationFrame(render);
       for (const [m, mp] of Object.entries(d.loc || {})) Object.assign(SHD.loc[m] ||= {}, mp);
       if (B.juzByPage[st.page - 1] === j && st.mode === 'show' && !$('sheet').classList.contains('show') && !pop.classList.contains('show')) render();
       return true;
@@ -97,7 +97,6 @@ function loadShw(j) {
 // ===== ألوان الأحكام: مفتاح واحد لكل المصاحف (القيم في app.css: --k-…) =====
 const KC = [["imala", "الإمالة الكبرى", "محلها والرواة وطريق الوجه"], ["taqlil", "التقليل (الإمالة الصغرى)", "محله والرواة وطريق الوجه"], ["fath", "الفتح مقابل الإمالة أو التقليل", "في موضع الخلاف المسجّل فقط"], ["madd", "المد والقصر", "نوع المد ومقداره (قصر، توسط، إشباع). المنفصل غير ملوّن"], ["tasheel", "تسهيل الهمزة", "الهمزة المسهّلة ومعها الإدخال إن اجتمع"], ["ibdal", "إبدال الهمزة", "الحرف المبدل وطريقة الأداء"], ["naql", "نقل حركة الهمزة", "الحركة والحرف المنقولة إليه"], ["idkhal", "الإدخال بين الهمزتين", "ألف الإدخال مع التسهيل أو التحقيق"], ["tahqiq", "تحقيق الهمز في موضع الخلاف", "الهمزة المحققة وطريق الوجه"], ["idgham", "الإدغام", "الحرفان ونوع الإدغام"], ["izhar", "الإظهار في موضع الخلاف", "الحرفان وطريق الإظهار"], ["sila", "الصلة", "ميم الجمع أو هاء الكناية"], ["sakt", "السكت", "موضع السكت ووجهه"], ["farsh", "فرش الحروف", "اللفظ والوجه ومن قرأ به"], ["ikhfa", "الإخفاء في موضع الخلاف", "الحرفان وطريق الإخفاء"], ["ghunna", "الغنة أو تركها", "الوجه الفعلي"], ["tarqiq", "الترقيق", "الحرف المرقق كالراء"], ["tafkhim", "التفخيم أو التغليظ", "الحرف ووجهه كتغليظ اللام"], ["yaidafa", "ياءات الإضافة", "فتح الياء أو إسكانها"], ["zawaid", "ياءات الزوائد", "إثبات الياء أو حذفها وصلًا ووقفًا"], ["waqf", "الوقف والابتداء", "ما يثبت في الوقف أو الابتداء"], ["bayn", "أوجه ما بين السور", "البسملة أو السكت أو الوصل"], ["ishmam", "الإشمام والروم", "تسمية الوجه بجانب العلامة"]];
 const KCN = Object.fromEntries(KC.map(([k, n]) => [k, n]));
-const KCAT = new Map(); // رقم الكلمة في مصحف حفص الجامع -> أحكامها
 function kcOfEntry(e) {
   const w = e.w || '', L = (e.r || []).map((x) => x[0]).join(' | '), out = [];
   if (/^(sad|qila|hila)$/.test(e.rule || '')) return ['ishmam'];
@@ -117,17 +116,48 @@ function kcOfEntry(e) {
   if (/الهمز/.test(w)) return [/تسهيل|بين بين/.test(L) ? 'tasheel' : 'ibdal'];
   return ['farsh'];
 }
+function kcFace(e, rid) {   // حكم الوجه الذي تقرأ به الرواية المعروضة؛ الوجه الأصلي (فتح، تحقيق، إظهار، قصر…) لا يُلوَّن
+  const f = (e.r || []).find((x) => x[1].includes(rid)); if (!f) return [];
+  const w = e.w || '', L = f[0], out = [];
+  if (/^(sad|qila|hila)$/.test(e.rule || '')) return /إشمام/.test(L) ? ['ishmam'] : ['farsh'];
+  if (!/^أصول:/.test(w)) return ['farsh'];
+  if (/ياءات الإضافة/.test(w)) return ['yaidafa'];
+  if (/الزوائد/.test(w)) return /إثبات|بإثبات/.test(L) ? ['zawaid'] : [];
+  if (/الإمالة/.test(w)) { if (/إمالة|بالإضجاع/.test(L)) out.push('imala'); if (/تقليل|بين اللفظين/.test(L)) out.push('taqlil'); return out; }
+  if (/الإدغام/.test(w)) return /إدغام/.test(L) ? ['idgham'] : [];
+  if (/المد المنفصل/.test(w)) return [];
+  if (/مد/.test(w)) return /إشباع|توسط|حركات|طول/.test(L) ? ['madd'] : [];
+  if (/ميم الجمع|هاء الكناية/.test(w)) return /صلة|بالصلة|إشباع|بضم الميم/.test(L) && !/بلا صلة/.test(L) ? ['sila'] : [];
+  if (/النقل/.test(w)) { if (/نقل/.test(L) && !/بلا نقل/.test(L)) out.push('naql'); if (/سكت/.test(L) && !/ولا سكت|بلا سكت/.test(L)) out.push('sakt'); return out; }
+  if (/وقف|الوقف/.test(w)) return /^بالتحقيق$/.test(L) || /بغير ألف/.test(L) && rid === 'hafs' ? [] : ['waqf'];
+  if (/الهمز/.test(w)) {
+    if (/تسهيل|بين بين/.test(L)) out.push('tasheel');
+    if (/إدخال/.test(L) && !/بلا إدخال/.test(L)) out.push('idkhal');
+    if (/إبدال|بإبدال|ياءً|واوًا|بحذف/.test(L)) out.push('ibdal');
+    if (!out.length && /النبيء/.test(w) && /بالهمز/.test(L)) out.push('tahqiq');
+    return out;
+  }
+  if (/هاء الضمير/.test(w)) return /بضم/.test(L) ? ['farsh'] : [];
+  return [];
+}
+const KCE = new Map(); // رقم الكلمة في متن حفص -> مداخل الشواهد عليها
 function kcIndex(ayat) {
   for (const [k, es] of Object.entries(ayat)) {
     const i = ayahIdx.get(k); if (i == null) continue;
-    for (const e of es) { if (e.p == null) continue; const w = ayahStart[i] + e.p, cur = KCAT.get(w) || [];
-      for (const c of kcOfEntry(e)) if (!cur.includes(c)) cur.push(c); if (cur.length) KCAT.set(w, cur); }
+    for (let e of es) { if (e.p == null) continue; if (e.rule && SHD.rules && SHD.rules[e.rule]) e = Object.assign({}, SHD.rules[e.rule], e);
+      const w = ayahStart[i] + e.p; (KCE.get(w) || KCE.set(w, []).get(w)).push(e); }
   }
+}
+function kcCats(w) {
+  const es = KCE.get(w); if (!es) return null;
+  const rid = RWV.plain ? 'hafs' : RWV.id === 'ashr' ? null : RWV.id, out = [];
+  for (const e of es) for (const c of (rid ? kcFace(e, rid) : kcOfEntry(e))) if (!out.includes(c)) out.push(c);
+  return out.length ? out : null;
 }
 // صنف الكلمة واللون: الحكم الأول لونها، وعند اجتماع حكمين فأكثر تظهر نقاط صغيرة بألوانها
 function kcAttr(w, farsh) {
-  if (!SET.col || !QIR || RWV.mushaf !== 'base') return null;
-  let c = KCAT.get(w); if (!c && farsh) c = ['farsh']; if (!c) return null;
+  if (!SET.col || RWV.mushaf !== 'base') return null;
+  let c = kcCats(w); if (!c && farsh && !RWV.plain) c = ['farsh']; if (!c) return null;
   return { cls: ' kc' + (c.length > 1 ? ' kx' : ''), st: ' style="--kc:var(--k-' + c[0] + ')' + (c.length > 1 ? ';--kc2:var(--k-' + c[1] + ')' + (c[2] ? ';--kc3:var(--k-' + c[2] + ')' : '') : '') + '"', c };
 }
 function kcWord(tk, w, key, body, ss, uu, mm, tq) {
@@ -139,7 +169,7 @@ function kcWord(tk, w, key, body, ss, uu, mm, tq) {
 }
 function kcLegend() {
   openSheet(head('مفتاح ألوان الأحكام') + '<div class="kleg">' + KC.map(([k, n, d]) => '<div class="klr"><i style="background:var(--k-' + k + ')"></i><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>').join('') +
-    '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. المطبَّق الآن: مصحف القراءات الجامع ورواية ورش، وبقية الروايات تُضاف تباعًا.</p></div>');
+    '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. في مصحف حفص يُلوَّن ما يقرأ به حفص في مواضع الخلاف (المتصل، ياءات الإضافة، الفرش، إمالة «مجريها»…)، ولا يُلوَّن الوجه الأصلي كالفتح والتحقيق والإظهار. وفي المصحف الجامع يُلوَّن باب الخلاف. المطبَّق الآن: حفص والجامع وورش، وبقية الروايات تُضاف تباعًا.</p></div>');
 }
 function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
@@ -1375,8 +1405,9 @@ function baseFaces(ids) {
 }
 function plainFarsh(tk, w, key) {
   const ids = B.wordSites[w] || [];
-  if (!QIR || !ids.some(id => B.sites[id].k !== 'usul')) return markedWord(tk);
-  return '<button class="v plainFarsh" data-w="' + w + '" data-k="' + key + '">' + markedWord(tk) + '</button>';
+  const k = kcAttr(w, false);
+  if (!QIR || !ids.some(id => B.sites[id].k !== 'usul')) return k ? '<span class="kcw' + k.cls + '"' + k.st + ' data-w="' + w + '" data-k="' + key + '">' + markedWord(tk) + '</span>' : markedWord(tk);
+  return '<button class="v plainFarsh' + (k ? k.cls : '') + '"' + (k ? k.st : '') + ' data-w="' + w + '" data-k="' + key + '">' + markedWord(tk) + '</button>';
 }
 function openWord(el) {
   closePop();
@@ -1452,7 +1483,7 @@ document.addEventListener('click', (ev) => {
   }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
-  const kw = t.closest('.kcw'); if (kw) { const i = ayahIdx.get(kw.dataset.k), p = +kw.dataset.w - ayahStart[i], L = (SHD.ayat[kw.dataset.k] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (KCAT.get(+kw.dataset.w) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
+  const kw = t.closest('.kcw'); if (kw) { const i = ayahIdx.get(kw.dataset.k), p = +kw.dataset.w - ayahStart[i], L = (SHD.ayat[kw.dataset.k] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (kcCats(+kw.dataset.w) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
   if (t.id === 'usb') return openUsul(); if (t.id === 'qusb') return openQUsul();
   const hd = t.closest('.hid'); if (hd) { reveal(hd.dataset.k); return; }
   if (pop.classList.contains('show') && !t.closest('#scrim')) { closePop(); ev.stopPropagation(); }
