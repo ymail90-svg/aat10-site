@@ -1317,6 +1317,13 @@ function tfShow(k) {
     openSheet(head('تفسير الآية ' + ar(a) + ' — سورة ' + B.suras[s - 1].name) + '<div class="tfx" dir="' + L[3] + '" lang="' + L[0] + '">' + esc(d[i] || '') + '</div><p class="note" style="padding:0 14px">' + esc(L[2]) + ' — مجمع الملك فهد لطباعة المصحف الشريف</p>');
   }).catch(() => toast('تعذّر تحميل التفسير، تحقّق من الاتصال', 2500));
 }
+const TFB = { ar: 'ع', en: 'EN', ru: 'RU' };
+function tfUI() { const b = $('tfBadge'); if (b) b.textContent = TFB[SET.tlang] || 'ع'; const t = $('bTf'); if (t) t.setAttribute('aria-label', 'لغة التفسير: ' + ((TF.find((x) => x[0] === SET.tlang) || TF[0])[1])); }
+$('bTf').onclick = () => {
+  openSheet(head('لغة التفسير') + '<div class="tfl">' + TF.map(([k, n]) => '<button data-tfl="' + k + '" class="' + (SET.tlang === k ? 'on' : '') + '"><b>' + TFB[k] + '</b>' + esc(n) + '</button>').join('') + '</div><p class="note" style="padding:0 14px 12px">اضغط على الآية ضغطًا مطولًا (ثانيتين) لعرض تفسيرها باللغة المختارة. المصدر: مجمع الملك فهد لطباعة المصحف الشريف.</p>');
+};
+$('sheet').addEventListener('click', (e) => { const b = e.target.closest('[data-tfl]'); if (!b) return; SET.tlang = b.dataset.tfl; LS.set('tlang', SET.tlang); tfUI(); closeSheet(); toast('لغة التفسير: ' + (TF.find((x) => x[0] === SET.tlang) || TF[0])[1], 1800); tfLoad(SET.tlang).catch(() => {}); });
+try { tfUI(); } catch (e) {}
 let TFT = null, TFP = null, TFFIRED = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest || !e.target.closest('#page') || e.button > 0 || st.mode === 'mem' || e.target.closest('.cov')) return;
@@ -1385,7 +1392,7 @@ async function openRw(id) {
 const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
-function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
+function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); if (typeof tfUI === 'function') try { tfUI(); } catch (e) {} document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
 let MENU_OPEN = 'about'; // القسم المفتوح في القائمة
 function reMenu() { const y = $('sheet').scrollTop; sheetMenu(); $('sheet').scrollTop = y; }
 function sheetMenu() { sheetBack = null;
@@ -1708,7 +1715,7 @@ function sheetProgress() {
   h += '<button class="btn" data-act="mem" style="width:100%">ابدأ التسميع</button>';
   openSheet(h);
 }
-$('sheet').addEventListener('change', (e) => { const dk = e.target.dataset.k; if (dk) { SET[dk] = dk === 'autoSec' ? +e.target.value : e.target.value; LS.set(dk, SET[dk]); if (dk === 'theme') { applySet(); autoTheme(); } autoFlip(); return; } if (e.target.hasAttribute('data-font')) { SET.font = e.target.value; LS.set('font', SET.font); applySet(); render(); return; } if (e.target.hasAttribute('data-layout')) { SET.layout = e.target.value; LS.set('layout', SET.layout); edPages(); render(); return; } const g = e.target.dataset.goal; if (g) { GOAL[g] = +e.target.value; LS.set('goal', GOAL); sheetProgress(); } });
+$('sheet').addEventListener('change', (e) => { const dk = e.target.dataset.k; if (dk) { SET[dk] = dk === 'autoSec' ? +e.target.value : e.target.value; LS.set(dk, SET[dk]); if (dk === 'tlang') tfUI(); if (dk === 'theme') { applySet(); autoTheme(); } autoFlip(); return; } if (e.target.hasAttribute('data-font')) { SET.font = e.target.value; LS.set('font', SET.font); applySet(); render(); return; } if (e.target.hasAttribute('data-layout')) { SET.layout = e.target.value; LS.set('layout', SET.layout); edPages(); render(); return; } const g = e.target.dataset.goal; if (g) { GOAL[g] = +e.target.value; LS.set('goal', GOAL); sheetProgress(); } });
 
 // ===== عن المصحف =====
 function sheetAbout() {
