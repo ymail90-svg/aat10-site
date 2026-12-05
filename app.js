@@ -2219,8 +2219,10 @@ async function sheetHifz(rid) {
   h += '<div class="hzlv">' + S.lv.map((v, i) => v ? '<i style="flex:' + v + ';background:' + HZ_LV[i][1] + '" title="' + HZ_LV[i][0] + '"></i>' : '').join('') + '</div>';
   const gap = hzGap(rid), ED = hzErrDue(rid), MD = Object.values(P.mt || {}).filter((x) => !x.next || x.next <= hzD()).length;
   if (plan && gap >= 3) h += '<div class="grp hzgapb"><h3>انقطعت ' + ar(gap) + ' أيام — لم يُحذف شيء من إنجازك</h3><div class="opt hzn">رُتّبت المراجعة بحسب الضعف وتُوزَّع على الأيام القادمة بقدر وقتك. خطة الاستعادة المقترحة: إيقاف الحفظ الجديد حتى تستقر المراجعة، ثم يعود تلقائيًا.</div><div class="opt"><button class="btn" data-hz="rec:stop">أوقف الجديد مؤقتًا</button><button class="btn o" data-hz="rec:ext">مدّد دورة المراجعة</button></div></div>';
+  if (P.tTest) h += '<button class="opt hzcard hzt2" data-hz="ttest"><span><b>اختبار من المعلم</b><small>' + esc((HZ_TT.find((x) => x[0] === P.tTest.type) || ['', ''])[1]) + ' · ' + ar(P.tTest.n) + ' أسئلة</small></span>' + ic(IC.chL) + '</button>';
+  if ((P.teacher || []).length) h += '<div class="grp"><h3>ملاحظات المعلم</h3>' + P.teacher.slice(-3).reverse().map((n) => '<div class="opt"><span>' + esc(n.t) + '<small style="display:block;color:var(--mu);font-size:12px">' + esc(n.d) + '</small></span></div>').join('') + '</div>';
   if (ED.length) h += '<button class="opt hzcard" data-hz="errs"><span><b>الأخطاء المستحقة</b><small>' + ar(ED.length) + ' موضعًا بأعلى أولوية</small></span>' + ic(IC.chL) + '</button>';
-  h += '<div class="hzgrid"><button data-hz="test">' + ic(IC.quiz) + '<b>الاختبارات</b></button><button data-hz="mt">' + ic(IC.list) + '<b>المتشابهات' + (MD ? ' · ' + ar(MD) : '') + '</b></button><button data-hz="stats">' + ic(IC.cal) + '<b>الإحصائيات</b></button><button data-hz="diff">' + ic(IC.book) + '<b>فروق القراءات</b></button><button data-hz="jam">' + ic(IC.star) + '<b>الجمع والأوجه</b></button><button data-hz="matn">' + ic(IC.list) + '<b>الشاطبية والدرّة</b></button></div>';
+  h += '<div class="hzgrid"><button data-hz="test">' + ic(IC.quiz) + '<b>الاختبارات</b></button><button data-hz="mt">' + ic(IC.list) + '<b>المتشابهات' + (MD ? ' · ' + ar(MD) : '') + '</b></button><button data-hz="stats">' + ic(IC.cal) + '<b>الإحصائيات</b></button><button data-hz="diff">' + ic(IC.book) + '<b>فروق القراءات</b></button><button data-hz="jam">' + ic(IC.star) + '<b>الجمع والأوجه</b></button><button data-hz="matn">' + ic(IC.list) + '<b>الشاطبية والدرّة</b></button></div><button class="btn o" data-hz="sync" style="width:100%;margin-bottom:6px">النسخ الاحتياطي والمزامنة والمعلم</button>';
   if (!plan) h += '<div class="grp"><h3>لا توجد خطة نشطة لهذه الرواية</h3><div class="opt"><span>أنشئ خطة حفظ أو مراجعة</span><button class="btn" data-hz="new">خطة جديدة</button></div></div>';
   else {
     h += '<div class="grp"><h3>واجب اليوم · ' + ar(done) + ' من ' + ar(nT) + '</h3><div class="prog"><i style="width:' + (nT ? Math.round((done / nT) * 100) : 0) + '%"></i></div>';
@@ -2299,6 +2301,8 @@ $('sheet').addEventListener('click', async (e) => {
   if (k === 'diff') { if (QS.to === QS.from || !QIR) { QS.from = 'hafs'; QS.to = rid !== 'hafs' ? rid : QS.to; } return sheetHzDiff(); }
   if (k === 'jam') return sheetHzJam();
   if (k === 'matn') return sheetHzMatn();
+  if (k === 'sync') return sheetHzSync();
+  if (k === 'ttest') { Object.assign(HZT, { type: P.tTest.type, n: P.tTest.n, scope: 'mem' }); delete P.tTest; hzSave(); return hzTestStart(rid); }
   if (k === 'errs') { const Q = []; for (const E of hzErrDue(rid)) { const [s, a] = E.k.split(':').map(Number), i = g.idx(s, a); if (g.key(i) === E.k) Q.push({ t: 'err', i, E }); } if (!Q.length) return toast('لا أخطاء مستحقة'); HQ = { rid, Q, k: 0, ok: 0, bad: [] }; HZT.type = 'err'; return hzQShow(false); }
   if (k === 'rec') { const p = P.plans.find((y) => !y.paused); if (!p) return; if (v === 'stop') { p.noNew = true; p.noNewAuto = true; toast('أُوقف الحفظ الجديد حتى تستقر المراجعة'); } else { p.cycle = Math.round(p.cycle * 1.5); toast('صارت دورة المراجعة ' + ar(p.cycle) + ' يومًا'); } delete P.days[hzD()]; hzSave(); return sheetHifz(rid); }
   if (k === 'rr') { hzRateRange(rid, +v, +x, +b.dataset.r); toast('سُجّلت نتيجة التسميع'); return sheetHifz(rid); }
@@ -2777,3 +2781,134 @@ async function mzClick(k, b) {
       Q.push({ e: E[0] || ['1:1', '', [], [], 'f', 1, []], t: 'bayt', ask: 'أكمل البيت: «' + sd + '»', opts: [aj].concat(others).sort(() => Math.random() - 0.5), right: aj }); }
     HQX = { q: Q, k: 0, ok: 0, title: 'اختبار ' + QS.mtn, mode: 'mtn' }; if (!Q.length) return toast('لا أسئلة'); return qxShow(); }
 }
+
+// ===== المرحلة الخامسة: النسخ الاحتياطي والمزامنة بالملفات، المعلم والطالب، التقارير =====
+// بلا خادم ولا خدمات مدفوعة: البيانات تبقى على الجهاز، وتُنقل بملفات يرسلها صاحبها بإذنه (مشاركة أو تنزيل)
+const HZ_SID = LS.get('hzSid', '') || (() => { const v = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); LS.set('hzSid', v); return v; })();
+async function hzFile(name, obj) {
+  const f = new File([JSON.stringify(obj)], name, { type: 'application/json' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function hzOpenFile(cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { cb(JSON.parse(await f.text())); } catch (e) { toast('الملف غير صالح'); } }; i.click(); }
+async function hzRecAll() { const db = await hzDB(); return new Promise((ok) => { const out = {}, r = db.transaction('rec').objectStore('rec').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(out); out[c.key] = c.value; c.continue(); }; r.onerror = () => ok(out); }); }
+const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+const unb64 = async (u) => (await fetch(u)).blob();
+// دمج بلا تكرار ولا ضياع: الخطط والمقاطع بمعرّفها (الأكثر تقدمًا يبقى)، والسجل اتحاد، والأخطاء بأكبر عدد وأحدث تاريخ
+function hzMergeProf(A, Bp) {
+  const by = (L, k) => new Map(L.map((x) => [x[k], x]));
+  const P = by(A.plans || [], 'id'); for (const p of Bp.plans || []) if (!P.has(p.id)) A.plans.push(Object.assign(p, { paused: true }));
+  const S = by(A.seg || [], 'id'); for (const s of Bp.seg || []) { const o = S.get(s.id); if (!o) A.seg.push(s); else if ((s.n || 0) > (o.n || 0)) Object.assign(o, s); }
+  const L = new Set((A.log || []).map((x) => JSON.stringify(x))); for (const x of Bp.log || []) if (!L.has(JSON.stringify(x))) A.log.push(x); A.log.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+  for (const key of ['err', 'mt', 'qd']) { const a = (A[key] ||= {}); for (const [k, v] of Object.entries(Bp[key] || {})) { const o = a[k]; if (!o || (v.n || 0) > (o.n || 0) || (v.last || v.next || '') > (o.last || o.next || '')) a[k] = Object.assign({}, o, v, { t: [...new Set([...(o && o.t) || [], ...(v.t || [])])] }); } }
+  A.tests = (A.tests || []).concat((Bp.tests || []).filter((t) => !(A.tests || []).some((x) => JSON.stringify(x) === JSON.stringify(t))));
+  if (Bp.teacher) A.teacher = (A.teacher || []).concat(Bp.teacher.filter((n) => !(A.teacher || []).some((x) => x.id === n.id)));
+}
+async function hzExport(withRec) {
+  const o = { kind: 'q10-hifz', v: 1, at: new Date().toISOString(), sid: HZ_SID, hz: HZ };
+  if (withRec) { const R = await hzRecAll(); o.rec = {}; for (const [k, b] of Object.entries(R)) o.rec[k] = await b64(b); }
+  await hzFile('hifz-backup-' + hzD() + '.json', o);
+}
+function hzImport(o) {
+  if (!o || o.kind !== 'q10-hifz') return toast('هذا ليس ملف نسخة احتياطية للحفظ');
+  for (const [rid, p] of Object.entries(o.hz.prof || {})) { const A = hzProf(rid); hzMergeProf(A, p); }
+  for (const [k, v] of Object.entries(o.hz.matn || {})) { const a = (HZ.matn ||= {}); if (!a[k] || (v.n || 0) > (a[k].n || 0)) a[k] = v; }
+  hzSave(); (async () => { for (const [k, u] of Object.entries(o.rec || {})) if (!(await hzRecGet(k))) await hzRecPut(k, await unb64(u)); })();
+  toast('دُمجت البيانات دون حذف شيء'); sheetHzSync();
+}
+function sheetHzSync() {
+  sheetBack = () => sheetHifz(HZ.rid);
+  openSheet(head('النسخ الاحتياطي والمزامنة') + '<div class="hz"><p class="note">بيانات الحفظ محفوظة على جهازك وتعمل دون اتصال. لنقلها إلى جهاز آخر صدّرها هنا ثم استوردها هناك: يُدمج الملف مع الموجود دون تكرار ولا حذف.</p>' +
+    '<div class="grp"><div class="opt"><span>تصدير بيانات الحفظ</span><button class="btn" data-h5="exp">تصدير</button></div><div class="opt"><span>تصدير مع تسجيلاتي الصوتية</span><button class="btn o" data-h5="expr">تصدير</button></div><div class="opt"><span>استيراد ودمج</span><button class="btn o" data-h5="imp">استيراد</button></div></div>' +
+    '<div class="grp"><h3>المعلم والطالب</h3><div class="opt"><span>اسمي عند المعلم</span><input id="hzNm" value="' + esc(LS.get('hzName', '')) + '" placeholder="الاسم" style="width:140px"></div>' +
+    '<div class="opt"><span>أرسل تقريري إلى المعلم</span><button class="btn" data-h5="rep">إرسال</button></div><div class="opt"><span>أرسل تقريري مع تسجيلاتي</span><button class="btn o" data-h5="repr">إرسال</button></div>' +
+    '<div class="opt"><span>استيراد ملف من المعلم (خطة، ملاحظات، اختبار)</span><button class="btn o" data-h5="timp">استيراد</button></div><div class="opt"><span>لوحة المعلم</span><button class="btn o" data-h5="tch">فتح</button></div></div>' +
+    '<div class="grp"><div class="opt"><span>طباعة تقرير الحفظ</span><button class="btn o" data-h5="print">طباعة</button></div></div></div>');
+}
+// ----- الطالب: تقرير يرسله بإذنه، واستيراد ما يرسله المعلم -----
+async function hzReport(withRec) {
+  const nm = ($('hzNm') && $('hzNm').value.trim()) || LS.get('hzName', ''); if (!nm) return toast('اكتب اسمك أولًا'); LS.set('hzName', nm);
+  const o = { kind: 'q10-student', v: 1, at: new Date().toISOString(), sid: HZ_SID, name: nm, prof: HZ.prof, matn: HZ.matn || {} };
+  if (withRec) { const R = await hzRecAll(); o.rec = {}; for (const [k, b] of Object.entries(R)) o.rec[k] = await b64(b); }
+  await hzFile('report-' + nm.replace(/\s+/g, '_') + '-' + hzD() + '.json', o);
+}
+function hzTeacherIn(o) {
+  if (!o || o.kind !== 'q10-teacher') return toast('هذا ليس ملفًا من المعلم');
+  if (o.to && o.to !== HZ_SID) return toast('هذا الملف لطالب آخر');
+  const rid = o.rid || HZ.rid, P = hzProf(rid), d = hzD();
+  for (const n of o.notes || []) if (!(P.teacher ||= []).some((x) => x.id === n.id)) P.teacher.push(n);
+  for (const E of o.errs || []) { const id = E.k + '|' + E.w, a = (P.err ||= {}); a[id] = Object.assign(a[id] || { n: 0, t: [], first: d }, { k: E.k, w: E.w, lvl: 1, next: d, last: d, byT: 1 }); a[id].n++; if (!a[id].t.includes(E.t)) a[id].t.push(E.t); }
+  for (const A of o.approve || []) for (const s of P.seg) if (s.a < A.b && s.b > A.a) { s.lvl = A.lvl; s.tApp = d; if (A.lvl >= 4 && s.step < HZ_INT.length) s.step = HZ_INT.length; }
+  if (o.plan) { o.plan.id = o.plan.id || Date.now().toString(36); if (!P.plans.some((p) => p.id === o.plan.id)) { P.plans.forEach((p) => (p.paused = true)); o.plan.paused = false; P.plans.unshift(o.plan); delete P.days[d]; } }
+  if (o.test) P.tTest = o.test;
+  hzSave(); toast('استُلم ما أرسله المعلم'); sheetHifz(rid);
+}
+// ----- المعلم: طلابه على جهازه من تقاريرهم، يقيّم ويكتب الملاحظات ويعتمد الإتقان ويُعدّ الخطة والاختبار، ثم يرسل ملفًا للطالب -----
+const HZT5 = LS.get('hzTeach', { st: {} }); const htSave = () => LS.set('hzTeach', HZT5);
+function hzTeachIn(o) {
+  if (!o || o.kind !== 'q10-student') return toast('هذا ليس تقرير طالب');
+  const S = (HZT5.st[o.sid] ||= { name: o.name, out: { notes: [], errs: [], approve: [] } }); S.name = o.name; S.at = o.at; S.prof = o.prof; S.matn = o.matn; htSave();
+  (async () => { for (const [k, u] of Object.entries(o.rec || {})) await hzRecPut('T|' + o.sid + '|' + k, await unb64(u)); })();
+  toast('أضيف تقرير ' + o.name); sheetHzTeach();
+}
+function sheetHzTeach() {
+  sheetBack = () => sheetHzSync(); const L = Object.entries(HZT5.st);
+  openSheet(head('لوحة المعلم') + '<div class="hz"><p class="note">أضف تقارير طلابك (يرسلونها من «أرسل تقريري إلى المعلم»). بياناتهم تبقى على جهازك، ولا تُرسل إلى أي جهة.</p><button class="btn" data-h5="tadd" style="width:100%">إضافة تقرير طالب</button>' +
+    (L.length ? '<div class="grp"><h3>الطلاب · ' + ar(L.length) + '</h3>' + L.map(([sid, S]) => { const rs = Object.keys(S.prof || {}).filter((r) => r !== 'jam'); return '<button class="opt" data-h5="st:' + sid + '"><span>' + esc(S.name) + '<small style="display:block;color:var(--mu);font-size:12.5px">' + rs.map(hzName).join('، ') + ' · آخر تقرير ' + esc((S.at || '').slice(0, 10)) + '</small></span>' + ic(IC.chL) + '</button>'; }).join('') + '</div>' : '') + '</div>');
+}
+async function sheetHzStudent(sid, rid) {
+  const S = HZT5.st[sid]; rid = rid || Object.keys(S.prof).find((r) => r !== 'jam') || 'hafs'; const P = S.prof[rid] || { plans: [], seg: [], log: [] }, g = await hzGeo(rid);
+  const save = HZ.prof[rid]; HZ.prof[rid] = P; const St = hzStats(rid, g); const ER = Object.values(P.err || {}).sort((x, y) => y.n - x.n).slice(0, 12); HZ.prof[rid] = save; // الحساب بمحرك الحفظ نفسه على بيانات الطالب
+  const recs = Object.keys(await hzRecAll()).filter((k) => k.startsWith('T|' + sid + '|' + rid + '|'));
+  sheetBack = () => sheetHzTeach();
+  let h = head(esc(S.name)) + '<div class="hz"><div class="hzr"><span>الرواية</span><select id="h5rw" data-sid="' + sid + '">' + Object.keys(S.prof).filter((r) => r !== 'jam').map((r) => '<option value="' + r + '"' + (r === rid ? ' selected' : '') + '>' + esc(hzName(r)) + '</option>').join('') + '</select></div>';
+  h += '<div class="stat"><div><b>' + ar(Math.round(St.pct)) + '٪</b><span>المحفوظ</span></div><div><b>' + ar(Math.round(St.avg * 100)) + '٪</b><span>الإتقان</span></div><div><b>' + ar(new Set(P.log.map((x) => x[0])).size) + '</b><span>يوم التزام</span></div></div>';
+  h += '<div class="grp"><h3>المقاطع واعتماد الإتقان</h3>' + P.seg.slice(-15).reverse().map((s) => '<div class="opt"><span>' + esc(hzLbl(g, s.a, s.b)) + '<small style="display:block;color:' + HZ_LV[s.lvl][1] + '">' + HZ_LV[s.lvl][0] + (s.tApp ? ' · معتمد' : '') + '</small></span><select data-h5ap="' + s.a + ':' + s.b + '"><option value="">تقييم المعلم</option>' + HZ_LV.map(([n], i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select></div>').join('') + '</div>';
+  if (ER.length) h += '<div class="grp"><h3>أخطاؤه</h3>' + ER.map((E) => { const [s, a] = E.k.split(':'); return '<div class="opt"><span>' + esc(B.suras[s - 1].name) + ' ' + ar(a) + '<small style="display:block;color:var(--mu)">' + E.t.map((i) => HZ_ERR[i]).join('، ') + '</small></span><em style="font-style:normal">×' + ar(E.n) + '</em></div>'; }).join('') + '</div>';
+  if (recs.length) h += '<div class="grp"><h3>تسجيلاته · ' + ar(recs.length) + '</h3>' + recs.map((k) => '<div class="opt"><span>' + esc(k.split('|').slice(3).join(' ')) + '</span><button class="btn o" data-h5="play:' + encodeURIComponent(k) + '">استمع</button></div>').join('') + '</div>';
+  const out = S.out;
+  h += '<div class="grp"><h3>للطالب</h3><div class="opt" style="display:block"><textarea id="h5note" rows="3" style="width:100%;font:inherit" placeholder="ملاحظة للطالب"></textarea><button class="btn o" data-h5="note:' + sid + ':' + rid + '">أضف الملاحظة</button></div>' +
+    '<div class="opt"><span>تسجيل خطأ: سورة <input id="h5s" type="number" min="1" max="114" style="width:52px"> آية <input id="h5a" type="number" min="1" style="width:52px"> كلمة <input id="h5w" type="number" min="1" value="1" style="width:44px"></span><select id="h5t">' + HZ_ERR.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select><button class="btn o" data-h5="err:' + sid + ':' + rid + '">أضف</button></div>' +
+    '<div class="opt"><span>خطة: ' + '<input id="h5amt" type="number" min="1" value="1" style="width:44px"> <select id="h5u">' + HZ_UN.map(([k, n]) => '<option value="' + k + '"' + (k === 'page' ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> يوميًا، دورة <input id="h5c" type="number" min="1" value="7" style="width:44px"> يومًا</span><button class="btn o" data-h5="plan:' + sid + ':' + rid + '">أعدّها</button></div>' +
+    '<div class="opt"><span>اختبار: <select id="h5qt">' + HZ_TT.filter(([k]) => k !== 'rec').map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select> <select id="h5qn"><option>5</option><option selected>10</option><option>20</option></select></span><button class="btn o" data-h5="test:' + sid + ':' + rid + '">أعدّه</button></div>' +
+    '<p class="note">في الملف: ' + ar(out.notes.length) + ' ملاحظة، ' + ar(out.errs.length) + ' خطأ، ' + ar(out.approve.length) + ' اعتماد' + (out.plan ? '، خطة' : '') + (out.test ? '، اختبار' : '') + '</p><button class="btn" data-h5="send:' + sid + ':' + rid + '" style="width:100%">أرسل الملف إلى الطالب</button></div>';
+  h += '<button class="btn o" data-h5="tprint:' + sid + ':' + rid + '" style="width:100%;margin-top:6px">طباعة تقرير الطالب</button></div>';
+  openSheet(h);
+}
+// ----- التقرير المطبوع (ورقة واحدة للطباعة أو الحفظ PDF) -----
+async function hzPrint(P, rid, name) {
+  const g = await hzGeo(rid), save = HZ.prof[rid]; HZ.prof[rid] = P; const St = hzStats(rid, g), L = hzLevels(rid, g); HZ.prof[rid] = save;
+  const su = Array.from({ length: 114 }, (_, k) => { const [a, b] = g.suraRange(k + 1); let m = 0, t = 0; for (let i = a; i < b; i++) if (L[i] >= 0) { m++; t += L[i]; } return [k + 1, m, b - a, m ? t / m : -1]; }).filter((x) => x[1]);
+  const ER = Object.values(P.err || {}).sort((x, y) => y.n - x.n).slice(0, 20), days = new Set((P.log || []).map((x) => x[0])).size;
+  let h = '<h1>تقرير الحفظ والمراجعة</h1><p>' + esc(name || '') + ' · رواية ' + esc(hzName(rid)) + ' · ' + hzD() + '</p><table><tr><th>المحفوظ</th><th>الإتقان</th><th>الآيات</th><th>أيام الالتزام</th><th>الجلسات</th><th>الأخطاء</th></tr><tr><td>' + ar(Math.round(St.pct)) + '٪</td><td>' + ar(Math.round(St.avg * 100)) + '٪</td><td>' + ar(St.ay) + '</td><td>' + ar(days) + '</td><td>' + ar((P.log || []).length) + '</td><td>' + ar(Object.keys(P.err || {}).length) + '</td></tr></table>';
+  h += '<h2>السور المحفوظة</h2><table><tr><th>السورة</th><th>المحفوظ</th><th>المستوى</th></tr>' + su.map(([s, m, n, v]) => '<tr><td>' + esc(B.suras[s - 1].name) + '</td><td>' + ar(m) + ' / ' + ar(n) + '</td><td>' + (v >= 0 ? HZ_LV[Math.round(v)][0] : '') + '</td></tr>').join('') + '</table>';
+  if (ER.length) h += '<h2>أكثر الأخطاء</h2><table><tr><th>الموضع</th><th>النوع</th><th>التكرار</th></tr>' + ER.map((E) => { const [s, a] = E.k.split(':'); return '<tr><td>' + esc(B.suras[s - 1].name) + ' ' + ar(a) + '</td><td>' + E.t.map((i) => HZ_ERR[i]).join('، ') + '</td><td>' + ar(E.n) + '</td></tr>'; }).join('') + '</table>';
+  if ((P.teacher || []).length) h += '<h2>ملاحظات المعلم</h2>' + P.teacher.map((n) => '<p>' + esc(n.d) + ': ' + esc(n.t) + '</p>').join('');
+  let box = $('hzPrint'); if (!box) { box = document.createElement('div'); box.id = 'hzPrint'; document.body.append(box); }
+  box.innerHTML = h; document.body.classList.add('hzPrinting'); closeSheet();
+  const done = () => { document.body.classList.remove('hzPrinting'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); setTimeout(() => { try { window.print(); } catch (e) {} setTimeout(done, 1500); }, 100);
+}
+$('sheet').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-h5]'); if (!b) return; e.stopImmediatePropagation(); const [k, x, y] = b.dataset.h5.split(':'), d = hzD();
+  if (k === 'exp' || k === 'expr') return hzExport(k === 'expr');
+  if (k === 'imp') return hzOpenFile(hzImport);
+  if (k === 'rep' || k === 'repr') return hzReport(k === 'repr');
+  if (k === 'timp') return hzOpenFile(hzTeacherIn);
+  if (k === 'tch') return sheetHzTeach();
+  if (k === 'tadd') return hzOpenFile(hzTeachIn);
+  if (k === 'st') return sheetHzStudent(x);
+  if (k === 'print') return hzPrint(hzProf(HZ.rid), HZ.rid, LS.get('hzName', ''));
+  if (k === 'tprint') return hzPrint(HZT5.st[x].prof[y], y, HZT5.st[x].name);
+  if (k === 'play') { const bl = await hzRecGet(decodeURIComponent(x)); if (!bl) return toast('لا تسجيل'); const u = URL.createObjectURL(bl), a = new Audio(u); a.play().catch(() => {}); return; }
+  const S = HZT5.st[x]; if (!S) return; const O = S.out;
+  if (k === 'note') { const t = $('h5note').value.trim(); if (!t) return; O.notes.push({ id: Date.now().toString(36), d, t }); htSave(); toast('أضيفت الملاحظة'); return sheetHzStudent(x, y); }
+  if (k === 'err') { const g = await hzGeo(y), s = +$('h5s').value, a = +$('h5a').value, w = Math.max(1, +$('h5w').value); if (!s || !a) return toast('حدّد السورة والآية'); const i = g.idx(s, a); if (g.key(i) !== s + ':' + a) return toast('لا توجد هذه الآية في مصحف الرواية'); O.errs.push({ k: s + ':' + a, w: hzToks(g, i).w0 + w - 1, t: +$('h5t').value }); htSave(); toast('أضيف الخطأ'); return sheetHzStudent(x, y); }
+  if (k === 'plan') { O.plan = { id: Date.now().toString(36), rid: y, kind: 'new', unit: $('h5u').value, amt: Math.max(1, +$('h5amt').value), dir: 'back', from: 0, pos: 0, known: ((S.prof[y] || {}).plans || [])[0]?.known || [], week: [0, 1, 2, 3, 4, 6], cycle: Math.max(1, +$('h5c').value), pray: [], min: 60, mpp: 8, cyc: 0, byT: 1 }; htSave(); toast('أُعدّت الخطة'); return sheetHzStudent(x, y); }
+  if (k === 'test') { O.test = { type: $('h5qt').value, n: +$('h5qn').value, d }; htSave(); toast('أُعدّ الاختبار'); return sheetHzStudent(x, y); }
+  if (k === 'send') { await hzFile('to-' + S.name.replace(/\s+/g, '_') + '-' + d + '.json', Object.assign({ kind: 'q10-teacher', v: 1, to: x, rid: y, at: new Date().toISOString() }, O)); S.out = { notes: [], errs: [], approve: [] }; htSave(); return sheetHzStudent(x, y); }
+}, true);
+$('sheet').addEventListener('change', (e) => {
+  const t = e.target; if (t.id === 'hzNm') LS.set('hzName', t.value.trim());
+  if (t.id === 'h5rw') return sheetHzStudent(t.dataset.sid, t.value);
+  if (t.dataset && t.dataset.h5ap && t.value !== '') { const sid = $('h5rw').dataset.sid, [a, b] = t.dataset.h5ap.split(':').map(Number); HZT5.st[sid].out.approve.push({ a, b, lvl: +t.value }); htSave(); toast('سُجّل التقييم، ويصل الطالب مع الملف'); }
+}, true);
