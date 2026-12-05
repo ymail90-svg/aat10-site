@@ -751,7 +751,7 @@ async function printedFarsh(key, index) {
   } catch { if (current()) marker.innerHTML = '<button class="btn" data-print-farsh>تعذّر التحميل. أعد المحاولة</button>'; }
 }
 // فرش صفحة مصحف الرواية: من الشواهد نفسها التي تُلوَّن بها الكلمات، ما خالفت فيه الروايةُ حفصًا فقط
-async function mPageFarsh() {
+async function mPageFarsh(q0 = '') {
   const page = st.page, rid = RWV.id; sheetBack = null;
   openSheet(head('فرش الصفحة ' + ar(page)) + '<div id="printLoading">جارٍ التحميل…</div>');
   const j = B.juzByPage[page - 1]; await Promise.all([loadShw(j), j < 30 ? loadShw(j + 1) : null]);
@@ -764,8 +764,23 @@ async function mPageFarsh() {
     rows.push('<button class="printEntry" data-mf="' + rows.length + '"><small>' + esc(B.suras[s - 1].name) + ' · ' + ar(a) + '</small><b>' + esc(e.w) + '</b><span>' + esc(RWV.n) + ' · ' + esc(f ? f[0] : '') + '</span></button>');
     (mPageFarsh.L ||= [])[rows.length - 1] = [kk, e];
   });
-  openSheet(head('فرش الصفحة ' + ar(page)) + '<p class="note">رواية ' + esc(RWV.n) + ' · ما يخالف حفصًا · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا خلاف لحفص في فرش هذه الصفحة.</p>'));
+  openSheet(head('فرش الصفحة ' + ar(page)) + '<input type="search" class="srch" id="mfq" placeholder="ابحث عن كلمة في القرآن كله وفرشها"><div id="mfr" hidden></div><div id="mfp"><p class="note">رواية ' + esc(RWV.n) + ' · ما يخالف حفصًا · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا خلاف لحفص في فرش هذه الصفحة.</p>') + '</div>');
   document.querySelectorAll('#sheet [data-mf]').forEach((b) => { b.onclick = () => { const [kk, e] = mPageFarsh.L[+b.dataset.mf]; openKufiWitness(kk, e.w, shwItems([e]), () => mPageFarsh()); }; });
+  const f = $('mfq'); f.value = q0; f.oninput = () => mfSearch(f.value); if (q0) mfSearch(q0);
+}
+// البحث عن كلمة وفرشها في المصحف كله: data/farsh-index.json (يُبنى من الشواهد عند النشر)
+let FIX = null;
+async function mfSearch(q) {
+  const out = $('mfr'), pl = $('mfp'), k = farshKey(q || ''); if (!out) return;
+  out.hidden = !k; pl.hidden = !!k; if (!k) return;
+  if (!FIX) { out.textContent = 'جارٍ التحميل…'; try { FIX = await getJSON('data/farsh-index.json'); } catch (e) { out.textContent = 'تعذّر التحميل'; return; } }
+  if ($('mfq')?.value !== q) return;
+  const rid = RWV.id, ri = FIX.ids.indexOf(rid), hi = FIX.ids.indexOf('hafs');
+  const m = FIX.e.filter(([, w, r]) => farshKey(w).includes(k) || r.some(([fc]) => farshKey(fc).includes(k))).slice(0, 80);
+  out.innerHTML = '<p class="note">' + (m.length ? 'المواضع: ' + ar(m.length) + (m.length === 80 ? '+' : '') + ' · رواية ' + esc(RWV.n) : 'لا مواضع مطابقة') + '</p>' + m.map(([kk, w, r], i) => {
+    const [s, a] = kk.split(':'), f = r.find(([, x]) => x.includes(ri)), same = f && f[1].includes(hi);
+    return '<button class="printEntry" data-mx="' + i + '"><small>' + esc(B.suras[s - 1].name) + ' · ' + ar(a) + '</small><b>' + esc(w) + '</b><span>' + esc(RWV.n) + ' · ' + esc(f ? f[0] : '—') + (same ? ' (كحفص)' : '') + '</span></button>'; }).join('');
+  out.querySelectorAll('[data-mx]').forEach((b) => { b.onclick = () => { const [kk, w, r] = m[+b.dataset.mx]; openKufiWitness(kk, w, shwItems([{ w, r: r.map(([fc, x]) => [fc, x.map((n) => FIX.ids[n])]) }]), () => mPageFarsh(q)); }; });
 }
 function sampleAt(page) { return jaafarSamples[RWV.id]?.[page - 1]; }
 function sampleCoverage(id) {

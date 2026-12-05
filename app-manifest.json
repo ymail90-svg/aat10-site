@@ -5,8 +5,8 @@
 59717
 ],
 "app.js": [
-"eac61829bc90",
-202621
+"c0b7e3c6426b",
+204463
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -15,6 +15,10 @@
 "data/audio/warsh-kufi.json": [
 "24849a8581ed",
 36176
+],
+"data/farsh-index.json": [
+"88f1e65ce900",
+315447
 ],
 "data/farsh-pairs.json": [
 "550db293226d",
@@ -229,8 +233,8 @@
 1424254
 ],
 "data/ver.json": [
-"96565c615878",
-2178
+"129cf863cc84",
+2219
 ],
 "favicon-32.png": [
 "f52ff05743c5",
@@ -285,7 +289,7 @@
 261785
 ],
 "index.html": [
-"8c6b7b82c9bc",
+"8dfcb1816bb4",
 8935
 ],
 "jaafar-sample.js": [
