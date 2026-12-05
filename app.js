@@ -2267,8 +2267,8 @@ function hzWizDraw(g) {
   const w = HZW, sel = (k, o) => '<select data-hzw="' + k + '">' + o.map(([v, n]) => '<option value="' + v + '"' + (String(w[k]) === String(v) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
   let h = head('خطة ' + hzName(w.rid)) + '<div class="hz">';
   h += '<div class="grp"><h3>نوع الخطة</h3><div class="opt"><span>النوع</span>' + sel('kind', [['new', 'حفظ جديد ومراجعة'], ['review', 'المراجعة فقط']]) + '</div></div>';
-  h += '<div class="grp"><h3>المحفوظ سابقًا (اضغط الأجزاء أو السور)</h3><div class="jz hzj">' + Array.from({ length: 30 }, (_, k) => '<button data-hzj="' + (k + 1) + '" class="' + (w.kj.includes(k + 1) ? 'on' : '') + '">' + ar(k + 1) + '</button>').join('') + '</div>' +
-    '<div class="jz hzs">' + B.suras.map((s, k) => '<button data-hzs="' + (k + 1) + '" class="' + (w.ks.includes(k + 1) ? 'on' : '') + '" title="' + esc(s.name) + '">' + esc(s.name) + '</button>').join('') + '</div></div>';
+  h += '<div class="grp"><h3>المحفوظ سابقًا</h3><details class="hzdd"><summary><span>الأجزاء</span><b id="hzjN">' + (w.kj.length ? ar(w.kj.length) + ' محدد' : 'اختر') + '</b></summary><div class="jz hzj">' + Array.from({ length: 30 }, (_, k) => '<button data-hzj="' + (k + 1) + '" class="' + (w.kj.includes(k + 1) ? 'on' : '') + '">' + ar(k + 1) + '</button>').join('') + '</div></details>' +
+    '<details class="hzdd"><summary><span>السور</span><b id="hzsN">' + (w.ks.length ? ar(w.ks.length) + ' محددة' : 'اختر') + '</b></summary><div class="jz hzs">' + B.suras.map((s, k) => '<button data-hzs="' + (k + 1) + '" class="' + (w.ks.includes(k + 1) ? 'on' : '') + '" title="' + esc(s.name) + '">' + esc(s.name) + '</button>').join('') + '</div></details></div>';
   if (w.kind === 'new') {
     h += '<div class="grp"><h3>الحفظ الجديد</h3><div class="opt"><span>الاتجاه</span>' + sel('dir', [['back', 'من آخر المصحف'], ['fwd', 'من أول المصحف'], ['from', 'من موضع معيّن']]) + '</div>';
     if (w.dir === 'from') h += '<div class="opt"><span>البداية</span><span><select data-hzw="fs">' + B.suras.map((s, k) => '<option value="' + (k + 1) + '"' + (g.ay[w.from || 0][0] === k + 1 ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select> آية <input type="number" min="1" data-hzw="fa" value="' + g.ay[w.from || 0][1] + '" style="width:60px"></span></div>';
@@ -2289,8 +2289,8 @@ $('sheet').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-hz],[data-hzj],[data-hzs],[data-hzd],[data-hzp],[data-hzg]'); if (!b) return; e.stopImmediatePropagation();
   if (b.dataset.hzg) { const rid = HZ.rid, g = await hzGeo(rid), [s, a] = b.dataset.hzg.split(':').map(Number); closeSheet(); if (RWV.id !== rid) await openRw(rid); setMode('show'); return go(g.pg[g.idx(s, a)]); }
   const rid = HZ.rid, g = HZG[rid] || await hzGeo(rid), P = hzProf(rid);
-  if (b.dataset.hzj) { const v = +b.dataset.hzj, L = HZW.kj, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
-  if (b.dataset.hzs) { const v = +b.dataset.hzs, L = HZW.ks, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
+  if (b.dataset.hzj) { const v = +b.dataset.hzj, L = HZW.kj, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); $('hzjN').textContent = L.length ? ar(L.length) + ' محدد' : 'اختر'; return; }
+  if (b.dataset.hzs) { const v = +b.dataset.hzs, L = HZW.ks, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); $('hzsN').textContent = L.length ? ar(L.length) + ' محددة' : 'اختر'; return; }
   if (b.dataset.hzd) { const v = +b.dataset.hzd, L = HZW.week, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
   if (b.dataset.hzp) { const v = b.dataset.hzp, L = HZW.pray, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); HZW.pray = HZ_PR.map((x) => x[0]).filter((x) => L.includes(x)); return; }
   const [k, v, x] = b.dataset.hz.split(':');
