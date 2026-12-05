@@ -1588,7 +1588,7 @@ $('sheet').addEventListener('click', (e) => {
   const g = t.closest('[data-go]'); if (g) { closeSheet(); if (st.mode === 'tj') { st.page = +g.dataset.go; render(); scrollTo(0, 0); } else go(+g.dataset.go); return; }
   const bg = t.closest('[data-bg]'); if (bg) { SET.bg = bg.dataset.bg; LS.set('bg', SET.bg); applySet(); return reMenu(); }
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
-  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if (k === 'start') { closeSheet(); return stShow(); } if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'qir' || k === 'hafs') { closeSheet(); return setQir(k === 'qir'); } if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
+  const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if (k === 'start') { closeSheet(); return stShow(); } if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'qir' || k === 'hafs') { closeSheet(); return setQir(k === 'qir'); } if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetHifz(); if (k === 'prog2') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
 $('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big' || k === 'col') render(); if (k === 'col') kcUI(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
@@ -2077,3 +2077,227 @@ $('sheet').addEventListener('click', (e) => {
   if (k === 'new') return sheetTest();
 }, true);
 $('sheet').addEventListener('change', (e) => { if (e.target.id === 'qtS') { QT.s = +e.target.value; qtSave(); } });
+
+// ===== نظام الحفظ والمراجعة (المرحلة الأولى: المحرك والخطط والجدولة) =====
+// محرك واحد لكل الروايات؛ بيانات كل رواية مستقلة في LS «hz»: {prof:{<rid>:{plans, seg, log, days}}}
+// المقادير تُحسب من صفحات مصحف الرواية نفسها (M.pages)، ولا يُكرَّر نص القرآن في بيانات المستخدم: المواضع أرقام آيات في مصحف الرواية
+const HZ = LS.get('hz', { prof: {}, cur: null }); const hzSave = () => LS.set('hz', HZ);
+const HZ_INT = [0, 1, 3, 7, 14, 30]; // الربط والتثبيت: يوم الحفظ، ثم بعد ١، ٣، ٧، ١٤، ٣٠ يومًا من تاريخ الحفظ
+const HZ_LV = [['لم يحفظ', '#9aa3ab'], ['ضعيف', '#c0392b'], ['يحتاج إلى تثبيت', '#e67e22'], ['جيد', '#2e6fd0'], ['متقن', '#1f8a4c']];
+const HZ_PR = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+const HZ_UN = [['ayah', 'آيات'], ['page', 'صفحات'], ['rub', 'أرباع'], ['hizb', 'أحزاب'], ['juz', 'أجزاء']];
+const HZ_WD = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const hzD = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const hzAdd = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return hzD(d); };
+const hzDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const hzProf = (rid) => (HZ.prof[rid] ||= { plans: [], seg: [], log: [], days: {} });
+const hzRids = () => [...RWS.values()].filter((r) => r.status === 'ready' && r.id !== 'ashr' && (QIR || r.id === 'hafs'));
+const hzName = (rid) => (RWS.get(rid) || {}).n || rid;
+
+// هندسة مصحف الرواية: الآيات وصفحاتها وبدايات الأرباع والأجزاء (من مواضعها بالسورة والآية)
+const HZG = {};
+async function hzGeo(rid) {
+  if (HZG[rid]) return HZG[rid];
+  const r = RWS.get(rid), m = await loadMushaf(r.mushaf), base = r.mushaf === 'base';
+  const ay = base ? B.ayahs : m.ayahs, n = ay.length, pg = new Int16Array(n), ps = [];
+  if (base) { for (let p = 0; p < 604; p++) ps.push(pageFirst[p]); }
+  else { const qs = []; let w = 0; for (const [, , t] of ay) { qs.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; }
+    const at = (x) => { let lo = 0, hi = n - 1; while (lo < hi) { const mm = (lo + hi + 1) >> 1; if (qs[mm] <= x) lo = mm; else hi = mm - 1; } return lo; };
+    for (let p = 0; p < 604; p++) ps.push(at(m.pages[p])); }
+  for (let p = 0; p < 604; p++) { const e = p < 603 ? ps[p + 1] : n; for (let i = ps[p]; i < e; i++) pg[i] = p + 1; }
+  const idx = (s, a) => { let lo = 0, hi = n - 1; while (lo < hi) { const mm = (lo + hi) >> 1; const [s2, a2] = ay[mm]; if (s2 < s || (s2 === s && a2 < a)) lo = mm + 1; else hi = mm; } return lo; };
+  const rub = (B.hizbQ || []).map(([s, a]) => idx(s, a)), juz = B.juzStarts.map(([s, a]) => idx(s, a));
+  const wt = new Float32Array(n); for (let i = 0; i < n; i++) wt[i] = 0; // وزن الآية بالصفحات: نصيبها من صفحتها
+  { const cnt = {}; for (let i = 0; i < n; i++) cnt[pg[i]] = (cnt[pg[i]] || 0) + 1; for (let i = 0; i < n; i++) wt[i] = 1 / cnt[pg[i]]; }
+  return (HZG[rid] = { rid, ay, n, pg, rub, juz, wt, idx, sura: (i) => ay[i][0], key: (i) => ay[i][0] + ':' + ay[i][1],
+    suraRange: (s) => { const a = idx(s, 1); let b = a; while (b < n && ay[b][0] === s) b++; return [a, b]; } });
+}
+const hzPages = (g, a, b) => { let w = 0; for (let i = a; i < b; i++) w += g.wt[i]; return w; };
+const hzLbl = (g, a, b) => { const [s1, a1] = g.ay[a], [s2, a2] = g.ay[b - 1]; return B.suras[s1 - 1].name + ' ' + ar(a1) + (s1 === s2 ? '–' + ar(a2) : ' ← ' + B.suras[s2 - 1].name + ' ' + ar(a2)); };
+// مسار الحفظ الجديد: من أول المصحف، أو من آخره (السور من الناس إلى البقرة وكل سورة من أولها)، أو من موضع
+function hzPath(g, dir, from) {
+  if (dir !== 'back') { const o = []; for (let i = dir === 'from' ? from : 0; i < g.n; i++) o.push(i); return o; }
+  const o = []; for (let s = 114; s >= 1; s--) { const [a, b] = g.suraRange(s); for (let i = a; i < b; i++) o.push(i); } return o;
+}
+// المقدار التالي من المسار بوحدة الخطة، ولا يتجاوز آخر السورة إن كان الحفظ من آخر المصحف
+function hzCut(g, path, pos, unit, amt, known) {
+  const out = []; let units = 0, pages = 0, i0 = null;
+  for (let k = pos; k < path.length; k++) {
+    const i = path[k]; if (known(i)) { if (out.length) break; pos = k + 1; continue; }
+    if (out.length && i !== out[out.length - 1] + 1) break; // غير متصل: يقف المقطع
+    out.push(i); if (i0 == null) i0 = i;
+    const nx = path[k + 1];
+    if (unit === 'ayah') units++;
+    else if (unit === 'page') { if (nx == null || g.pg[nx] !== g.pg[i]) units++; }
+    else { const L = unit === 'juz' ? g.juz : unit === 'hizb' ? g.rub.filter((_, q) => q % 4 === 0) : g.rub; if (nx == null || L.includes(nx)) units++; }
+    if (units >= amt) break;
+  }
+  return out.length ? [out[0], out[out.length - 1] + 1] : null;
+}
+const hzKnown = (P) => { const R = (P.known || []).concat(P.seg || [] ).map((x) => (Array.isArray(x) ? x : [x.a, x.b])); return (i) => R.some(([a, b]) => i >= a && i < b); };
+function hzMerge(R) { R = R.filter(Boolean).map((x) => x.slice()).sort((x, y) => x[0] - y[0]); const o = []; for (const r of R) { const l = o[o.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else o.push(r); } return o; }
+
+// الواجب اليومي: يُبنى مرة واحدة لليوم ويُحفظ، فلا يتكرر بفتح التطبيق مرات
+async function hzToday(rid, force) {
+  const P = hzProf(rid), d = hzD(); if (P.days[d] && !force) return P.days[d];
+  const g = await hzGeo(rid), plan = P.plans.find((x) => !x.paused), tasks = [];
+  if (!plan) return (P.days[d] = { tasks, note: '' });
+  const wd = new Date().getDay(), rest = !plan.week.includes(wd);
+  const add = (type, a, b, extra) => tasks.push(Object.assign({ id: type + ':' + a + '-' + b, type, a, b, pages: +hzPages(g, a, b).toFixed(2), done: false }, extra || {}));
+  // ١) الضعيف والأخطاء المستحقة ٢) الربط والتثبيت
+  for (const s of P.seg) if (s.step < HZ_INT.length && s.next <= d) add(s.lvl <= 1 ? 'weak' : 'rabt', s.a, s.b, { sid: s.id });
+  // ٣) المراجعة الدورية: نصيب اليوم من المحفوظ القديم بالصفحات الفعلية
+  const old = hzMerge((plan.known || []).concat(P.seg.filter((s) => s.step >= HZ_INT.length).map((s) => [s.a, s.b])));
+  if (!rest && old.length) {
+    const tot = old.reduce((x, [a, b]) => x + hzPages(g, a, b), 0), share = tot / plan.cycle; let need = share, pos = plan.cyc || 0, wrapped = false;
+    const flat = []; for (const [a, b] of old) for (let i = a; i < b; i++) flat.push(i);
+    if (pos >= flat.length) { pos = 0; wrapped = true; }
+    let s0 = pos; while (pos < flat.length && need > 0.001) { need -= g.wt[flat[pos]]; pos++; if (pos < flat.length && flat[pos] !== flat[pos - 1] + 1) { add('mur', flat[s0], flat[pos - 1] + 1, { to: pos }); s0 = pos; } }
+    // يُكمل إلى آخر الصفحة كي لا يُقطع الوجه
+    while (pos < flat.length && flat[pos] === flat[pos - 1] + 1 && g.pg[flat[pos]] === g.pg[flat[pos - 1]]) pos++;
+    if (pos > s0) add('mur', flat[s0], flat[pos - 1] + 1, { to: pos });
+    if (wrapped) plan.cycN = (plan.cycN || 0) + 1;
+  }
+  // ٤) الحفظ الجديد: إن لم يزد المتراكم على الوقت المتاح
+  let note = '';
+  const load = tasks.reduce((x, t) => x + t.pages, 0), cap = (plan.min || 60) / (plan.mpp || 8);
+  if (plan.kind === 'new' && !rest && !plan.noNew) {
+    if (load > cap) note = 'المراجعة المستحقة (' + ar(+load.toFixed(1)) + ' صفحة) أكثر من وقتك اليوم؛ أُوقف الحفظ الجديد اليوم حتى تستقر المراجعة';
+    else { const path = hzPath(g, plan.dir, plan.from || 0), c = hzCut(g, path, plan.pos || 0, plan.unit, plan.amt, hzKnown({ known: plan.known, seg: P.seg }));
+      if (c) add('new', c[0], c[1]); else note = 'اكتمل مسار الحفظ الجديد في هذه الخطة'; }
+  }
+  // التوزيع على الصلوات بالصفحات الفعلية
+  if (plan.pray && plan.pray.length) { const tot = tasks.reduce((x, t) => x + t.pages, 0), per = tot / plan.pray.length; let acc = 0;
+    for (const t of tasks) { t.pr = plan.pray[Math.min(plan.pray.length - 1, Math.floor((acc + 0.001) / (per || 1)))]; acc += t.pages; } }
+  P.days[d] = { tasks, note, plan: plan.id };
+  for (const k of Object.keys(P.days)) if (hzDiff(k, d) > 60) delete P.days[k]; // يُحتفظ بشهرين من الواجبات
+  hzSave(); return P.days[d];
+}
+// نتيجة المهمة بتقييم صريح (٠–٤): لا يرتفع الإتقان بمجرد القراءة أو السماع
+function hzRate(rid, t, r) {
+  const P = hzProf(rid), d = hzD(), plan = P.plans.find((x) => x.id === (P.days[d] || {}).plan) || P.plans[0];
+  if (t.type === 'new') { P.seg.push({ id: Date.now().toString(36), a: t.a, b: t.b, born: d, step: 1, lvl: r, next: hzAdd(d, r <= 1 ? 1 : HZ_INT[1]), n: 1 });
+    if (plan) { const g = HZG[rid], path = hzPath(g, plan.dir, plan.from || 0), k = path.indexOf(t.b - 1); if (k >= 0) plan.pos = k + 1; } }
+  else if (t.type === 'mur') {
+    if (plan) plan.cyc = t.to;
+    if (r <= 1) P.seg.push({ id: Date.now().toString(36), a: t.a, b: t.b, born: d, step: 1, lvl: r, next: hzAdd(d, 1), n: 1, back: 1 }); // نُسي: يعود إلى التثبيت
+    for (const s of P.seg) if (s.step >= HZ_INT.length && s.a < t.b && s.b > t.a) s.lvl = r;
+  } else { const s = P.seg.find((x) => x.id === t.sid); if (s) { s.n++; s.lvl = r;
+    if (r >= 3) { s.step++; s.next = s.step < HZ_INT.length ? hzAdd(s.born, Math.max(HZ_INT[s.step], hzDiff(s.born, d) + 1)) : d; }
+    else if (r === 2) s.next = hzAdd(d, 1); else { s.step = 1; s.born = d; s.next = hzAdd(d, 1); } } }
+  t.done = true; t.r = r; P.log.push([d, t.type, t.a, t.b, r]); if (P.log.length > 3000) P.log.splice(0, P.log.length - 3000); hzSave();
+}
+async function hzOpen(rid, t) {
+  closeSheet(); if (RWV.id !== rid) await openRw(rid);
+  const g = await hzGeo(rid); HZ.cur = { rid, id: t.id }; hzSave();
+  setMode(t.type === 'new' ? 'show' : 'mem'); go(g.pg[t.a]);
+  toast((t.type === 'new' ? 'احفظ: ' : 'سمّع: ') + hzLbl(g, t.a, t.b), 3500);
+}
+function hzStats(rid, g) {
+  const P = hzProf(rid), plan = P.plans[0], R = hzMerge(((plan && plan.known) || []).concat(P.seg.map((s) => [s.a, s.b])));
+  const ay = R.reduce((x, [a, b]) => x + b - a, 0), lv = [0, 0, 0, 0, 0]; for (const s of P.seg) lv[s.lvl] += s.b - s.a;
+  const kn = ay - P.seg.reduce((x, s) => x + s.b - s.a, 0); if (kn > 0) lv[3] += kn; // المحفوظ السابق يُعدّ «جيدًا» حتى يُقيَّم
+  const avg = ay ? lv.reduce((x, v, i) => x + v * i, 0) / ay / 4 : 0;
+  return { ay, pct: g ? (ay / g.n) * 100 : 0, lv, avg, pages: g ? R.reduce((x, [a, b]) => x + hzPages(g, a, b), 0) : 0 };
+}
+
+// ===== لوحة الحفظ =====
+async function sheetHifz(rid) {
+  rid = rid || HZ.rid || (RWV && RWV.id) || 'hafs'; if (!hzRids().some((r) => r.id === rid)) rid = 'hafs'; HZ.rid = rid; sheetBack = null;
+  openSheet(head('الحفظ والمراجعة') + '<div id="hzL">جارٍ التحميل…</div>');
+  let g; try { g = await hzGeo(rid); } catch (e) { $('hzL').textContent = 'تعذّر تحميل مصحف الرواية'; return; }
+  const P = hzProf(rid), plan = P.plans.find((x) => !x.paused), T = await hzToday(rid), S = hzStats(rid, g);
+  const done = T.tasks.filter((t) => t.done).length, nT = T.tasks.length;
+  let h = head('الحفظ والمراجعة') + '<div class="hz">';
+  h += '<div class="hzr"><span>الرواية</span><select id="hzRw">' + hzRids().map((r) => '<option value="' + r.id + '"' + (r.id === rid ? ' selected' : '') + '>' + esc(r.n) + '</option>').join('') + '</select></div>';
+  h += '<div class="stat"><div><b>' + ar(Math.round(S.pct)) + '٪</b><span>المحفوظ</span></div><div><b>' + ar(Math.round(S.avg * 100)) + '٪</b><span>الإتقان</span></div><div><b>' + ar(S.ay) + '</b><span>آية</span></div></div>';
+  h += '<div class="hzlv">' + S.lv.map((v, i) => v ? '<i style="flex:' + v + ';background:' + HZ_LV[i][1] + '" title="' + HZ_LV[i][0] + '"></i>' : '').join('') + '</div>';
+  if (!plan) h += '<div class="grp"><h3>لا توجد خطة نشطة لهذه الرواية</h3><div class="opt"><span>أنشئ خطة حفظ أو مراجعة</span><button class="btn" data-hz="new">خطة جديدة</button></div></div>';
+  else {
+    h += '<div class="grp"><h3>واجب اليوم · ' + ar(done) + ' من ' + ar(nT) + '</h3><div class="prog"><i style="width:' + (nT ? Math.round((done / nT) * 100) : 0) + '%"></i></div>';
+    if (T.note) h += '<div class="opt hzn">' + esc(T.note) + '</div>';
+    if (!nT) h += '<div class="opt"><span>' + (plan.week.includes(new Date().getDay()) ? 'لا واجب اليوم' : 'يوم راحة') + '</span></div>';
+    const NM = { weak: 'مراجعة الضعيف', rabt: 'الربط والتثبيت', mur: 'المراجعة الدورية', new: 'الحفظ الجديد' };
+    let lastPr = null;
+    T.tasks.forEach((t, k) => {
+      if (t.pr && t.pr !== lastPr) { lastPr = t.pr; h += '<div class="hzpr">' + HZ_PR.find((x) => x[0] === t.pr)[1] + '</div>'; }
+      h += '<div class="opt hzt' + (t.done ? ' ok' : '') + '"><span><b>' + NM[t.type] + '</b><small>' + esc(hzLbl(g, t.a, t.b)) + ' · ' + ar(+t.pages.toFixed(1)) + ' صفحة · ص ' + ar(g.pg[t.a]) + '</small></span>' +
+        (t.done ? '<em style="color:' + HZ_LV[t.r][1] + '">' + HZ_LV[t.r][0] + '</em>' : '<span class="hzb"><button class="btn" data-hz="go:' + k + '">ابدأ</button><button class="btn o" data-hz="rate:' + k + '">قيّم</button></span>') + '</div>';
+    });
+    h += '</div>';
+    h += '<div class="grp"><h3>الخطة</h3><div class="opt"><span>' + esc(hzPlanTxt(plan)) + '</span><span class="hzb"><button class="btn o" data-hz="edit:' + plan.id + '">تعديل</button><button class="btn o" data-hz="pause:' + plan.id + '">إيقاف مؤقت</button></span></div></div>';
+  }
+  const paused = P.plans.filter((x) => x.paused);
+  if (paused.length) h += '<div class="grp"><h3>خطط موقوفة</h3>' + paused.map((x) => '<div class="opt"><span>' + esc(hzPlanTxt(x)) + '</span><span class="hzb"><button class="btn o" data-hz="resume:' + x.id + '">استئناف</button><button class="btn o" data-hz="del:' + x.id + '">حذف</button></span></div>').join('') + '</div>';
+  if (plan) h += '<button class="btn o" data-hz="new" style="width:100%;margin-top:6px">خطة أخرى</button>';
+  h += '<button class="btn o" data-act="prog2" style="width:100%;margin-top:6px">النشاط والختمة</button></div>';
+  openSheet(h);
+}
+function hzPlanTxt(p) {
+  const u = p.amt === 1 ? { ayah: 'آية', page: 'صفحة', rub: 'ربع', hizb: 'حزب', juz: 'جزء' }[p.unit] : HZ_UN.find((x) => x[0] === p.unit)[1];
+  return (p.kind === 'new' ? 'حفظ ' + ar(p.amt) + ' ' + u + ' يوميًا · ' : 'مراجعة فقط · ') + 'دورة المراجعة ' + ar(p.cycle) + ' يومًا · ' + ar(p.week.length) + ' أيام في الأسبوع' + (p.pray && p.pray.length ? ' · على ' + ar(p.pray.length) + ' صلوات' : '');
+}
+function hzRateSheet(rid, k) {
+  sheetBack = () => sheetHifz(rid);
+  openSheet(head('تقييم الحفظ') + '<div class="hz"><p class="note">قيّم تسميعك لهذا المقدار بصدق؛ عليه تُجدول المراجعة التالية. القراءة أو السماع وحدهما لا يرفعان الإتقان.</p>' +
+    HZ_LV.map(([n, c], i) => '<button class="opt hzrt" data-hz="r:' + k + ':' + i + '"><span><i style="background:' + c + '"></i>' + ['نسيته', 'ضعيف: أخطاء كثيرة', 'يحتاج إلى تثبيت: أخطاء قليلة', 'جيد: خطأ أو تردد يسير', 'متقن: بلا خطأ'][i] + '</span></button>').join('') + '</div>');
+}
+// معالج إنشاء الخطة وتعديلها
+let HZW = null;
+async function hzWizard(rid, id) {
+  const P = hzProf(rid), g = await hzGeo(rid), o = id ? P.plans.find((x) => x.id === id) : null;
+  HZW = o ? JSON.parse(JSON.stringify(o)) : { id: Date.now().toString(36), rid, kind: 'new', unit: 'page', amt: 1, dir: 'back', from: 0, pos: 0, known: [], week: [0, 1, 2, 3, 4, 6], cycle: 7, pray: [], min: 60, mpp: 8, reps: 5, cyc: 0 };
+  HZW.kj = HZW.kj || []; HZW.ks = HZW.ks || [];
+  hzWizDraw(g);
+}
+function hzWizDraw(g) {
+  const w = HZW, sel = (k, o) => '<select data-hzw="' + k + '">' + o.map(([v, n]) => '<option value="' + v + '"' + (String(w[k]) === String(v) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
+  let h = head('خطة ' + hzName(w.rid)) + '<div class="hz">';
+  h += '<div class="grp"><h3>نوع الخطة</h3><div class="opt"><span>النوع</span>' + sel('kind', [['new', 'حفظ جديد ومراجعة'], ['review', 'المراجعة فقط']]) + '</div></div>';
+  h += '<div class="grp"><h3>المحفوظ سابقًا (اضغط الأجزاء أو السور)</h3><div class="jz hzj">' + Array.from({ length: 30 }, (_, k) => '<button data-hzj="' + (k + 1) + '" class="' + (w.kj.includes(k + 1) ? 'on' : '') + '">' + ar(k + 1) + '</button>').join('') + '</div>' +
+    '<div class="jz hzs">' + B.suras.map((s, k) => '<button data-hzs="' + (k + 1) + '" class="' + (w.ks.includes(k + 1) ? 'on' : '') + '" title="' + esc(s.name) + '">' + esc(s.name) + '</button>').join('') + '</div></div>';
+  if (w.kind === 'new') {
+    h += '<div class="grp"><h3>الحفظ الجديد</h3><div class="opt"><span>الاتجاه</span>' + sel('dir', [['back', 'من آخر المصحف'], ['fwd', 'من أول المصحف'], ['from', 'من موضع معيّن']]) + '</div>';
+    if (w.dir === 'from') h += '<div class="opt"><span>البداية</span><span><select data-hzw="fs">' + B.suras.map((s, k) => '<option value="' + (k + 1) + '"' + (g.ay[w.from || 0][0] === k + 1 ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select> آية <input type="number" min="1" data-hzw="fa" value="' + g.ay[w.from || 0][1] + '" style="width:60px"></span></div>';
+    h += '<div class="opt"><span>المقدار اليومي</span><span><input type="number" min="1" max="60" data-hzw="amt" value="' + w.amt + '" style="width:60px"> ' + sel('unit', HZ_UN) + '</span></div></div>';
+  }
+  h += '<div class="grp"><h3>المراجعة والوقت</h3><div class="opt"><span>دورة المراجعة</span>' + sel('cycle', [1, 3, 5, 7, 10, 14, 21, 28, 30, 60].map((n) => [n, ar(n) + ' ' + (n === 1 ? 'يوم' : n <= 10 ? 'أيام' : 'يومًا')])) + '</div>' +
+    '<div class="opt"><span>أيام الحفظ والمراجعة</span><span class="hzd">' + HZ_WD.map((n, k) => '<button data-hzd="' + k + '" class="' + (w.week.includes(k) ? 'on' : '') + '">' + n.replace('ال', '').slice(0, 3) + '</button>').join('') + '</span></div>' +
+    '<div class="opt"><span>الوقت المتاح يوميًا (دقيقة)</span><input type="number" min="10" max="600" data-hzw="min" value="' + w.min + '" style="width:70px"></div>' +
+    '<div class="opt"><span>دقائق تسميع الصفحة الواحدة</span><input type="number" min="2" max="30" data-hzw="mpp" value="' + w.mpp + '" style="width:60px"></div>' +
+    '<div class="opt"><span>التوزيع على الصلوات</span><span class="hzd">' + HZ_PR.map(([k, n]) => '<button data-hzp="' + k + '" class="' + (w.pray.includes(k) ? 'on' : '') + '">' + n + '</button>').join('') + '</span></div></div>';
+  h += '<button class="btn" data-hz="save" style="width:100%">حفظ الخطة</button></div>';
+  sheetBack = () => sheetHifz(w.rid); openSheet(h);
+}
+function hzWizKnown(g) { const R = []; for (const j of HZW.kj) R.push([g.juz[j - 1], j < 30 ? g.juz[j] : g.n]); for (const s of HZW.ks) R.push(g.suraRange(s)); return hzMerge(R); }
+$('sheet').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-hz],[data-hzj],[data-hzs],[data-hzd],[data-hzp]'); if (!b) return; e.stopImmediatePropagation();
+  const rid = HZ.rid, g = HZG[rid] || await hzGeo(rid), P = hzProf(rid);
+  if (b.dataset.hzj) { const v = +b.dataset.hzj, L = HZW.kj, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
+  if (b.dataset.hzs) { const v = +b.dataset.hzs, L = HZW.ks, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
+  if (b.dataset.hzd) { const v = +b.dataset.hzd, L = HZW.week, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); return; }
+  if (b.dataset.hzp) { const v = b.dataset.hzp, L = HZW.pray, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); HZW.pray = HZ_PR.map((x) => x[0]).filter((x) => L.includes(x)); return; }
+  const [k, v, x] = b.dataset.hz.split(':');
+  if (k === 'new') return hzWizard(rid);
+  if (k === 'edit') return hzWizard(rid, v);
+  if (k === 'pause' || k === 'resume') { const p = P.plans.find((y) => y.id === v); if (k === 'resume') P.plans.forEach((y) => (y.paused = y.id !== v)); else p.paused = true; delete P.days[hzD()]; hzSave(); return sheetHifz(rid); }
+  if (k === 'del') { P.plans = P.plans.filter((y) => y.id !== v); hzSave(); return sheetHifz(rid); }
+  if (k === 'save') {
+    if (!HZW.week.length) return toast('اختر يومًا واحدًا على الأقل');
+    HZW.known = hzWizKnown(g); HZW.week.sort();
+    const i = P.plans.findIndex((y) => y.id === HZW.id); P.plans.forEach((y) => (y.paused = true)); HZW.paused = false;
+    if (i >= 0) P.plans[i] = HZW; else P.plans.unshift(HZW);
+    delete P.days[hzD()]; hzSave(); toast('حُفظت الخطة'); return sheetHifz(rid);
+  }
+  const T = P.days[hzD()]; if (!T) return;
+  if (k === 'go') return hzOpen(rid, T.tasks[+v]);
+  if (k === 'rate') return hzRateSheet(rid, +v);
+  if (k === 'r') { hzRate(rid, T.tasks[+v], +x); return sheetHifz(rid); }
+}, true);
+$('sheet').addEventListener('change', async (e) => {
+  const t = e.target; if (t.id === 'hzRw') return sheetHifz(t.value);
+  const k = t.dataset.hzw; if (!k || !HZW) return; const g = await hzGeo(HZW.rid);
+  if (k === 'fs' || k === 'fa') { const s = k === 'fs' ? +t.value : g.ay[HZW.from || 0][0], a = k === 'fa' ? Math.max(1, +t.value) : 1; HZW.from = g.idx(s, a); HZW.pos = 0; if (k === 'fs') hzWizDraw(g); return; }
+  HZW[k] = ['amt', 'cycle', 'min', 'mpp'].includes(k) ? Math.max(1, +t.value || 1) : t.value;
+  if (k === 'dir') { HZW.pos = 0; HZW.from = 0; } if (k === 'kind' || k === 'dir') hzWizDraw(g);
+}, true);

@@ -551,3 +551,14 @@ body.zen .in>.lines{flex:1;justify-content:space-between}
 
 /* صفحتا الافتتاح بوزن صفحة ابن وردان: أطول سطر يملأ العرض، وأسطر متباعدة */
 .lines.open2 .ln{height:calc(var(--fs)*2.1)}.lines.open2 .bsm{margin:.2em 0 .4em}.btn.mfarsh{display:block;margin:.6em auto 0}
+
+/* لوحة الحفظ والمراجعة */
+.hz .hzr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px}.hz .hzr select{font:inherit;border:1px solid var(--fr);border-radius:10px;padding:6px;background:#fff;color:var(--gd)}
+.hzlv{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#e3e8ec;margin:4px 0 8px}.hzlv i{display:block}
+.hzt span small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}.hzt.ok{opacity:.75}.hzt em{font-style:normal;font-size:13px}
+.hzb{display:flex;gap:6px;flex-shrink:0}.hzb .btn{min-height:36px;padding:0 12px;font-size:14px}
+.hzpr{padding:8px 14px 2px;font-size:13px;color:var(--g);border-top:1px solid var(--ln)}.hzn{font-size:13.5px;color:#9a5b00;line-height:1.7}
+.hzrt i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
+.hzd{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.hzd button,.hzs button{border:1px solid var(--fr);background:#fff;border-radius:9px;padding:4px 7px;font:inherit;font-size:12.5px;color:var(--gd)}.hzd button.on,.hzs button.on,.hzj button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.hzs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;max-height:180px;overflow:auto}
+body.bg-night .hz .hzr select,body.bg-night .hzd button,body.bg-night .hzs button{background:#16242e;color:#dce8ee}
