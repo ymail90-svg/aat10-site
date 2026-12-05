@@ -750,6 +750,23 @@ async function printedFarsh(key, index) {
       ' · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا خلاف لحفص مسجّل في فهرس هذه الصفحة.</p>'));
   } catch { if (current()) marker.innerHTML = '<button class="btn" data-print-farsh>تعذّر التحميل. أعد المحاولة</button>'; }
 }
+// فرش صفحة مصحف الرواية: من الشواهد نفسها التي تُلوَّن بها الكلمات، ما خالفت فيه الروايةُ حفصًا فقط
+async function mPageFarsh() {
+  const page = st.page, rid = RWV.id; sheetBack = null;
+  openSheet(head('فرش الصفحة ' + ar(page)) + '<div id="printLoading">جارٍ التحميل…</div>');
+  const j = B.juzByPage[page - 1]; await Promise.all([loadShw(j), j < 30 ? loadShw(j + 1) : null]);
+  if (st.page !== page || RWV.id !== rid || !$('printLoading')) return;
+  const map = sourceScript(rid) ? M.hafsMap : SHD.loc[RWV.mushaf], rows = [], seen = new Set();
+  for (const k of pageKeys()) for (const kk of (map && k in map ? map[k] : [k])) (SHD.ayat[kk] || []).forEach((e0, i) => {
+    const e = e0.rule && SHD.rules && SHD.rules[e0.rule] ? Object.assign({}, SHD.rules[e0.rule], e0) : e0, id = kk + '|' + i;
+    if (seen.has(id) || !kcFace(e, rid).includes('farsh')) return; seen.add(id);
+    const f = (e.r || []).find((x) => x[1].includes(rid)), [s, a] = kk.split(':');
+    rows.push('<button class="printEntry" data-mf="' + rows.length + '"><small>' + esc(B.suras[s - 1].name) + ' · ' + ar(a) + '</small><b>' + esc(e.w) + '</b><span>' + esc(RWV.n) + ' · ' + esc(f ? f[0] : '') + '</span></button>');
+    (mPageFarsh.L ||= [])[rows.length - 1] = [kk, e];
+  });
+  openSheet(head('فرش الصفحة ' + ar(page)) + '<p class="note">رواية ' + esc(RWV.n) + ' · ما يخالف حفصًا · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا خلاف لحفص في فرش هذه الصفحة.</p>'));
+  document.querySelectorAll('#sheet [data-mf]').forEach((b) => { b.onclick = () => { const [kk, e] = mPageFarsh.L[+b.dataset.mf]; openKufiWitness(kk, e.w, shwItems([e]), () => mPageFarsh()); }; });
+}
 function sampleAt(page) { return jaafarSamples[RWV.id]?.[page - 1]; }
 function sampleCoverage(id) {
   const pages = Object.keys(jaafarSamples[id] || []).map(Number).map(i => i + 1);
@@ -1731,7 +1748,8 @@ document.addEventListener('click', (ev) => {
       .then(() => toast('نُسخ نص الصفحة')).catch(() => toast('يمكنك تحديد النص ونسخه'));
     return;
   }
-  if (printLink && (usingPrint() || sampleAt(st.page) || printLink.matches('.mfarsh'))) {
+  if (printLink && printLink.matches('.mfarsh') && !sampleAt(st.page)) { ev.stopImmediatePropagation(); mPageFarsh(); return; }
+  if (printLink && (usingPrint() || sampleAt(st.page))) {
     ev.stopImmediatePropagation();
     printedFarsh(printLink.dataset.printKey, Number(printLink.dataset.printIndex));
     return;
