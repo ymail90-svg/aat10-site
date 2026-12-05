@@ -1324,6 +1324,8 @@ $('bTf').onclick = () => {
 };
 $('sheet').addEventListener('click', (e) => { const b = e.target.closest('[data-tfl]'); if (!b) return; SET.tlang = b.dataset.tfl; LS.set('tlang', SET.tlang); tfUI(); closeSheet(); toast('لغة التفسير: ' + (TF.find((x) => x[0] === SET.tlang) || TF[0])[1], 1800); tfLoad(SET.tlang).catch(() => {}); });
 try { tfUI(); } catch (e) {}
+// تحميل ملف التفسير مسبقًا بعد فتح الصفحة، فتظهر النافذة فور انتهاء الضغط المطوّل
+setTimeout(() => { try { tfLoad(SET.tlang).catch(() => {}); } catch (e) {} }, 2500);
 let TFT = null, TFP = null, TFFIRED = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest || !e.target.closest('#page') || e.button > 0 || st.mode === 'mem' || e.target.closest('.cov')) return;
