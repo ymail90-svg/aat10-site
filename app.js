@@ -495,27 +495,41 @@ function mTok(tk, w, key, hidden) {
       return entries.length ? '<button class="plainFarsh" data-farsh-word="' + esc(tk) + '" data-k="' + key + '">' + html + '</button>' : html;
 }
 // الفاتحة في كل المصاحف على هيئة صفحة حفص: الترويسة نفسها وتقسيم الأسطر نفسه، ولكل رواية نصها وعدّ آياتها
-function pageM1() {
-  const L = B.lines[SET.layout][0], starts = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]);
+// صفحتا الافتتاح (الفاتحة وأول البقرة) في مصاحف الروايات: أسطر طبعة المجمع نفسها، كل سطر في وسطه، بوزن صفحة ابن وردان
+// إن اختلف عدد الكلمات عن حفص قُسّمت الكلمات على العدد نفسه من الأسطر بأقرب توازن لأطوالها
+function pageMOpen(p) {
+  const L = B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = M.pages[p], a0 = qAyahAt(from);
+  const hs = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]), hw = lnStart(B.lines[SET.layout][p]);
   const words = [], add = (h) => words.push(h), tail = (h) => { if (words.length) words[words.length - 1] += ' ' + h; };
-  if (!M.fatihaBsm && M.bsm) M.bsm.split(' ').filter((x) => x && !QM.test(x)).forEach((x) => add(esc(hideWaslDot(qd(x)))));
-  for (let i = 0; i < M.ayahs.length && M.ayahs[i][0] === 1; i++) {
+  if (p === 1 && !M.fatihaBsm && M.bsm) M.bsm.split(' ').filter((x) => x && !QM.test(x)).forEach((x) => add(esc(hideWaslDot(qd(x)))));
+  for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) {
     const [s, a, t] = M.ayahs[i], key = s + ':' + a, hidden = isHidden(key); let w = qStart[i];
     const m = st.marks.get(key), cls = 'hid' + (m === 'mistake' ? ' err' : m === 'hesitation' ? ' hes' : '');
+    let skipB = M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 4 : 0;
     for (const tk of t.split(' ')) {
       if (!tk) continue;
-      if (QM.test(tk)) { tail(esc(qd(tk))); continue; }
+      if (QM.test(tk)) { if (!skipB) tail(esc(qd(tk))); continue; }
+      if (skipB) { skipB--; w++; continue; }
+      if (w < from || w >= to) { w++; continue; }
       const h = mTok(tk, w, key, hidden); add(hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h); w++;
     }
     tail(nSp(s, a));
   }
-  if (words.length !== (starts.length ? 29 : -1)) return null;
-  let h = '<div class="hd"><span hidden>' + B.suras[0].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines"><div class="sur"><span>سُورَةُ ' + B.suras[0].name + '</span></div>';
+  const nl = hs.length; if (!nl || !words.length) return null;
+  let starts = hs.map((x) => x - hs[0]);
+  if (p === 1 ? words.length !== 29 : words.length !== hw - hs[0]) { // توزيع متوازن على العدد نفسه من الأسطر
+    const len = words.map((x) => x.replace(/<[^>]*>/g, '').length + 1), tot = len.reduce((x, y) => x + y, 0); starts = [0]; let acc = 0;
+    for (let k = 0; k < words.length && starts.length < nl; k++) { acc += len[k]; if (acc >= tot * starts.length / nl && k + 1 < words.length) starts.push(k + 1); }
+  }
+  const sa = M.ayahs[a0][0];
+  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
+  if (p === 2 && M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>';
   starts.forEach((a, k) => { const b = k + 1 < starts.length ? starts[k + 1] : words.length; h += '<div class="ln c"><span class="lt">' + words.slice(a, b).join(' ') + '</span></div>'; });
-  return h + '</div><div class="pnum">' + ar(1) + '</div>';
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
 }
+const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class="btn mfarsh" data-print-farsh>فرش الصفحة · ما يخالف حفص</button>' : '');
 function pageM(p) {
-  if (p === 1 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageM1(); if (h) return h; }
+  if (p <= 2 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageMOpen(p); if (h) return h; }
   const from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
   let h = '<div class="hd"><span hidden>' + B.suras[M.ayahs[a0][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div>';
   let txt = ''; const flush = () => { if (txt) { h += '<div class="tx">' + txt + '</div>'; txt = ''; } };
@@ -541,7 +555,7 @@ function pageM(p) {
   }
   flush();
   if (p <= 2) { const k = h.indexOf('</div>') + 6; h = h.slice(0, k) + '<div class="open">' + h.slice(k) + '</div>'; }
-  return h + '<div class="pnum">' + ar(p) + '</div>';
+  return h + '<div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
 }
 
 // ===== أسطر المطبوع (طبعة المجمع): كل سطر يبدأ وينتهي عند كلمته كما في المصحف =====
@@ -623,7 +637,7 @@ function pageHafsLines(p, L) {
     });
   }
   const starts = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]);
-  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines' + (qcfOn() ? ' qcf" style="font-family:' + qcfFam(p) + '' : '') + '">';
+  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[from][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(from)) + '</span></div><div class="lines' + (p <= 2 && !qcfOn() ? ' open2' : '') + (qcfOn() ? ' qcf" style="font-family:' + qcfFam(p) + '' : '') + '">';
   if (qcfOn()) { qcfFace(p); qcfFace(p + 1); qcfFace(p - 1); }
   let k = 0;
   for (const x of L) {
@@ -646,7 +660,7 @@ function fitLines(root) {
     let mx = widest(box);
     box.classList.remove('measure');
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
-    if (st.page === 1 && !box.classList.contains('sampleText') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
+    if (st.page === 1 && !box.classList.contains('sampleText') && !box.classList.contains('open2') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
       const ck = SET.layout + '|' + W;
       if (!(ck in FIT_REF)) { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
         tmp.innerHTML = pageHafsLines(2, B.lines[SET.layout][1]); box.parentNode.appendChild(tmp); const b2 = tmp.querySelector('.lines');
@@ -722,9 +736,10 @@ async function printedFarsh(key, index) {
       return;
     }
     const rows = [];
-    for (const k of printedKeys(page)) {
+    for (const k of (usingPrint() ? printedKeys(page) : pageKeys())) {
       const [s,a] = k.split(':');
       (data.ayat[k] || []).forEach(([word,groups],i) => {
+        if (rawi !== 'hafs' && groups.some(([,ids]) => ids.includes(rawi) && ids.includes('hafs'))) return; // ما يوافق حفص لا يُذكر
         const faces = groups.filter(([,ids]) => ids.includes(rawi)).map(([face]) => face);
         rows.push('<button class="printEntry" data-print-key="' + k + '" data-print-index="' + i + '"><small>' +
           esc(B.suras[s-1].name) + ' · ' + ar(a) + '</small><b>' + esc(word) + '</b><span>' +
@@ -732,7 +747,7 @@ async function printedFarsh(key, index) {
       });
     }
     openSheet(head('فرش الصفحة ' + ar(page)) + '<p class="note">رواية ' + esc(RWV.n) +
-      ' · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا مواضع مسجّلة في فهرس هذه الصفحة.</p>'));
+      ' · أرقام الآيات بالعدّ الكوفي</p>' + (rows.join('') || '<p class="note">لا خلاف لحفص مسجّل في فهرس هذه الصفحة.</p>'));
   } catch { if (current()) marker.innerHTML = '<button class="btn" data-print-farsh>تعذّر التحميل. أعد المحاولة</button>'; }
 }
 function sampleAt(page) { return jaafarSamples[RWV.id]?.[page - 1]; }
@@ -781,8 +796,7 @@ function samplePage(page) {
     return '<div class="ln c"><span class="lt">' + line.join(' ') + '</span></div>';
   });
   return '<div class="printTitle">' + esc(RWV.n) + ' عن أبي جعفر · تفريغ قيد المراجعة</div>' + (start === 1 ? '<div class="sur"><span>سورة ' + esc(B.suras[surah - 1].name) + '</span></div>' : '') + (start === 1 && surah !== 1 && surah !== 9 ? '<div class="bsm">' + esc(sampleAt(1)[0]) + '</div>' : '') +
-    '<div class="lines sampleText">' + lines.join(' ') + '</div><button class="btn" data-sample-copy>نسخ نص الصفحة</button> ' +
-    '<button class="btn" data-print-farsh>فرش الصفحة</button>';
+    '<div class="lines sampleText">' + lines.join(' ') + '</div><button class="btn" data-print-farsh>فرش الصفحة</button>';
 }
 document.addEventListener('keydown',e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sampleWord, .differs[data-sample-key][role=button]')) { e.preventDefault(); e.target.click(); }
@@ -1717,7 +1731,7 @@ document.addEventListener('click', (ev) => {
       .then(() => toast('نُسخ نص الصفحة')).catch(() => toast('يمكنك تحديد النص ونسخه'));
     return;
   }
-  if (printLink && (usingPrint() || sampleAt(st.page))) {
+  if (printLink && (usingPrint() || sampleAt(st.page) || printLink.matches('.mfarsh'))) {
     ev.stopImmediatePropagation();
     printedFarsh(printLink.dataset.printKey, Number(printLink.dataset.printIndex));
     return;

@@ -548,3 +548,6 @@ body.zen .pg{margin:0 auto;min-height:calc(100vh - env(safe-area-inset-top) - en
 body.zen .in{flex:1;display:flex;flex-direction:column;min-height:0}
 body.zen .in>.lines{flex:1;justify-content:space-between}
 .mtl{display:grid;gap:8px;padding:4px 12px 14px}.mtr{display:block;text-align:start;border:1px solid var(--ln);border-radius:12px;background:var(--pg,#fff);color:var(--tx);padding:8px 12px;font:inherit}.mtr small{display:block;color:var(--mu);font-size:13px;margin-bottom:2px}.mtt{font-family:var(--qf,AM);font-size:20px;line-height:1.9}.mtt b{color:#b23a1e;font-weight:normal}
+
+/* صفحتا الافتتاح بوزن صفحة ابن وردان: أطول سطر يملأ العرض، وأسطر متباعدة */
+.lines.open2 .ln{height:calc(var(--fs)*2.1)}.lines.open2 .bsm{margin:.2em 0 .4em}.btn.mfarsh{display:block;margin:.6em auto 0}
