@@ -510,3 +510,4 @@ body.nocol .kc,body.nocol .v.kc,body.nocol .u.kc{color:inherit}body.nocol .kx::a
 
 .lines.qcf .sur,.lines.qcf .bsm{font-family:var(--qf,AM)}.lines.qcf .n.qn{font-family:inherit}
 .lines.qcf .qfb{font-family:var(--qf,AM);font-size:.8em}
+#page{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tfx{padding:6px 16px 10px;font-size:18px;line-height:1.9;white-space:pre-line}.tfx[dir=ltr]{text-align:left;font-family:system-ui,sans-serif;font-size:17px;line-height:1.6}

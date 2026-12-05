@@ -1292,6 +1292,43 @@ function vStart() {
 }
 $('voiceBtn').onclick = () => { if (VZ.on) vStop('توقّف التسميع'); else vStart(); };
 
+// ===== التفسير بالضغط المطوّل على الآية (ثانيتان) — من إصدارات مجمع الملك فهد، بنصوص Tanzil =====
+// data/tafsir/<lang>.json: مصفوفة بترتيب آيات حفص (العدّ الكوفي)
+const TF = [['ar', 'العربية — التفسير الميسر', 'التفسير الميسر', 'rtl'], ['en', 'English — Hilali & Khan', 'The Noble Qur’an — Hilali & Khan', 'ltr'], ['ru', 'Русский — Кулиев', 'Перевод смыслов — Э. Кулиев', 'ltr']];
+const TFD = {};
+function tfLoad(l) { return TFD[l] || (TFD[l] = getJSON('data/tafsir/' + l + '.json').catch((e) => { delete TFD[l]; throw e; })); }
+function tfKeyAt(x, y, t) {
+  const n = t.closest && t.closest('.n[data-stop]'); if (n) return n.dataset.stop;
+  let node = null;
+  if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); node = r && r.startContainer; }
+  else if (document.caretPositionFromPoint) { const r = document.caretPositionFromPoint(x, y); node = r && r.offsetNode; }
+  node = node || t; const box = $('page'); if (!box.contains(node)) return null;
+  for (const m of box.querySelectorAll('.n[data-stop]')) if (node.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) return m.dataset.stop;
+  return null;
+}
+function tfHafsKey(k) {
+  if (RWV.mushaf === 'base') return k;
+  const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]); const ks = m && k in m ? m[k] : [k]; return ks[0] || k;
+}
+function tfShow(k) {
+  const L = TF.find((x) => x[0] === SET.tlang) || TF[0], hk = tfHafsKey(k), i = ayahIdx.get(hk); if (i == null) return;
+  const [s, a] = B.ayahs[i]; toast('…', 0);
+  tfLoad(L[0]).then((d) => { hideToast(); closePop();
+    openSheet(head('تفسير الآية ' + ar(a) + ' — سورة ' + B.suras[s - 1].name) + '<div class="tfx" dir="' + L[3] + '" lang="' + L[0] + '">' + esc(d[i] || '') + '</div><p class="note" style="padding:0 14px">' + esc(L[2]) + ' — مجمع الملك فهد لطباعة المصحف الشريف</p>');
+  }).catch(() => toast('تعذّر تحميل التفسير، تحقّق من الاتصال', 2500));
+}
+let TFT = null, TFP = null, TFFIRED = 0;
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest || !e.target.closest('#page') || e.button > 0 || st.mode === 'mem' || e.target.closest('.cov')) return;
+  const x = e.clientX, y = e.clientY, t = e.target; TFP = [x, y]; clearTimeout(TFT);
+  TFT = setTimeout(() => { TFT = null; const k = tfKeyAt(x, y, t); if (k) { TFFIRED = Date.now(); if (navigator.vibrate) navigator.vibrate(15); tfShow(k); } }, 2000);
+});
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(TFT); TFT = null; }));
+document.addEventListener('pointermove', (e) => { if (TFT && TFP && Math.hypot(e.clientX - TFP[0], e.clientY - TFP[1]) > 10) { clearTimeout(TFT); TFT = null; } });
+addEventListener('scroll', () => { clearTimeout(TFT); TFT = null; }, { passive: true });
+// بعد الضغط المطوّل لا يُفتح ما تحت الإصبع بالنقرة التالية
+document.addEventListener('click', (e) => { if (Date.now() - TFFIRED < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
+
 // ===== الرسائل =====
 let toastT;
 function toast(t, ms = 1600) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); if (ms) toastT = setTimeout(hideToast, ms); }
@@ -1345,7 +1382,7 @@ async function openRw(id) {
   catch (e) { hideToast(); toast('تعذّر تنزيل المصحف، تحقق من الاتصال'); }
 }
 
-const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
+const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
 function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
@@ -1379,6 +1416,7 @@ function sheetMenu() { sheetBack = null;
   h += sec('flip', 'تقليب الصفحات والشاشة', chk('edge', 'تقليب الصفحة بلمس حافتي الشاشة') +
     '<div class="opt"><label style="display:flex;gap:8px;align-items:center">تقليب تلقائي<input type="checkbox" data-set="auto"' + (SET.auto ? ' checked' : '') + '></label><span>كل <select data-k="autoSec">' + [20, 30, 45, 60, 90, 120].map((n) => '<option value="' + n + '"' + (SET.autoSec == n ? ' selected' : '') + '>' + ar(n) + '</option>').join('') + '</select> ثانية</span></div>' +
     chk('wake', 'إبقاء الشاشة مضيئة') + '<button class="opt" data-act="tj"><span>وضع التهجد (تمرير متصل)</span>' + ic(IC.chL) + '</button>');
+  h += sec('tf', 'لغة التفسير', '<div class="opt"><span>اللغة</span><select data-k="tlang">' + TF.map(([k, n]) => '<option value="' + k + '"' + (SET.tlang === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div><p class="note" style="padding:0 14px">اضغط على الآية ضغطًا مطولًا (ثانيتين) لعرض تفسيرها باللغة المختارة. المصدر: مجمع الملك فهد لطباعة المصحف الشريف.</p>');
   h += sec('alert', 'التنبيهات', chk('qAlert', 'تنبيه عند بداية الحزب وأرباعه') + chk('tips', 'نصيحة يومية'));
   const tt = RWV.title.match(/^(.*?)\s*\((.*)\)$/), sub = tt ? tt[2] : RWV.mushaf === 'base' && !RWV.plain ? 'حفص وعليه الخلاف' : RWV.q ? 'قراءة ' + RWV.q : '';
   h += sec('about', 'عن المصحف', '<div class="abt"><div class="abt1">' + esc(tt ? tt[1] : RWV.title) + '</div>' + (sub ? '<div class="abt2">' + esc(sub) + '</div>' : '') + '<p>النص كما رُسم في مصدره، والألوان كما في مفتاحه.</p><p class="mt">' + esc(RWV.plain ? 'النص: مشروع تنزيل' : RWV.mushaf === 'base' ? 'النص: مشروع تنزيل · الفرش: مصحف الراجح' : M.foot || '') + ' · مسودة لم تعتمدها اللجنة العلمية بعد.</p><button class="btn o" data-act="about">المصدر والمنهج</button></div>');
