@@ -813,7 +813,7 @@ function samplePage(page) {
     return '<div class="ln c"><span class="lt">' + line.join(' ') + '</span></div>';
   });
   return '<div class="printTitle">' + esc(RWV.n) + ' عن أبي جعفر · تفريغ قيد المراجعة</div>' + (start === 1 ? '<div class="sur"><span>سورة ' + esc(B.suras[surah - 1].name) + '</span></div>' : '') + (start === 1 && surah !== 1 && surah !== 9 ? '<div class="bsm">' + esc(sampleAt(1)[0]) + '</div>' : '') +
-    '<div class="lines sampleText">' + lines.join(' ') + '</div><button class="btn" data-print-farsh>فرش الصفحة</button>';
+    '<div class="lines sampleText">' + lines.join(' ') + '</div><button class="btn mfarsh" data-print-farsh>فرش الصفحة · ما يخالف حفص</button>';
 }
 document.addEventListener('keydown',e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sampleWord, .differs[data-sample-key][role=button]')) { e.preventDefault(); e.target.click(); }
@@ -1748,7 +1748,7 @@ document.addEventListener('click', (ev) => {
       .then(() => toast('نُسخ نص الصفحة')).catch(() => toast('يمكنك تحديد النص ونسخه'));
     return;
   }
-  if (printLink && printLink.matches('.mfarsh') && !sampleAt(st.page)) { ev.stopImmediatePropagation(); mPageFarsh(); return; }
+  if (printLink && printLink.matches('.mfarsh')) { ev.stopImmediatePropagation(); mPageFarsh(); return; }
   if (printLink && (usingPrint() || sampleAt(st.page))) {
     ev.stopImmediatePropagation();
     printedFarsh(printLink.dataset.printKey, Number(printLink.dataset.printIndex));
