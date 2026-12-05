@@ -225,7 +225,7 @@ function kcLegend() {
   openSheet(head('مفتاح ألوان الأحكام') + '<div class="kleg">' + KC.map(([k, n, d]) => '<div class="klr"><i style="background:var(--k-' + k + ')"></i><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>').join('') +
     '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. في مصحف حفص تُلوَّن أحكام حفص الخاصة فقط (المد المتصل، إمالة «مجريها»، تسهيل «ءأعجمي»…)، ولا يُلوَّن الفرش. وفي الروايات الأخرى يُلوَّن الفرش وياءات الإضافة حيث تخالف حفصًا، ولا يُلوَّن الوجه الأصلي كالفتح والتحقيق والإظهار. وفي المصحف الجامع يُلوَّن باب الخلاف. المطبَّق الآن: حفص والجامع وورش، وبقية الروايات تُضاف تباعًا.</p></div>');
 }
-function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); }
+function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); try { uiTr($('bot')); } catch (e) {} }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
 const shwOf = (k, kufi = false) => {
@@ -1318,7 +1318,7 @@ function tfShow(k) {
   }).catch(() => toast('تعذّر تحميل التفسير، تحقّق من الاتصال', 2500));
 }
 const TFB = { ar: 'ع', en: 'EN', ru: 'RU' };
-function tfUI() { const b = $('tfBadge'); if (b) b.textContent = TFB[SET.tlang] || 'ع'; const t = $('bTf'); if (t) t.setAttribute('aria-label', 'لغة التفسير: ' + ((TF.find((x) => x[0] === SET.tlang) || TF[0])[1])); }
+function tfUI() { try { uiTr(); } catch (e) {} const b = $('tfBadge'); if (b) b.textContent = TFB[SET.tlang] || 'ع'; const t = $('bTf'); if (t) t.setAttribute('aria-label', 'لغة التفسير: ' + ((TF.find((x) => x[0] === SET.tlang) || TF[0])[1])); }
 $('bTf').onclick = () => {
   openSheet(head('لغة التفسير') + '<div class="tfl">' + TF.map(([k, n]) => '<button data-tfl="' + k + '" class="' + (SET.tlang === k ? 'on' : '') + '"><b>' + TFB[k] + '</b>' + esc(n) + '</button>').join('') + '</div><p class="note" style="padding:0 14px 12px">اضغط على الآية ضغطًا مطولًا (ثانية واحدة) لعرض تفسيرها باللغة المختارة. المصدر: مجمع الملك فهد لطباعة المصحف الشريف.</p>');
 };
@@ -1338,13 +1338,30 @@ addEventListener('scroll', () => { clearTimeout(TFT); TFT = null; }, { passive: 
 // بعد الضغط المطوّل لا يُفتح ما تحت الإصبع بالنقرة التالية
 document.addEventListener('click', (e) => { if (Date.now() - TFFIRED < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
 
+// ===== ترجمة العناوين فقط حسب «لغة التفسير» (طلب المالك): أزرار الشريطين، والتبويبات، وعناوين القائمة وأقسامها والنوافذ =====
+// يُستبدل نص العنوان كما هو أو أوله (مثل «فرش الصفحة ٣») ويُحفظ الأصل لإعادته عند العودة إلى العربية
+const UIT = {"أدوات": {"en": "Tools", "ru": "Инстр"}, "تفسير": {"en": "Tafsir", "ru": "Тафсир"}, "غطاء": {"en": "Cover", "ru": "Шторка"}, "القراءات": {"en": "Qira’at", "ru": "Чтения"}, "حفص": {"en": "Hafs", "ru": "Хафс"}, "فرش الكلمات": {"en": "Word variants", "ru": "Разночтения"}, "قراءة": {"en": "Read", "ru": "Чтение"}, "تهجد": {"en": "Tahajjud", "ru": "Тахаджуд"}, "تسميع": {"en": "Recite", "ru": "Проверка"}, "السابقة": {"en": "Previous", "ru": "Назад"}, "التالية": {"en": "Next", "ru": "Вперёд"}, "القائمة": {"en": "Menu", "ru": "Меню"}, "القراءات العشر": {"en": "The Ten Qira’at", "ru": "Десять чтений"}, "اختيار الرواية وتنزيلها": {"en": "Choose and download a riwaya", "ru": "Выбор и загрузка рияйи"}, "الورد اليوم": {"en": "Today’s portion", "ru": "Сегодняшний урок"}, "التقدم": {"en": "Progress", "ru": "Прогресс"}, "العلامات": {"en": "Bookmarks", "ru": "Закладки"}, "الملاحظات": {"en": "Notes", "ru": "Заметки"}, "البحث": {"en": "Search", "ru": "Поиск"}, "الفرش": {"en": "Farsh", "ru": "Фарш"}, "الفهرس": {"en": "Index", "ru": "Оглавление"}, "الحفظ والنشاط": {"en": "Activity", "ru": "Активность"}, "التسميع": {"en": "Recitation", "ru": "Проверка"}, "اختبار الحفظ": {"en": "Hifz test", "ru": "Тест"}, "القراءات والشواهد": {"en": "Qira’at & evidence", "ru": "Чтения и доказательства"}, "الخط والمظهر": {"en": "Font & appearance", "ru": "Шрифт и вид"}, "تقليب الصفحات والشاشة": {"en": "Page turning & screen", "ru": "Листание и экран"}, "لغة التفسير": {"en": "Tafsir language", "ru": "Язык тафсира"}, "التنبيهات": {"en": "Alerts", "ru": "Уведомления"}, "عن المصحف": {"en": "About this Mushaf", "ru": "О мусхафе"}, "ما الجديد": {"en": "What’s new", "ru": "Что нового"}, "فرش الصفحة": {"en": "Page variants", "ru": "Разночтения страницы"}, "نتيجة الاختبار": {"en": "Test result", "ru": "Результат теста"}, "مفتاح ألوان الأحكام": {"en": "Rulings colour key", "ru": "Ключ цветов правил"}, "شواهد القراءات": {"en": "Qira’at evidence", "ru": "Доказательства чтений"}, "تفسير الآية": {"en": "Tafsir of verse", "ru": "Тафсир аята"}, "المصاحف": {"en": "Mushafs", "ru": "Мусхафы"}, "العلامات والملاحظات": {"en": "Bookmarks & notes", "ru": "Закладки и заметки"}, "اختر المصحف": {"en": "Choose a Mushaf", "ru": "Выберите мусхаф"}, "اختر نوع الموقف": {"en": "Choose stop type", "ru": "Тип остановки"}, "الأهداف اليومية": {"en": "Daily goals", "ru": "Ежедневные цели"}, "الاستماع": {"en": "Listening", "ru": "Прослушивание"}, "الحالة": {"en": "Status", "ru": "Статус"}, "الختمة الحالية": {"en": "Current khatma", "ru": "Текущий хатм"}, "الصفحات · آخر ٧ أيام": {"en": "Pages · last 7 days", "ru": "Страницы · 7 дней"}, "شواهد الآية من الشاطبية والدرّة": {"en": "Verse evidence from al-Shatibiyya & al-Durra", "ru": "Доказательства из «Шатибии» и «Дурры»"}, "كل العلامات والملاحظات": {"en": "All bookmarks & notes", "ru": "Все закладки и заметки"}, "منهج المصحف": {"en": "Method of this Mushaf", "ru": "Методика мусхафа"}, "مواقف القراءة": {"en": "Reading stops", "ru": "Остановки чтения"}, "هذه الصفحة": {"en": "This page", "ru": "Эта страница"}, "المصدر والمنهج": {"en": "Source & method", "ru": "Источник и метод"}, "السور": {"en": "Surahs", "ru": "Суры"}, "الأجزاء": {"en": "Juz’", "ru": "Джузы"}, "الأحزاب": {"en": "Hizbs", "ru": "Хизбы"}, "الصفحات": {"en": "Pages", "ru": "Страницы"}, "ألوان الأحكام": {"en": "Rulings colours", "ru": "Цвета правил"}, "مفعّلة": {"en": "on", "ru": "вкл"}, "مخفاة": {"en": "off", "ru": "выкл"}, "سورة": {"en": "Surah", "ru": "Сура"}};
+const UIK = Object.keys(UIT).sort((a, b) => b.length - a.length);
+const UISEL = '#modes > button, #bot > button, #bot .kcrow span, #sheet .sh h2, #sheet .acch span, #sheet .mcard b, #sheet .mcard small, #sheet .mh2t b, #sheet .mh2b button, #sheet .mgrid b, #sheet h3, #sheet .tabs button, #sheet [data-act="about"]';
+function uiTr(root) {
+  const l = typeof SET !== 'undefined' ? SET.tlang : 'ar';
+  (root || document).querySelectorAll(UISEL).forEach((el) => {
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3) continue;
+      if (n.__ar === undefined) { if (!n.nodeValue.trim()) continue; n.__ar = n.nodeValue; }
+      let v = n.__ar;
+      if (l !== 'ar') for (const k of UIK) { const i = v.indexOf(k); if (i >= 0 && (i === 0 || /[\s(·—:]/.test(v[i - 1]))) { v = v.slice(0, i) + UIT[k][l] + v.slice(i + k.length); } }
+      if (n.nodeValue !== v) n.nodeValue = v;
+    }
+  });
+}
 // ===== الرسائل =====
 let toastT;
 function toast(t, ms = 1600) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); if (ms) toastT = setTimeout(hideToast, ms); }
 function hideToast() { $('toast').classList.remove('show'); }
 
 // ===== النوافذ السفلية =====
-function openSheet(html) { closePop(); $('sheet').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.add('show'); $('scrim').classList.add('show'); $('sheet').scrollTop = 0; document.body.classList.add('lock'); fitVerses(); }
+function openSheet(html) { closePop(); $('sheet').innerHTML = '<div class="grab"></div>' + html; try { uiTr($('sheet')); } catch (e) {} $('sheet').classList.add('show'); $('scrim').classList.add('show'); $('sheet').scrollTop = 0; document.body.classList.add('lock'); fitVerses(); }
 // البيت في سطر واحد: يُصغَّر الخط حتى يتسع له عرض النافذة
 function fitVerses() { requestAnimationFrame(() => document.querySelectorAll('#sheet .sht').forEach((e) => { let f = 18; e.style.fontSize = f + 'px'; while (e.scrollWidth > e.clientWidth && f > 10) { f -= 0.5; e.style.fontSize = f + 'px'; } })); }
 function closeSheet() { sheetBack = null; $('sheet').classList.remove('show'); $('scrim').classList.remove('show'); document.body.classList.remove('lock'); }
@@ -1717,7 +1734,7 @@ function sheetProgress() {
   h += '<button class="btn" data-act="mem" style="width:100%">ابدأ التسميع</button>';
   openSheet(h);
 }
-$('sheet').addEventListener('change', (e) => { const dk = e.target.dataset.k; if (dk) { SET[dk] = dk === 'autoSec' ? +e.target.value : e.target.value; LS.set(dk, SET[dk]); if (dk === 'tlang') tfUI(); if (dk === 'theme') { applySet(); autoTheme(); } autoFlip(); return; } if (e.target.hasAttribute('data-font')) { SET.font = e.target.value; LS.set('font', SET.font); applySet(); render(); return; } if (e.target.hasAttribute('data-layout')) { SET.layout = e.target.value; LS.set('layout', SET.layout); edPages(); render(); return; } const g = e.target.dataset.goal; if (g) { GOAL[g] = +e.target.value; LS.set('goal', GOAL); sheetProgress(); } });
+$('sheet').addEventListener('change', (e) => { const dk = e.target.dataset.k; if (dk) { SET[dk] = dk === 'autoSec' ? +e.target.value : e.target.value; LS.set(dk, SET[dk]); if (dk === 'tlang') { tfUI(); uiTr($('sheet')); } if (dk === 'theme') { applySet(); autoTheme(); } autoFlip(); return; } if (e.target.hasAttribute('data-font')) { SET.font = e.target.value; LS.set('font', SET.font); applySet(); render(); return; } if (e.target.hasAttribute('data-layout')) { SET.layout = e.target.value; LS.set('layout', SET.layout); edPages(); render(); return; } const g = e.target.dataset.goal; if (g) { GOAL[g] = +e.target.value; LS.set('goal', GOAL); sheetProgress(); } });
 
 // ===== عن المصحف =====
 function sheetAbout() {
@@ -1869,7 +1886,7 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
   } catch (e) { $('pages').innerHTML = '<div class="pg"><div class="in"><p class="ld">تعذّر تحميل المصحف. تحقق من الاتصال ثم أعد فتح الصفحة.</p></div></div>'; }
 })();
 function setQir(on) {
-  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'القراءات'; $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'الدخول إلى مصحف القراءات العشر');
+  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'القراءات'; try { uiTr($('modes')); } catch (e) {} $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'الدخول إلى مصحف القراءات العشر');
   if (!on && RWV && RWV.id !== 'hafs') return openRw('hafs');
   if (B) render();
   if (on) toast('مصحف القراءات العشر: اختر الرواية من الأعلى');
