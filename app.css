@@ -541,4 +541,4 @@ body.nocol .kc,body.nocol .v.kc,body.nocol .u.kc{color:inherit}body.nocol .kx::a
 .stIn{position:relative;z-index:1}
 /* زيادة سواد خط المصحف (طلب المالك): لون أسود خالص وتسميك خفيف للحروف في الوضع النهاري */
 body:not(.bg-night){--tx:#000}
-body:not(.bg-night) #page .tx,body:not(.bg-night) #page .lines{-webkit-text-stroke:.35px currentColor}
+body:not(.bg-night) #page .tx,body:not(.bg-night) #page .lines{-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
