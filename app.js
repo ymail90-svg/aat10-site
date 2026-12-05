@@ -1073,9 +1073,8 @@ $('bVcmd').onclick = () => {
   let got = '', done = false, tm = null; r.live = true;
   const off = () => { r.live = false; if (VCR === r) VCR = null; $('bVcmd').classList.remove('on'); };
   const run = () => { if (done) return; done = true; clearTimeout(tm); off(); try { r.abort(); } catch (e) {} if (got) { hideToast(); vcDo(got); } else toast('لم أسمع شيئًا', 2500); };
-  $('bVcmd').classList.add('on'); toast('لحظة…', 0);
+  $('bVcmd').classList.add('on'); // يبدأ الاستماع مباشرة دون رسالة (طلب المالك)؛ زر المايك الملوّن هو الإشارة
   // لا نطلب الكلام إلا بعد أن يعمل الميكروفون فعلًا، حتى لا تضيع أول الكلمات
-  r.onaudiostart = () => { if (!got && !done) toast('أستمع… تكلّم الآن', 0); };
   r.onresult = (ev) => {
     let t = ''; for (let x = 0; x < ev.results.length; x++) t += ev.results[x][0].transcript;
     got = t.replace(/\s+/g, ' ').trim(); if (got) toast('«' + got + '»', 0);
