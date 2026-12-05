@@ -507,3 +507,5 @@ body.nocol .kc,body.nocol .v.kc,body.nocol .u.kc{color:inherit}body.nocol .kx::a
 .kcrow{display:flex;gap:6px;width:100%;justify-content:center}.kcrow #bCol{flex:1;max-width:260px;justify-content:center}
 .kleg{padding:4px 14px 14px}.klr{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.klr i{width:18px;height:18px;border-radius:50%;grid-row:span 2}.klr b{font-size:15px}.klr span{font-size:13px;color:var(--mu)}
 .kcn{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.kcn span{display:flex;align-items:center;gap:5px;font-size:14px}.kcn i,.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+.lines.qcf .sur,.lines.qcf .bsm{font-family:var(--qf,AM)}.lines.qcf .n.qn{font-family:inherit}
