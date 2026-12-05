@@ -987,9 +987,54 @@ function vcFind(words) {   // يحدد موضع عبارة مقروءة من ا�
   return { i: F.ai[out[0]], n: out.length };
 }
 function vcOpenAyah(i, msg) { const [s, a] = B.ayahs[i], key = s + ':' + a; go(pageOfAyah(i)); fxSet(key); toast(msg || ('سورة ' + B.suras[s - 1].name + ' — الآية ' + ar(a)), 2500); return key; }
+// ===== المتشابه اللفظي (مصحف حفص): مقارنة آلية لنص المصحف بثلاثيات الكلمات، دون مصدر خارجي =====
+let MT3 = null;
+const mtTri = (ws) => { const o = new Set(); for (let k = 0; k + 1 < ws.length; k++) o.add(ws[k] + ' ' + ws[k + 1]); if (!o.size && ws.length) o.add(ws[0]); return o; }; // أزواج الكلمات المتتالية
+function mtIndex() {
+  if (MT3) return MT3; const V = vFlat(); MT3 = [];
+  for (let i = 0; i < B.ayahs.length; i++) MT3.push(mtTri(V.w.slice(V.st[i], i + 1 < V.st.length ? V.st[i + 1] : V.w.length).map(vLoose)));
+  return MT3;
+}
+function mtFind(words, self) {
+  const q = words.map(vLoose), T = mtTri(q), I = mtIndex(), out = [];
+  if (!T.size) return out;
+  I.forEach((S, i) => { if (i === self) return; let n = 0; T.forEach((t) => { if (S.has(t)) n++; }); const r = n / T.size; if (n >= 2 && (r >= 0.4 || n >= 5)) out.push([i, r, n]); });
+  return out.sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 30);
+}
+function mtShow(words, self, label) {
+  if (QIR) { toast('المتشابه متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
+  const R = mtFind(words, self), qs = new Set(words.map(vLoose));
+  if (!R.length) { toast('لم أجد آيات متشابهة لـ«' + label + '»', 3000); return; }
+  const row = ([i]) => { const [s, a, t] = B.ayahs[i]; let tk = t.split(' '); if (a === 1 && s !== 1 && s !== 9) tk = tk.slice(4);
+    return '<button class="mtr" data-mti="' + i + '"><small>' + esc(B.suras[s - 1].name) + ' ' + ar(a) + '</small><span class="mtt">' + tk.map((x) => (MARK.test(x) || qs.has(vLoose(vNorm(x))) ? esc(x) : '<b>' + esc(x) + '</b>')).join(' ') + '</span></button>'; };
+  closePop(); openSheet(head('المتشابه') + '<p class="note" style="padding:0 14px">' + (self != null ? 'الآية: ' + esc(B.suras[B.ayahs[self][0] - 1].name) + ' ' + ar(B.ayahs[self][1]) + ' — ' : '«' + esc(label) + '» — ') + ar(R.length) + ' موضعًا. الكلمات الملوّنة مواضع الاختلاف.</p><div class="mtl">' + (self != null ? row([self]) : '') + R.map(row).join('') + '</div>');
+}
+$('sheet').addEventListener('click', (e) => { const b = e.target.closest('[data-mti]'); if (!b) return; closeSheet(); vcOpenAyah(+b.dataset.mti); });
+// ===== البحث بالموضوع (آيات الحج، أحكام الصيام…): فهرس مواضيع QUL — data/topics.json عند إضافته =====
+let TPD = null;
+function tpShow(q) {
+  if (QIR) { toast('البحث بالموضوع متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
+  (TPD || (TPD = getJSON('data/topics.json').catch(() => { TPD = null; return null; }))).then((D) => {
+    if (!D) { toast('فهرس المواضيع لم يُضف بعد', 3000); return; }
+    const k = vcN(q).replace(/^(في |عن )/, ''), hit = D.topics.filter((x) => (x.k || []).some((w) => k.includes(w) || w.includes(k)));
+    if (!hit.length) { toast('لم أجد موضوع «' + q + '» في الفهرس', 3000); return; }
+    const keys = [...new Set(hit.flatMap((x) => x.v))].filter((x) => ayahIdx.has(x)).sort((x, y) => ayahIdx.get(x) - ayahIdx.get(y));
+    const row = (key) => { const i = ayahIdx.get(key), [s, a, t] = B.ayahs[i]; let tk = t.split(' '); if (a === 1 && s !== 1 && s !== 9) tk = tk.slice(4); return '<button class="mtr" data-mti="' + i + '"><small>' + esc(B.suras[s - 1].name) + ' ' + ar(a) + '</small><span class="mtt">' + esc(tk.join(' ')) + '</span></button>'; };
+    closePop(); openSheet(head('آيات: ' + hit.map((x) => x.n).slice(0, 3).join('، ')) + '<p class="note" style="padding:0 14px">' + ar(keys.length) + ' آية — المصدر: فهرس مواضيع QUL (Quran.com).</p><div class="mtl">' + keys.map(row).join('') + '</div>');
+  });
+}
 function vcDo(raw) {
   const t = vcN(raw).replace(/^(افتح|اذهب الي|انتقل الي|اعرض)\s+/, '');
   let m;
+  if ((m = t.match(/^(ابحث عن |ابحث في )?(ال)?(متشابه|متشابهات|ما يشبه)( ال?ايه| في| ل)?\s+(.+)$/))) {
+    const q = m[5], nm = Object.keys(VC_NAMED).find((x) => q.includes(x)); let self = null, ws;
+    if (nm) self = ayahIdx.get(VC_NAMED[nm]);
+    const qw = q.split(/\s+/).map(vNorm).filter(Boolean);
+    if (self == null && qw.length >= 3) { const f = vcFind(qw); if (f) self = f.i; }
+    if (nm) { const V = vFlat(); ws = V.w.slice(V.st[self], self + 1 < V.st.length ? V.st[self + 1] : V.w.length); } else ws = qw; // المقطع المقروء هو أساس المقارنة
+    mtShow(ws, self, q); return;
+  }
+  if ((m = t.match(/^(ابحث عن )?(ايات|احكام|حكم)\s+(.+)$/))) { tpShow(m[3]); return; }
   if ((m = t.match(/^(ابحث|بحث)( عن)?\s+(.+)$/))) { closeSheet(); sheetSearch(raw.replace(/^\s*(ابحث|بحث)(\s+عن)?\s+/, '')); return; }
   if ((m = t.match(/^(ما )?(الخلاف|خلاف|اختلاف القراء|القراءات)( في)?\s+(.+)$/))) {
     let i = null; const nm = Object.keys(VC_NAMED).find((x) => m[4].includes(x));
@@ -1013,7 +1058,7 @@ function vcDo(raw) {
   if (t.split(' ').length <= 3) { const s = vcSura(t); if (s) { go(pageOfAyah(ayahIdx.get(s + ':1'))); toast('سورة ' + B.suras[s - 1].name); return; } } // اسم السورة وحده
   const words = raw.split(/\s+/).map(vNorm).filter(Boolean);
   if (words.length >= 3) { const f = vcFind(words); if (f) { vcOpenAyah(f.i); return; } }
-  toast('لم أفهم: «' + raw + '» — قل مثلًا: سورة الكهف، صفحة ٢٨٢، الجزء العاشر، آية الكرسي، ابحث عن …، ما الخلاف في …، أو اقرأ جزءًا من آية', 4500);
+  toast('لم أفهم: «' + raw + '» — قل مثلًا: سورة الكهف، صفحة ٢٨٢، الجزء العاشر، آية الكرسي، ابحث عن …، ما الخلاف في …، متشابه …، آيات الحج، أو اقرأ جزءًا من آية', 4500);
 }
 let VCR = null;
 $('bVcmd').onclick = () => {
