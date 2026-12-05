@@ -555,15 +555,43 @@ let HFIX = {}; getJSON('data/hfix.json').then((d) => { HFIX = d; try { if (RWV.m
 // فتُهمل علامات المتن في هذا الخط. الآية التي لم تُحسم رموزها (null) تُكتب بالخط النصي
 let QG = null, QGW = null; const QGS = {}, QF = new Set();
 const qcfV = () => (SET.font === 'QCF2' ? 2 : 1);
-function qcfLoad() { const v = qcfV(); if (QGS[v]) { QG = QGS[v]; return; } if (qcfLoad[v]) return; qcfLoad[v] = getJSON('data/qcf' + v + '.json').then((d) => { QGS[v] = d; if (qcfV() === v) { QG = d; render(); } }).catch(() => { qcfLoad[v] = null; }); }
-const qcfOn = () => /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()] && !!(B.lines && B.lines['v' + qcfV()]);
+function qcfLoad() { const v = qcfV(); if (QGS[v]) { QG = QGS[v]; return; } if (qcfLoad[v]) return; qcfLoad[v] = getJSON('data/qcfp' + v + '.json').then((d) => { QGS[v] = d; if (qcfV() === v) { QG = d; render(); } }).catch(() => { qcfLoad[v] = null; }); }
+const qcfOn = () => /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()];
 const lay = () => (qcfOn() ? 'v' + qcfV() : SET.layout);
 const qcfFam = (p) => 'qcf' + qcfV() + '_' + p;
 function qcfFace(p) {
   const v = qcfV(), k = v + ':' + p; if (p < 1 || p > 604 || QF.has(k)) return; QF.add(k);
-  const url = v === 2 ? 'fonts/qcf2/QCF2' + String(p).padStart(3, '0') + '.woff' : 'fonts/qcf1/QCF_P' + String(p).padStart(3, '0') + '.woff2';
+  const url = 'fonts/qcf' + v + '/p' + String(p).padStart(3, '0') + '.woff2';
   const e = document.createElement('style'); e.textContent = '@font-face{font-family:' + qcfFam(p) + ';src:url(' + url + ");font-display:block}"; document.head.append(e);
   if (p === st.page) document.fonts.load('30px ' + qcfFam(p)).then(() => { if (st.page === p) fitLines(); }).catch(() => {});
+}
+// صفحة بخط المجمع من بيانات أسطر الطبعة نفسها (Quran.com عبر zonetecde/mushaf-layout): لكل سطر كلماته [رقم الكلمة في المتن، رمزها، رقم الآية إن ختمت]
+// و[-1-رقم الآية، ''، رقم الآية] لرقم آية جاء في أول السطر التالي. ١٥ سطرًا كما في المطبوع
+function pageQ(p) {
+  const P = QG[p - 1]; qcfFace(p); qcfFace(p + 1); qcfFace(p - 1);
+  let first = null; for (const L of P) if (Array.isArray(L[0])) { const e = L[0]; first = e[0] < 0 ? -1 - e[0] : ayahAtWord(e[0]); break; }
+  if (first == null) first = pageFirst[p - 1];
+  let h = '<div class="hd"><span hidden>' + B.suras[B.ayahs[first][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(juzOf(first)) + '</span></div><div class="lines qcf" style="font-family:' + qcfFam(p) + '">';
+  for (const L of P) {
+    if (L[0] === 's') { h += '<div class="sur"><span>سُورَةُ ' + B.suras[L[1] - 1].name + '</span></div>'; continue; }
+    if (L[0] === 'b') { h += '<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>'; continue; }
+    const parts = [];
+    for (const e of L) {
+      if (e[0] < 0) { const [s, a] = B.ayahs[-1 - e[0]]; parts.push(nSp(s, a, e[2])); continue; }
+      const w = e[0], i = ayahAtWord(w), [s, a] = B.ayahs[i], key = s + ':' + a, n = w - ayahStart[i] - (a === 1 && s !== 1 && s !== 9 ? 4 : 0);
+      const hid = isHidden(key) && !(st.part && st.part.key === key && n < st.part.n);
+      QGW = e[1]; let hh;
+      if (hid) hh = markedWord('');
+      else if (RWV.plain) hh = plainFarsh('', w, key);
+      else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w]; hh = kcWord('', w, key, dots('', mm), ss, uu, mm, mm && mm[2] & 2 ? ' tq' : ''); }
+      QGW = null;
+      if (hid) hh = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + hh + '</span>';
+      if (e[2]) hh += ' ' + nSp(s, a, e[2]);
+      parts.push(hh);
+    }
+    h += '<div class="ln' + (p <= 2 ? ' c' : '') + '"><span class="lt">' + parts.join(' ') + '</span></div>';
+  }
+  return h + '</div><div class="pnum">' + ar(p) + '</div>';
 }
 function pageHafsLines(p, L) {
   // حدود الصفحة من أسطر الطبعة نفسها (قد تختلف بين الطبعتين)
@@ -759,7 +787,7 @@ function samplePage(page) {
 document.addEventListener('keydown',e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sampleWord, .differs[data-sample-key][role=button]')) { e.preventDefault(); e.target.click(); }
 });
-const pageHTML = (p) => usingPrint() ? printedPage(p) : sampleAt(p) && st.mode === 'show' ? samplePage(p) : (RWV.mushaf !== 'base' ? pageM(p) : (qcfOn() || !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) ? pageHafsLines(p, B.lines[lay()][p - 1]) : pageHafs(p));
+const pageHTML = (p) => usingPrint() ? printedPage(p) : sampleAt(p) && st.mode === 'show' ? samplePage(p) : (RWV.mushaf !== 'base' ? pageM(p) : qcfOn() ? pageQ(p) : ( !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) ? pageHafsLines(p, B.lines[lay()][p - 1]) : pageHafs(p));
 function pageKeys() {
   const k = [];
   if (RWV.mushaf === 'base') { const from = pageFirst[st.page - 1], to = st.page < 604 ? pageFirst[st.page] : B.ayahs.length; for (let i = from; i < to; i++) k.push(B.ayahs[i][0] + ':' + B.ayahs[i][1]); }
