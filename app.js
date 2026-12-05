@@ -86,6 +86,7 @@ function loadShw(j) {
     ]).then(([d, rules]) => {
       if (rules) { SHD.rules = rules.rules; Object.assign(SHD.verses, rules.verses); }
       Object.assign(SHD.verses, d.verses); Object.assign(SHD.ayat, d.ayat);
+      kcIndex(d.ayat); if (typeof SET !== 'undefined' && SET.col && QIR && RWV.mushaf === 'base' && Math.abs(B.juzByPage[st.page - 1] - j) <= 1) requestAnimationFrame(render);
       for (const [m, mp] of Object.entries(d.loc || {})) Object.assign(SHD.loc[m] ||= {}, mp);
       if (B.juzByPage[st.page - 1] === j && st.mode === 'show' && !$('sheet').classList.contains('show') && !pop.classList.contains('show')) render();
       return true;
@@ -93,6 +94,54 @@ function loadShw(j) {
   }
   return SHJ.get(j);
 }
+// ===== ألوان الأحكام: مفتاح واحد لكل المصاحف (القيم في app.css: --k-…) =====
+const KC = [["imala", "الإمالة الكبرى", "محلها والرواة وطريق الوجه"], ["taqlil", "التقليل (الإمالة الصغرى)", "محله والرواة وطريق الوجه"], ["fath", "الفتح مقابل الإمالة أو التقليل", "في موضع الخلاف المسجّل فقط"], ["madd", "المد والقصر", "نوع المد ومقداره (قصر، توسط، إشباع). المنفصل غير ملوّن"], ["tasheel", "تسهيل الهمزة", "الهمزة المسهّلة ومعها الإدخال إن اجتمع"], ["ibdal", "إبدال الهمزة", "الحرف المبدل وطريقة الأداء"], ["naql", "نقل حركة الهمزة", "الحركة والحرف المنقولة إليه"], ["idkhal", "الإدخال بين الهمزتين", "ألف الإدخال مع التسهيل أو التحقيق"], ["tahqiq", "تحقيق الهمز في موضع الخلاف", "الهمزة المحققة وطريق الوجه"], ["idgham", "الإدغام", "الحرفان ونوع الإدغام"], ["izhar", "الإظهار في موضع الخلاف", "الحرفان وطريق الإظهار"], ["sila", "الصلة", "ميم الجمع أو هاء الكناية"], ["sakt", "السكت", "موضع السكت ووجهه"], ["farsh", "فرش الحروف", "اللفظ والوجه ومن قرأ به"], ["ikhfa", "الإخفاء في موضع الخلاف", "الحرفان وطريق الإخفاء"], ["ghunna", "الغنة أو تركها", "الوجه الفعلي"], ["tarqiq", "الترقيق", "الحرف المرقق كالراء"], ["tafkhim", "التفخيم أو التغليظ", "الحرف ووجهه كتغليظ اللام"], ["yaidafa", "ياءات الإضافة", "فتح الياء أو إسكانها"], ["zawaid", "ياءات الزوائد", "إثبات الياء أو حذفها وصلًا ووقفًا"], ["waqf", "الوقف والابتداء", "ما يثبت في الوقف أو الابتداء"], ["bayn", "أوجه ما بين السور", "البسملة أو السكت أو الوصل"], ["ishmam", "الإشمام والروم", "تسمية الوجه بجانب العلامة"]];
+const KCN = Object.fromEntries(KC.map(([k, n]) => [k, n]));
+const KCAT = new Map(); // رقم الكلمة في مصحف حفص الجامع -> أحكامها
+function kcOfEntry(e) {
+  const w = e.w || '', L = (e.r || []).map((x) => x[0]).join(' | '), out = [];
+  if (/^(sad|qila|hila)$/.test(e.rule || '')) return ['ishmam'];
+  if (!/^أصول:/.test(w)) return ['farsh'];
+  if (/ياءات الإضافة/.test(w)) return ['yaidafa'];
+  if (/الزوائد/.test(w)) return ['zawaid'];
+  if (/الإدغام/.test(w)) return ['idgham'];
+  if (/الإمالة/.test(w)) { if (/بالإمالة|إمالة كبرى|بالإضجاع|بإمالة/.test(L)) out.push('imala'); if (/تقليل|بين اللفظين/.test(L)) out.push('taqlil'); return out.length ? out : ['imala']; }
+  if (/المد المنفصل/.test(w)) return [];
+  if (/مد/.test(w)) return ['madd'];
+  if (/ميم الجمع|هاء الكناية/.test(w)) return ['sila'];
+  if (/النقل/.test(w)) { out.push('naql'); if (/سكت/.test(L)) out.push('sakt'); return out; }
+  if (/الهمزتان/.test(w)) { out.push('tasheel'); if (/إدخال/.test(L)) out.push('idkhal'); return out; }
+  if (/وقف|الوقف/.test(w)) return ['waqf'];
+  if (/النبيء/.test(w)) return ['tahqiq'];
+  if (/الهمز المفرد الساكن/.test(w)) return ['ibdal'];
+  if (/الهمز/.test(w)) return [/تسهيل|بين بين/.test(L) ? 'tasheel' : 'ibdal'];
+  return ['farsh'];
+}
+function kcIndex(ayat) {
+  for (const [k, es] of Object.entries(ayat)) {
+    const i = ayahIdx.get(k); if (i == null) continue;
+    for (const e of es) { if (e.p == null) continue; const w = ayahStart[i] + e.p, cur = KCAT.get(w) || [];
+      for (const c of kcOfEntry(e)) if (!cur.includes(c)) cur.push(c); if (cur.length) KCAT.set(w, cur); }
+  }
+}
+// صنف الكلمة واللون: الحكم الأول لونها، وعند اجتماع حكمين فأكثر تظهر نقاط صغيرة بألوانها
+function kcAttr(w, farsh) {
+  if (!SET.col || !QIR || RWV.mushaf !== 'base') return null;
+  let c = KCAT.get(w); if (!c && farsh) c = ['farsh']; if (!c) return null;
+  return { cls: ' kc' + (c.length > 1 ? ' kx' : ''), st: ' style="--kc:var(--k-' + c[0] + ')' + (c.length > 1 ? ';--kc2:var(--k-' + c[1] + ')' + (c[2] ? ';--kc3:var(--k-' + c[2] + ')' : '') : '') + '"', c };
+}
+function kcWord(tk, w, key, body, ss, uu, mm, tq) {
+  const k = kcAttr(w, !!ss);
+  if (ss) return '<span class="v' + (approvedAll(B, ss) ? ' ok' : '') + (k ? k.cls : '') + '"' + (k ? k.st : '') + ' data-w="' + w + '" data-k="' + key + '">' + body + '</span>';
+  if (uu || mm) return '<span class="u' + tq + (k ? k.cls : '') + '"' + (k ? k.st : '') + ' data-w="' + w + '" data-k="' + key + '">' + body + '</span>';
+  if (k) return '<span class="kcw' + k.cls + '"' + k.st + ' data-w="' + w + '" data-k="' + key + '">' + body + '</span>';
+  return body;
+}
+function kcLegend() {
+  openSheet(head('مفتاح ألوان الأحكام') + '<div class="kleg">' + KC.map(([k, n, d]) => '<div class="klr"><i style="background:var(--k-' + k + ')"></i><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>').join('') +
+    '<p class="note">اللون يدل على الحكم في الموضع، وعند اجتماع حكمين تظهر فوق الكلمة نقطة بلون كل حكم. المد المنفصل لا يُلوَّن. المطبَّق الآن: مصحف القراءات الجامع ورواية ورش، وبقية الروايات تُضاف تباعًا.</p></div>');
+}
+function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
 const shwOf = (k, kufi = false) => {
@@ -328,7 +377,7 @@ function pageHafs(p) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
       if (RWV.plain) { parts.push(plainFarsh(tk, w, key)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-      parts.push(ss ? '<span class="v' + (approvedAll(B, ss) ? ' ok' : '') + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : (uu || mm) ? '<span class="u' + tq + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : body); w++;
+      parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
     }
     txt += parts.join(' ') + num;
   }
@@ -426,7 +475,7 @@ function pageHafsLines(p, L) {
       if (hid) h = markedWord(tk);
       else if (RWV.plain) h = plainFarsh(tk, w, key);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(tk, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-        h = ss ? '<span class="v' + (approvedAll(B, ss) ? ' ok' : '') + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : (uu || mm) ? '<span class="u' + tq + '" data-w="' + w + '" data-k="' + key + '">' + body + '</span>' : body; }
+        h = kcWord(tk, w, key, body, ss, uu, mm, tq); }
       if (hid) h = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + h + '</span>';
       if (j === lastIdx) h += ' ' + nSp(s, a);
       words[w] = h; lastW = w; w++;
@@ -701,6 +750,8 @@ function bindPairControls() {
   if ($('stopPair')) $('stopPair').onclick = () => { compareId = ''; LS.set('farshComparison',''); closeSheet(); render(); };
 }
 $('topFarsh').onclick = () => sheetIndex('farsh');
+$('bCol').onclick = () => { SET.col = !SET.col; LS.set('col', SET.col); applySet(); kcUI(); render(); };
+$('bKey').onclick = kcLegend;
 $('bTools').onclick = () => { const on = document.body.classList.toggle('botOn'); $('bTools').classList.toggle('on', on); $('bTools').setAttribute('aria-expanded', on); };
 // ===== غطاء السطور: يخفي الآيات، ويُسحب باللمس إلى الأسفل والأعلى، ويقف على حدود الأسطر =====
 const COV = { on: false, idx: 0, page: 0 };
@@ -1155,7 +1206,7 @@ async function openRw(id) {
 const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
-function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' ? 'AM' : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); }
+function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' ? 'AM' : SET.font); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
 let MENU_OPEN = 'about'; // القسم المفتوح في القائمة
 function reMenu() { const y = $('sheet').scrollTop; sheetMenu(); $('sheet').scrollTop = y; }
 function sheetMenu() { sheetBack = null;
@@ -1169,7 +1220,7 @@ function sheetMenu() { sheetBack = null;
   h += '<div class="mh2"><div class="mh2t"><b>الورد اليوم</b><span>' + ar(t.r.length) + ' صفحة اليوم</span></div><div class="mbar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="mpct">الختمة ' + ar(pct) + '٪</div>'
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>';
   h += '<div class="mgrid">' + [['search', IC.search, 'البحث'], ['farsh', IC.star, 'الفرش'], ['idx', IC.list, 'الفهرس'], ['prog', IC.cal, 'الحفظ والنشاط'], ['mem', IC.spk, 'التسميع'], ['test', IC.quiz, 'اختبار الحفظ']].map(([k, i, n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
-  let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'إظهار ألوان الخلاف') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
+  let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'ألوان الأحكام') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
     + '<div class="opt"><span>فتح نافذة الكلمة</span><select data-k="tap">' + [['one', 'نقرة واحدة'], ['off', 'إيقاف']].map(([k, n]) => '<option value="' + k + '"' + (SET.tap === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
   if (RWV.mushaf !== 'base' && M.legend) {
     const C = { m: '#c000c0', b: '#1747c9', r: '#e00000', c: '#00a3cc', g: '#1a9e1a', l: '#3366ff', o: '#e06400', y: '#7a9e00', n: '#c000c0' };
@@ -1209,7 +1260,7 @@ $('sheet').addEventListener('click', (e) => {
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
   const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'qir' || k === 'hafs') { closeSheet(); return setQir(k === 'qir'); } if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
-$('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big') render(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
+$('sheet').addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan2' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big' || k === 'col') render(); if (k === 'col') kcUI(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
 let RWQ = null; // القارئ المفتوح في القائمة
 async function rwDrop() {
@@ -1401,6 +1452,7 @@ document.addEventListener('click', (ev) => {
   }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
+  const kw = t.closest('.kcw'); if (kw) { const i = ayahIdx.get(kw.dataset.k), p = +kw.dataset.w - ayahStart[i], L = (SHD.ayat[kw.dataset.k] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length) { closePop(); wordSheet(kw.dataset.k, kw.textContent, '<div class="kcn">' + (KCAT.get(+kw.dataset.w) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + shwItems(L), 'قيد المراجعة العلمية'); } return; }
   if (t.id === 'usb') return openUsul(); if (t.id === 'qusb') return openQUsul();
   const hd = t.closest('.hid'); if (hd) { reveal(hd.dataset.k); return; }
   if (pop.classList.contains('show') && !t.closest('#scrim')) { closePop(); ev.stopPropagation(); }

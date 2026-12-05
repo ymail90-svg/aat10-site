@@ -497,3 +497,13 @@ body.novc #bVcmd{display:none!important}
 body.novc #modes{grid-template-columns:auto auto auto auto auto auto auto repeat(3,minmax(0,1fr)) auto auto}
 body.novc.hafsOnly #modes{grid-template-columns:auto auto auto auto auto auto repeat(3,minmax(0,1fr)) auto}
 @media(max-width:480px){body.novc #modes,body.novc.hafsOnly #modes{display:flex}}
+
+:root{--k-imala:#7b2fa8;--k-taqlil:#b0306a;--k-fath:#a8693a;--k-madd:#1d5fc4;--k-tasheel:#00897b;--k-ibdal:#2e7d32;--k-naql:#7a7d16;--k-idkhal:#3f3fb0;--k-tahqiq:#5c6f86;--k-idgham:#8a1c3a;--k-izhar:#c2560f;--k-sila:#a67c00;--k-sakt:#4a4a4a;--k-farsh:#b23a1e;--k-ikhfa:#1f6f8b;--k-ghunna:#5f7f68;--k-tarqiq:#5b5bd6;--k-tafkhim:#5d3a1a;--k-yaidafa:#1b6b5a;--k-zawaid:#6a1b6a;--k-waqf:#7a6a8e;--k-bayn:#9c1c2c;--k-ishmam:#46708f}
+body.bg-night{--k-imala:#c08ae0;--k-taqlil:#ec7fb0;--k-fath:#d9a06f;--k-madd:#6ea8ff;--k-tasheel:#4fd1c0;--k-ibdal:#6fcf74;--k-naql:#c2c55a;--k-idkhal:#8f8fff;--k-tahqiq:#9fb3c8;--k-idgham:#e0708e;--k-izhar:#f08a4b;--k-sila:#e6c04a;--k-sakt:#b0b0b0;--k-farsh:#f07a5a;--k-ikhfa:#63b9d8;--k-ghunna:#9cc4a6;--k-tarqiq:#a0a0ff;--k-tafkhim:#c49a72;--k-yaidafa:#5cc4a8;--k-zawaid:#d07ad0;--k-waqf:#b9a9d0;--k-bayn:#ec6a7a;--k-ishmam:#8db4d4}
+.kc,.v.kc,.u.kc,.u.tq.kc{color:var(--kc)}.kcw{cursor:pointer;border-radius:8px}
+.kx{position:relative}.kx::after{content:'';position:absolute;top:-.12em;left:50%;width:.26em;height:.26em;margin-left:-.13em;border-radius:50%;background:var(--kc2);box-shadow:-.36em 0 0 var(--kc),.36em 0 0 var(--kc3,transparent);pointer-events:none}
+body.nocol .kc,body.nocol .v.kc,body.nocol .u.kc{color:inherit}body.nocol .kx::after{display:none}
+.v.hwm,.v.hwn{color:var(--k-naql)}.v.hwm{color:var(--k-farsh)}.v.hwb{color:var(--k-idgham)}.v.hwr{color:var(--k-taqlil)}.v.hwc{color:var(--k-madd)}.v.hwg{color:var(--k-tarqiq)}.v.hwl{color:var(--k-tafkhim)}.v.hwo{color:var(--k-sila)}.v.hwy{color:var(--k-madd)}
+.kcrow{display:flex;gap:6px;width:100%;justify-content:center}.kcrow #bCol{flex:1;max-width:260px;justify-content:center}
+.kleg{padding:4px 14px 14px}.klr{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.klr i{width:18px;height:18px;border-radius:50%;grid-row:span 2}.klr b{font-size:15px}.klr span{font-size:13px;color:var(--mu)}
+.kcn{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.kcn span{display:flex;align-items:center;gap:5px;font-size:14px}.kcn i,.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
