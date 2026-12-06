@@ -761,3 +761,6 @@ body.bg-night #sheet:not(.q10-drawer):not(:has(.mn)),body.bg-night #pop{--ig-bg:
 body.bg-night #sheet:not(.q10-drawer):not(:has(.mn)) :is(.grp h3,.lst .mt),body.bg-night #pop :is(.vl,.vc .who,.vc .nt){color:#c7e0eb}
 @media(max-width:360px){#sheet:not(.q10-drawer):not(:has(.mn)){padding-inline:6px}#sheet:not(.q10-drawer):has(.rws) .qrow{gap:3px;padding:4px}#sheet:not(.q10-drawer):has(.rws) .rbtn{padding:3px;gap:2px}#sheet:not(.q10-drawer):has(.rws) .rbtn svg{width:12px;height:12px}}
 /* END Q10 INTERNAL GLASS */
+
+/* السحب الأفقي يحرّك الصفحة وحدها: لا تمرير أفقي للمستند كله (كان يزيح الشريط العلوي) */
+html,body{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}#readingLayout{overflow-x:clip}
