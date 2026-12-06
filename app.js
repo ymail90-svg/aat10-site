@@ -1923,7 +1923,17 @@ document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') 
 // العمودي: للأعلى عند آخر الصفحة (أو قريبًا منه) يفتح التالية، وللأسفل عند أولها يفتح السابقة
 let tx0 = null, txAx = 0;
 const pgEl = () => $('pages');
+// التقليب الأفقي بطيّ الصفحة كالكتاب: تدور الصفحة الحالية حول حافتها وتنطوي، ثم تنفتح التالية من الحافة المقابلة
+const curPg = () => ($('page') && $('page').closest('.pg')) || pgEl();
+function foldTo(n, sg) {
+  const P = pgEl(), E = curPg(); P.style.transform = ''; P.style.perspective = '1600px';
+  if (n < 1 || n > 604) { E.style.transition = 'transform .2s ease'; E.style.transform = ''; return; }
+  E.style.transformOrigin = (sg > 0 ? 'right' : 'left') + ' center'; E.style.transition = 'transform .26s ease-in, box-shadow .26s'; E.style.boxShadow = '0 0 40px rgba(0,0,0,.25)'; E.style.transform = 'rotateY(' + (sg > 0 ? -88 : 88) + 'deg)';
+  setTimeout(() => { go(n); const N = curPg(); N.style.transformOrigin = (sg > 0 ? 'left' : 'right') + ' center'; N.style.transition = 'none'; N.style.transform = 'rotateY(' + (sg > 0 ? 88 : -88) + 'deg)';
+    requestAnimationFrame(() => requestAnimationFrame(() => { N.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)'; N.style.transform = ''; setTimeout(() => { N.style.transition = ''; N.style.transformOrigin = ''; P.style.perspective = ''; }, 330); })); }, 260);
+}
 function flipTo(n, ax, sg) { // ax: 'x'|'y'، sg: اتجاه الخروج
+  if (ax === 'x') return foldTo(n, sg);
   const P = pgEl(); if (n < 1 || n > 604) { P.style.transition = 'transform .2s ease'; P.style.transform = ''; return; }
   const T = (v) => (ax === 'x' ? 'translateX(' + v + ')' : 'translateY(' + v + ')');
   P.style.transition = 'transform .16s ease-in'; P.style.transform = T(sg * 100 + '%');
@@ -1935,7 +1945,7 @@ document.addEventListener('touchstart', (e) => { tx0 = st.mode === 'tj' || $('sh
 document.addEventListener('touchmove', (e) => { if (!tx0 || e.touches.length > 1) return; const dx = e.touches[0].clientX - tx0[0], dy = e.touches[0].clientY - tx0[1];
   if (!txAx && Math.hypot(dx, dy) > 12) txAx = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : 'n';
   const P = pgEl();
-  if (txAx === 'x') { P.style.transition = 'none'; P.style.transform = 'translateX(' + dx * 0.45 + 'px)'; }
+  if (txAx === 'x') { const E = curPg(); P.style.perspective = '1600px'; E.style.transition = 'none'; E.style.transformOrigin = (dx > 0 ? 'right' : 'left') + ' center'; E.style.transform = 'rotateY(' + (dx > 0 ? -1 : 1) * Math.min(70, Math.abs(dx) / innerWidth * 110) + 'deg)'; }
   else if (txAx === 'y' && SET.vflip && !CONT() && ((dy < 0 && tx0[2]) || (dy > 0 && tx0[3] && st.page > 1))) { P.style.transition = 'none'; P.style.transform = 'translateY(' + dy * 0.35 + 'px)'; }
 }, { passive: true });
 document.addEventListener('touchend', (e) => { if (!tx0) return; const dx = e.changedTouches[0].clientX - tx0[0], dy = e.changedTouches[0].clientY - tx0[1], dt = Math.max(1, Date.now() - tx0[4]), P = pgEl();
@@ -1943,7 +1953,7 @@ document.addEventListener('touchend', (e) => { if (!tx0) return; const dx = e.ch
   if (txAx === 'x' && (Math.abs(dx) > 60 || (fast(dx) && Math.abs(dx) > 25))) flipTo(st.page + (dx > 0 ? 1 : -1), 'x', dx > 0 ? 1 : -1);
   else if (txAx === 'y' && SET.vflip && !CONT() && dy < 0 && tx0[2] && (dy < -60 || (fast(dy) && dy < -25))) flipTo(st.page + 1, 'y', -1);
   else if (txAx === 'y' && SET.vflip && !CONT() && dy > 0 && tx0[3] && st.page > 1 && (dy > 60 || (fast(dy) && dy > 25))) flipTo(st.page - 1, 'y', 1);
-  else if (P.style.transform) { P.style.transition = 'transform .2s ease, opacity .2s ease'; P.style.transform = ''; P.style.opacity = ''; }
+  else { const E = curPg(); if (E.style.transform) { E.style.transition = 'transform .2s ease'; E.style.transform = ''; } if (P.style.transform) { P.style.transition = 'transform .2s ease, opacity .2s ease'; P.style.transform = ''; P.style.opacity = ''; } }
   tx0 = null; txAx = 0; }, { passive: true });
 document.addEventListener('touchcancel', () => { const P = pgEl(); if (P && P.style.transform) { P.style.transition = 'transform .2s ease'; P.style.transform = ''; P.style.opacity = ''; } tx0 = null; txAx = 0; }, { passive: true });
 

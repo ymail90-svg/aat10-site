@@ -766,3 +766,4 @@ body.bg-night #sheet:not(.q10-drawer):not(:has(.mn)) :is(.grp h3,.lst .mt),body.
 html,body{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}#readingLayout{overflow-x:clip}
 html,body{overscroll-behavior:none}#pages{touch-action:pan-y pinch-zoom}
 body.bg-ivory{--pg:#f3e8cf;--bg:#e4d6b6}
+#pages .pg{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:auto}
