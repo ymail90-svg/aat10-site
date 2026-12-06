@@ -401,6 +401,23 @@ function ayahSheet(k, stopsOnly) {
   if (cur) h += '<button class="opt" data-delstop="' + cur + '"><span>إزالة موقف «' + sName(cur) + '»</span></button>';
   openSheet(h + '</div>');
 }
+// زر «موقف» ظاهر دائمًا أسفل الصفحة: يُلمس ثم تُلمس الآية (أي كلمة منها أو رقمها) فيُختار نوع الموقف
+let STOPPICK = false;
+const stopTab = document.createElement('button'); stopTab.id = 'stopTab'; stopTab.type = 'button'; stopTab.setAttribute('aria-label', 'حفظ موقف: المس الزر ثم الآية'); stopTab.textContent = 'موقف'; document.body.append(stopTab);
+stopTab.onclick = (e) => { e.stopPropagation(); STOPPICK = !STOPPICK; document.body.classList.toggle('stopPick', STOPPICK); stopTab.textContent = STOPPICK ? 'المس الآية' : 'موقف'; if (STOPPICK) toast('المس الآية التي تريد الموقف عندها', 2500); };
+function ayahAtPoint(e) {
+  const el = e.target.closest && e.target.closest('#page [data-stop], #page [data-k]'); if (el) return el.dataset.stop || el.dataset.k;
+  if (!e.target.closest || !e.target.closest('#page')) return null;
+  let node = null; try { const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; node = r && r.startContainer; } catch (er) {}
+  node = node || e.target; // الكلمة العادية: الآية هي التي يأتي رقمها بعدها
+  for (const n of document.querySelectorAll('#page [data-stop]')) if (node.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING || n.contains(node)) return n.dataset.stop;
+  return null;
+}
+document.addEventListener('click', (e) => {
+  if (!STOPPICK) return; if (e.target.closest('#stopTab')) return;
+  const k = ayahAtPoint(e); if (!k) return;
+  e.stopPropagation(); e.preventDefault(); STOPPICK = false; document.body.classList.remove('stopPick'); stopTab.textContent = 'موقف'; ayahSheet(k, true);
+}, true);
 document.addEventListener('click', (e) => {
   const n = e.target.closest('[data-stop]'); if (!n || st.mode !== 'show') return;
   e.stopPropagation(); ayahSheet(n.dataset.stop, false);
@@ -1222,7 +1239,7 @@ function render() {
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
   $('tRw').textContent = RWV.n;
-  $('pnum').value = ar(st.page);
+  $('pnum').value = ar(st.page); if ($('stopTab')) $('stopTab').hidden = st.mode !== 'show';
   const usul = RWV.plain ? '' : RWV.mushaf === 'base' ? (B.usul[st.page] ? '<button class="usb" id="usb">أصول الصفحة</button>' : '') : (M.usul && M.usul.length ? '<button class="usb" id="qusb">' + esc(M.usulTitle || 'تعريف المصحف') + '</button>' : '');
   const foot = RWV.plain ? 'المرجع: مشروع تنزيل' : RWV.mushaf === 'base' ? 'المرجع: مشروع تنزيل ومصحف الراجح' : M.foot || '';
   $('below').innerHTML = usul + '<div class="ft"><span>' + esc(foot) + '</span><span class="dr">مسودة — تحتاج اعتماد المراجع</span></div>';

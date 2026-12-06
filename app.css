@@ -767,3 +767,8 @@ html,body{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
 html,body{overscroll-behavior:none}#pages{touch-action:pan-y pinch-zoom}
 body.bg-ivory{--pg:#f3e8cf;--bg:#e4d6b6}
 #pages .pg{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:auto}
+
+/* زر «موقف» الأحمر الثابت أسفل الصفحة، مكتوب بالطول */
+#stopTab{position:fixed;left:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;writing-mode:vertical-rl;text-orientation:mixed;padding:12px 7px;min-width:34px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#d64535,#a8281b);color:#fff;font:600 15px system-ui,Tahoma,sans-serif;letter-spacing:1px;box-shadow:2px 3px 10px #0004;cursor:pointer}
+#stopTab[hidden]{display:none}body.botOn #stopTab{bottom:calc(var(--botH,250px) + 10px)}
+body.stopPick #stopTab{background:linear-gradient(180deg,#f2d28a,#c9a24a);color:#4a1a10}body.stopPick #page{cursor:crosshair;outline:2px dashed #d64535;outline-offset:-4px}
