@@ -1921,17 +1921,17 @@ const pgEl = () => $('pages');
 function flipTo(n, ax, sg) { // ax: 'x'|'y'، sg: اتجاه الخروج
   const P = pgEl(); if (n < 1 || n > 604) { P.style.transition = 'transform .2s ease'; P.style.transform = ''; return; }
   const T = (v) => (ax === 'x' ? 'translateX(' + v + ')' : 'translateY(' + v + ')');
-  P.style.transition = 'transform .16s ease-in, opacity .16s ease-in'; P.style.transform = T(sg * 35 + '%'); P.style.opacity = '0';
+  P.style.transition = 'transform .16s ease-in'; P.style.transform = T(sg * 100 + '%');
   setTimeout(() => { go(n); if (ax === 'y') scrollTo(0, sg < 0 ? 0 : document.documentElement.scrollHeight);
-    P.style.transition = 'none'; P.style.transform = T(-sg * 25 + '%');
-    requestAnimationFrame(() => requestAnimationFrame(() => { P.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s ease-out'; P.style.transform = ''; P.style.opacity = ''; })); }, 160);
+    P.style.transition = 'none'; P.style.transform = T(-sg * 100 + '%');
+    requestAnimationFrame(() => requestAnimationFrame(() => { P.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; P.style.transform = ''; P.style.opacity = ''; setTimeout(() => { P.style.transition = ''; P.style.transform = ''; }, 260); })); }, 160);
 }
 document.addEventListener('touchstart', (e) => { tx0 = st.mode === 'tj' || $('sheet').classList.contains('show') || e.target.closest('[data-stop]') || e.target.closest('#hzBar') ? null : [e.touches[0].clientX, e.touches[0].clientY, scrollY + innerHeight >= document.documentElement.scrollHeight - 40, scrollY <= 40, Date.now()]; txAx = 0; }, { passive: true });
 document.addEventListener('touchmove', (e) => { if (!tx0 || e.touches.length > 1) return; const dx = e.touches[0].clientX - tx0[0], dy = e.touches[0].clientY - tx0[1];
   if (!txAx && Math.hypot(dx, dy) > 12) txAx = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : 'n';
   const P = pgEl();
   if (txAx === 'x') { P.style.transition = 'none'; P.style.transform = 'translateX(' + dx * 0.45 + 'px)'; }
-  else if (txAx === 'y' && SET.vflip && !CONT() && ((dy < 0 && tx0[2]) || (dy > 0 && tx0[3] && st.page > 1))) { P.style.transition = 'none'; P.style.transform = 'translateY(' + dy * 0.35 + 'px)'; P.style.opacity = String(Math.max(0.55, 1 - Math.abs(dy) / 700)); }
+  else if (txAx === 'y' && SET.vflip && !CONT() && ((dy < 0 && tx0[2]) || (dy > 0 && tx0[3] && st.page > 1))) { P.style.transition = 'none'; P.style.transform = 'translateY(' + dy * 0.35 + 'px)'; }
 }, { passive: true });
 document.addEventListener('touchend', (e) => { if (!tx0) return; const dx = e.changedTouches[0].clientX - tx0[0], dy = e.changedTouches[0].clientY - tx0[1], dt = Math.max(1, Date.now() - tx0[4]), P = pgEl();
   const fast = (d) => Math.abs(d) / dt > 0.45; // سحبة سريعة قصيرة تكفي
