@@ -189,10 +189,10 @@ function kcHW(key, w) {
 const kSk = (x) => x.replace(/[^\u0621-\u064A]/g, '').replace(/ؤ/g, 'و').replace(/[ئى]/g, 'ي').replace(/[ءأإآا]/g, '').replace(/ة/g, 'ه');
 function kcPos(i, e) {
   const out = [ayahStart[i] + e.p], m = /\(([^)]*)\)\s*$/.exec(e.w || ''); if (!m || !/^أصول:/.test(e.w)) return out;
-  const ph = m[1].split('،').map((x) => kSk(x.trim().split(/\s+/)[0])).filter(Boolean); if (ph.length < 2) return out;
+  // الأصل يطّرد: كل كلمة من كلمات الحكم المذكورة تُلوَّن في كل مواضعها من الآية بعد أول موضع، لا في أولها وحده (بأسمائهم ... بأسمائهم)
+  const ph = new Set(m[1].split('،').map((x) => kSk(x.trim().split(/\s+/)[0])).filter(Boolean)); if (!ph.size) return out;
   const toks = B.ayahs[i][2].split(' ').filter((t) => !MARK.test(t)).map(kSk);
-  let q = e.p + 1;
-  for (const f of ph.slice(1)) { let j = q; while (j < toks.length && toks[j] !== f) j++; if (j < toks.length) { out.push(ayahStart[i] + j); q = j + 1; } }
+  for (let j = e.p + 1; j < toks.length; j++) if (ph.has(toks[j])) out.push(ayahStart[i] + j);
   return out;
 }
 function kcIndex(ayat) {
