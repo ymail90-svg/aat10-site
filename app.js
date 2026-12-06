@@ -994,7 +994,7 @@ async function updatePairMargin() {
             continue; }
           const pair = differentFaces(groups, RWV.id, other.id);
           if (pair) rows.push('<article><small>' + esc(B.suras[Number(local.split(':')[0])-1].name) + ' · ' + ar(local.split(':')[1]) + '</small><strong>' + esc(word) + '</strong>' +
-            [RWV, other].map((r,i) => '<div class="pair-' + (i === 0 ? 'first' : 'second') + '"><b>' + esc(r.n) + (r.baseReader && !printedEditions[r.id] ? ' (بالهامش)' : '') + '</b> ' + esc(pair[i]) + '</div>').join('') + '</article>');
+            [RWV, other].map((r,i) => '<div class="pair-' + (i === 0 ? 'first' : 'second') + '"><b>' + esc(r.n) + '</b> ' + esc(pair[i]) + '</div>').join('') + '</article>');
         }
       }
     }
@@ -1641,9 +1641,9 @@ async function sheetRiwayat() {
   for (const q of REG.qurra) {
     h += '<div class="qrow"><b>' + esc(q.q) + '</b>';
     for (const r of q.r) {
-      if (r.status !== 'ready') { h += '<button class="rbtn off" disabled><span class="rn"><b>' + esc(r.n) + (r.baseReader ? ' (بالهامش)' : '') + '</b><small>قريبًا</small></span></button>'; continue; }
+      if (r.status !== 'ready') { h += '<button class="rbtn off" disabled><span class="rn"><b>' + esc(r.n) + '</b><small>قريبًا</small></span></button>'; continue; }
       const saved = r.mushaf === 'base' || mushafCache[r.mushaf] || (await isSaved('data/m/' + r.mushaf + '.json')), sel = r.id === RWV.id;
-      h += '<button class="rbtn' + (sel ? ' sel' : '') + (saved ? ' sv' : '') + '" data-rw="' + r.id + '" aria-label="' + esc(r.n + (saved ? '، جاهزة دون اتصال' : '، تُنزَّل عند الفتح')) + '"><span class="rn"><b>' + esc(r.n) + (r.baseReader ? ' (بالهامش)' : '') + '</b>' + (sel ? '<small>' + (saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small>' : '') + '</span>' + ic(saved ? IC.ok : IC.dl) + '</button>';
+      h += '<button class="rbtn' + (sel ? ' sel' : '') + (saved ? ' sv' : '') + '" data-rw="' + r.id + '" aria-label="' + esc(r.n + (saved ? '، جاهزة دون اتصال' : '، تُنزَّل عند الفتح')) + '"><span class="rn"><b>' + esc(r.n) + '</b>' + (sel ? '<small>' + (saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small>' : '') + '</span>' + ic(saved ? IC.ok : IC.dl) + '</button>';
     }
     h += '</div>';
   }
@@ -1735,9 +1735,9 @@ async function rwDrop() {
     h += '<button class="rdq' + (o ? ' on' : '') + (has ? ' cur' : '') + '" data-rdq="' + esc(q.q) + '" aria-expanded="' + o + '"><span>' + esc(q.q) + '</span>' + ic(o ? IC.chD : IC.chL) + '</button>';
     if (o) { h += '<div class="rdr">';
       for (const r of q.r) {
-        if (r.status !== 'ready') { h += '<button class="off" disabled><b>' + esc(r.n) + (r.baseReader ? ' (بالهامش)' : '') + '</b><small>قريبًا</small></button>'; continue; }
+        if (r.status !== 'ready') { h += '<button class="off" disabled><b>' + esc(r.n) + '</b><small>قريبًا</small></button>'; continue; }
         const saved = r.mushaf === 'base' || mushafCache[r.mushaf] || (await isSaved('data/m/' + r.mushaf + '.json'));
-        h += '<button class="' + (r.id === RWV.id ? 'sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(r.n) + (r.baseReader ? ' (بالهامش)' : '') + '</b><small>' + (r.id === RWV.id ? 'المفتوح الآن' : saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small></button>';
+        h += '<button class="' + (r.id === RWV.id ? 'sel' : '') + '" data-rwd="' + r.id + '"><b>' + esc(r.n) + '</b><small>' + (r.id === RWV.id ? 'المفتوح الآن' : saved ? 'جاهزة دون اتصال' : 'تُنزَّل عند الفتح') + '</small></button>';
       }
       h += '</div>'; }
   }
