@@ -1744,8 +1744,7 @@ async function rwDrop() {
   h += '<button class="rdm" data-rdmore>' + ic(IC.dl) + '<span>تنزيل الروايات وإدارتها</span></button>';
   d.innerHTML = h;
   const b = $('bRw').getBoundingClientRect(), top = $('modes').getBoundingClientRect().bottom + 6;
-  d.style.top = top + 'px'; d.style.left = Math.max(8, Math.min(b.left, innerWidth - d.offsetWidth - 8)) + 'px';
-  d.classList.add('show'); $('bRw').setAttribute('aria-expanded', 'true');
+  d.style.top = top + 'px'; d.classList.add('show'); const vw = document.documentElement.clientWidth || innerWidth; d.style.left = Math.max(8, Math.min(b.left + b.width / 2 - d.offsetWidth / 2, vw - d.offsetWidth - 8)) + 'px'; $('bRw').setAttribute('aria-expanded', 'true');
 }
 function rwDropClose() { $('rwDrop').classList.remove('show'); $('bRw').setAttribute('aria-expanded', 'false'); RWQ = null; }
 $('bRw').onclick = () => { if ($('rwDrop').classList.contains('show')) rwDropClose(); else { closePop(); rwDrop(); } };

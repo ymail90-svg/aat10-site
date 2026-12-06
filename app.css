@@ -778,3 +778,4 @@ body.stopPick #stopTab{background:linear-gradient(180deg,#f2d28a,#c9a24a);color:
 /* التهجد: نص الصفحات بسماكة القراءة نفسها، وشريط التحكم فوق كل شيء ولا يغطيه تنبيه */
 body:not(.bg-night).m-tj #pages .in .tx,body:not(.bg-night).m-tj #pages .in .lines{-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
 body.m-tj .tjc{z-index:60}body.m-tj .toast{pointer-events:none}
+.rwd{z-index:50}
