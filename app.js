@@ -1323,7 +1323,7 @@ function setMode(m) {
   if (m === 'tj') tj.on = true; autoFlip();
   render(); if (m !== 'tj') scrollTo(0, 0);
 }
-$('modes').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); };
+$('modes').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; if (b.dataset.m === 'tj' && st.mode === 'tj') { tj.on = !tj.on; tjUI(); return toast(tj.on ? 'استئناف التمرير' : 'توقف التمرير'); } setMode(b.dataset.m); }; // لمس «تهجد» وهو يعمل يوقفه ويستأنفه
 function reveal(key) { st.revealed.add(key); st.last = key; render(); }
 function mark(kind) { const k = st.last || pageKeys().find((x) => !st.revealed.has(x)); if (!k) return; st.marks.set(k, kind); toast((kind === 'mistake' ? 'سُجّل خطأ في الآية ' : 'سُجّل تردد في الآية ') + ar(k.split(':')[1])); }
 $('revNext').onclick = () => { const k = pageKeys().find((x) => isHidden(x)); if (k) reveal(k); };
