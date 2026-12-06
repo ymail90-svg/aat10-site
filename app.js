@@ -3131,3 +3131,22 @@ document.addEventListener('click', (e) => {
 }, true);
 document.addEventListener('keydown', (e) => { const o = $('guide'); if (o && !o.hidden && e.key === 'Escape') guideClose(); });
 addEventListener('resize', () => { const o = $('guide'); if (o && !o.hidden) guideShow(); });
+
+/* v243: محاذاة زر الراوي (bRw) تحت زر القراءات (bQir) في الجوال */
+(function(){
+  function alignRw(){
+    const Q=document.getElementById('bQir'), R=document.getElementById('bRw'); if(!Q||!R) return;
+    R.style.transform=''; R.style.minWidth='';
+    if(innerWidth>480||!Q.offsetParent||!R.offsetParent) return;
+    R.style.minWidth=Q.offsetWidth+'px';
+    const q=Q.getBoundingClientRect(), r=R.getBoundingClientRect();
+    if(r.top<=q.top+2) return;
+    R.style.transform='translateX('+((q.left+q.width/2)-(r.left+r.width/2))+'px)';
+  }
+  let t; const go=()=>{clearTimeout(t);t=setTimeout(alignRw,30);};
+  addEventListener('resize',go); addEventListener('load',go);
+  const M=document.getElementById('modes');
+  if(M) new MutationObserver(go).observe(M,{childList:true,characterData:true,subtree:true});
+  new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
+  go();
+})();
