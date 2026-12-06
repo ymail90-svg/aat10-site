@@ -403,7 +403,7 @@ function ayahSheet(k, stopsOnly) {
 }
 // زر «موقف» ظاهر دائمًا أسفل الصفحة: يُلمس ثم تُلمس الآية (أي كلمة منها أو رقمها) فيُختار نوع الموقف
 let STOPPICK = false;
-const stopTab = document.createElement('button'); stopTab.id = 'stopTab'; stopTab.type = 'button'; stopTab.setAttribute('aria-label', 'حفظ موقف: المس الزر ثم الآية'); stopTab.textContent = 'موقف'; document.body.append(stopTab);
+const stopTab = document.createElement('button'); stopTab.id = 'stopTab'; stopTab.type = 'button'; stopTab.setAttribute('aria-label', 'حفظ موقف: المس الزر ثم الآية'); stopTab.textContent = 'موقف'; document.body.append(stopTab); window.__stopTab = stopTab; // يُحتفظ بالمرجع لأن الزر يُنقل داخل الصفحة وتُعاد كتابتها
 stopTab.onclick = (e) => { e.stopPropagation(); STOPPICK = !STOPPICK; document.body.classList.toggle('stopPick', STOPPICK); stopTab.textContent = STOPPICK ? 'المس الآية' : 'موقف'; if (STOPPICK) toast('المس الآية التي تريد الموقف عندها', 2500); };
 function ayahAtPoint(e) {
   const el = e.target.closest && e.target.closest('#page [data-stop], #page [data-k]'); if (el) return el.dataset.stop || el.dataset.k;
@@ -1239,7 +1239,7 @@ function render() {
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
   $('tRw').textContent = RWV.n;
-  $('pnum').value = ar(st.page); if ($('stopTab')) $('stopTab').hidden = st.mode !== 'show';
+  $('pnum').value = ar(st.page); if (window.__stopTab) { const T = window.__stopTab, pn = document.querySelector('#page .pnum'); T.hidden = st.mode !== 'show'; if (pn) { pn.classList.add('withStop'); pn.append(T); T.classList.add('inPn'); } else { document.body.append(T); T.classList.remove('inPn'); } }
   const usul = RWV.plain ? '' : RWV.mushaf === 'base' ? (B.usul[st.page] ? '<button class="usb" id="usb">أصول الصفحة</button>' : '') : (M.usul && M.usul.length ? '<button class="usb" id="qusb">' + esc(M.usulTitle || 'تعريف المصحف') + '</button>' : '');
   const foot = RWV.plain ? 'المرجع: مشروع تنزيل' : RWV.mushaf === 'base' ? 'المرجع: مشروع تنزيل ومصحف الراجح' : M.foot || '';
   $('below').innerHTML = usul + '<div class="ft"><span>' + esc(foot) + '</span><span class="dr">مسودة — تحتاج اعتماد المراجع</span></div>';
