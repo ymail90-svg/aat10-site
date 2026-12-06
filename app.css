@@ -601,3 +601,40 @@ body.bg-night .hz .hzme{background:#18324a}
 
 /* تبويبا المذكرة: «أوجه القراءة» الأوجه ومن قرأ بها، و«الشاهد» الأبيات وشرحها */
 .pv[data-pv=v] .shb,.pv[data-pv=v] .shx{display:none}.pv[data-pv=s] .shr,.pv[data-pv=s] .kcn{display:none}
+
+/* Q10 drawer: append to app.css. Only the main menu is affected. */
+#sheet.q10-drawer {display:block; position:fixed; inset:0 0 0 auto; width:55vw; max-width:300px; max-height:none; height:100%; height:100dvh; margin:0; box-sizing:border-box; padding:calc(8px + env(safe-area-inset-top)) 7px calc(8px + env(safe-area-inset-bottom)); border-radius:16px 0 0 16px; border-left:1px solid #d5edf66b; color:#fff; background:linear-gradient(145deg,rgba(22,63,85,.97),rgba(57,127,152,.89),rgba(25,75,101,.96)); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:-8px 0 28px #102b4533; transform:translateX(105%); visibility:hidden; transition:transform .28s cubic-bezier(.22,1,.36,1),visibility .28s; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; direction:rtl; }
+#sheet.q10-drawer.show {transform:translateX(0);visibility:visible;}
+#sheet.q10-drawer .grab{display:none}
+#sheet.q10-drawer .sh{margin:0 0 8px;padding:0 2px;gap:4px;border:0;min-width:0}
+#sheet.q10-drawer .sh h2{color:#f0d598;font-size:15px; margin:0}
+#sheet.q10-drawer .sh .x{color:white;background:#ffffff15;width:32px;height:32px;flex:none}
+#sheet.q10-drawer .mn{min-width:0;max-width:100%;padding:0;color:white}
+#sheet.q10-drawer .acc,#sheet.q10-drawer .acch.solo{margin:0 0 4px;background:#ffffff12;border:1px solid #ffffff39;border-radius:9px;overflow:hidden;box-shadow:none}
+#sheet.q10-drawer .acch{min-height:40px;width:100%;padding:5px 7px;color:white;font-size:14px;font-weight:600;gap:5px;line-height:1.4;white-space:normal}
+#sheet.q10-drawer .acch span{min-width:0;overflow-wrap:anywhere}
+#sheet.q10-drawer .acch svg,#sheet.q10-drawer .opt svg{width:16px;height:16px;flex:none;color:#efd59b}
+#sheet.q10-drawer .acc.on .acch{background:#ffffff1c}
+#sheet.q10-drawer .accb{background:#11394a40;padding:3px 4px 6px;animation:q10Expand .2s ease-out}
+@keyframes q10Expand{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+#sheet.q10-drawer .opt{min-height:38px;padding:5px 3px;gap:4px;font-size:13px;line-height:1.5;color:#fff;border-color:#ffffff20;flex-wrap:wrap;overflow-wrap:anywhere}
+#sheet.q10-drawer .opt select{max-width:100%;width:100%;font-size:12px;color:#163f55;background:#eaf4f9;border-radius:6px}
+#sheet.q10-drawer .opt input[type=checkbox]{accent-color:#c9a24a;flex:none}
+#sheet.q10-drawer .mgrid{display:grid;grid-template-columns:1fr;gap:4px;margin:0}
+#sheet.q10-drawer .mgrid button,#sheet.q10-drawer .mcard{min-height:38px;padding:5px;gap:5px;margin:0;background:#ffffff12;border:1px solid #ffffff26;border-radius:8px;color:#fff;box-shadow:none}
+#sheet.q10-drawer .mgrid b,#sheet.q10-drawer .mtx b{font-size:13px;white-space:normal}
+#sheet.q10-drawer .mtx small{font-size:11px;color:#d6edf6}
+#sheet.q10-drawer .mi{width:24px;height:24px;border-radius:6px;color:#efd59b;background:#ffffff12}
+#sheet.q10-drawer .mi svg,#sheet.q10-drawer .mcard>svg{width:15px;height:15px;color:#efd59b}
+#sheet.q10-drawer .mh2{margin:0;padding:6px;border-radius:8px;background:#ffffff12;box-shadow:none}
+#sheet.q10-drawer .mh2t{flex-wrap:wrap;gap:3px}
+#sheet.q10-drawer .mh2t b,#sheet.q10-drawer .mh2t span,#sheet.q10-drawer .mpct{font-size:12px}
+#sheet.q10-drawer .mh2b{grid-template-columns:1fr;gap:4px;margin-top:5px}
+#sheet.q10-drawer .mh2b button{min-height:36px;border-radius:7px;font-size:12px;flex-direction:row}
+#sheet.q10-drawer .abt,#sheet.q10-drawer .note,#sheet.q10-drawer .mt,#sheet.q10-drawer .abt1,#sheet.q10-drawer .abt2{color:#eef7fa;font-size:13px;overflow-wrap:anywhere;padding-inline:3px}
+#sheet.q10-drawer .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#sheet.q10-drawer .swl{display:flex;flex-wrap:wrap;gap:4px}
+#sheet.q10-drawer .swl button{min-width:0;max-width:100%;color:white;font-size:11px}
+#scrim.q10-drawer-scrim{background:#102c401f;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+body.bg-night #sheet.q10-drawer{background:linear-gradient(145deg,#102b3aef,#214c60ed,#102d3df5)}
+@media(prefers-reduced-motion:reduce){#sheet.q10-drawer{transition:none}#sheet.q10-drawer .accb{animation:none}}
