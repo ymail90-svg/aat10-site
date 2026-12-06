@@ -598,3 +598,6 @@ body.bg-night .hz .hzme{background:#18324a}
 .printEntry.fxe .fxr{display:block;font-size:13.5px;line-height:1.7;color:var(--tx)}.printEntry.fxe .fxr em{font-style:normal;font-weight:bold;color:var(--gd)}
 
 .lines.qwait{visibility:hidden}
+
+/* تبويبا المذكرة: «أوجه القراءة» الأوجه ومن قرأ بها، و«الشاهد» الأبيات وشرحها */
+.pv[data-pv=v] .shb,.pv[data-pv=v] .shx{display:none}.pv[data-pv=s] .shr,.pv[data-pv=s] .kcn{display:none}
