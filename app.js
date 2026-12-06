@@ -1210,7 +1210,7 @@ function render() {
   closePop();
   updatePairMargin();
   if (st.mode === 'tj') return renderTj();
-  $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); if (qcfOn()) qcfWait(st.page); markSampleDifferences();
+  if (CONT()) renderCont(); else { $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); } if (qcfOn()) qcfWait(st.page); markSampleDifferences();
   placeCover();
   if (FX && Date.now() < FX.until) fxAyah(FX.key, false);
   const s = firstSura(st.page);
@@ -1229,7 +1229,40 @@ function render() {
   }
   LS.set('page', st.page); track(); markUI(); pushRecent(); decoratePage(); { const j = B.juzByPage[st.page - 1]; loadShw(j); if (j < 30) loadShw(j + 1); if (j > 1) loadShw(j - 1); } if (!$('aud')) audInit(); audRw(); audSync(); audMark();
 }
-function go(p) { if (p < 1 || p > 604) return; if (typeof VZ !== 'undefined' && VZ.on) vStop(''); st.page = p; st.last = null; st.revealed.clear(); st.part = null; render(); scrollTo(0, 0); }
+function go(p) { if (p < 1 || p > 604) return; CONTKEEP = false; if (typeof VZ !== 'undefined' && VZ.on) vStop(''); st.page = p; st.last = null; st.revealed.clear(); st.part = null; render(); scrollTo(0, 0); }
+
+// ===== القراءة المتصلة: الصفحات متتابعة رأسيًا كملف PDF، تُضاف التالية والسابقة أثناء التمرير بلا قفز =====
+// الصفحة الحالية وحدها تحمل id="page" (تعتمد عليها بقية الخصائص)، وتنتقل إليها مع التمرير
+let CONTKEEP = true;
+const CONT = () => SET.cont && st.mode === 'show' && !(typeof HS !== 'undefined' && HS && HS.on);
+function contPage(p, before) {
+  if (p < 1 || p > 604 || document.querySelector('#pages .pg[data-p="' + p + '"]')) return null;
+  const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = p; d.innerHTML = '<div class="in"' + (p === st.page ? ' id="page"' : '') + '>' + pageHTML(p) + '</div>';
+  const P = $('pages'); if (before) { const h0 = document.documentElement.scrollHeight; P.prepend(d); fitLines(d); scrollBy(0, document.documentElement.scrollHeight - h0); } else { P.append(d); fitLines(d); }
+  if (qcfOn()) { qcfFace(p); const q = QFL.get(qcfV() + ':' + p); if (q) q.then(() => fitLines(d)); }
+  return d;
+}
+function renderCont() {
+  const old = $('page'), off = CONTKEEP && old ? old.getBoundingClientRect().top : null; CONTKEEP = true;
+  $('pages').innerHTML = ''; contPage(st.page); contPage(st.page + 1);
+  if (off != null) { const cur = $('page'); if (cur) scrollBy(0, cur.getBoundingClientRect().top - off); }
+}
+let contRaf = 0;
+addEventListener('scroll', () => { if (contRaf || !CONT()) return; contRaf = requestAnimationFrame(() => { contRaf = 0; if (!CONT()) return;
+  const pgs = [...document.querySelectorAll('#pages .pg[data-p]')]; if (!pgs.length) return;
+  if (innerHeight + scrollY > document.documentElement.scrollHeight - 1600) contPage(+pgs[pgs.length - 1].dataset.p + 1);
+  if (scrollY < 900) contPage(+pgs[0].dataset.p - 1, true);
+  const top = ($('modes') ? $('modes').getBoundingClientRect().bottom : 0) + innerHeight * 0.25;
+  const cur = [...document.querySelectorAll('#pages .pg[data-p]')].find((e) => e.getBoundingClientRect().bottom > top); if (!cur) return;
+  const p = +cur.dataset.p; if (p === st.page) return;
+  const o = $('page'); if (o) o.removeAttribute('id'); cur.querySelector('.in').id = 'page';
+  st.page = p; st.last = null; LS.set('page', p); try { track(); } catch (e) {}
+  const sr = firstSura(p); $('tSura').textContent = 'سورة ' + B.suras[sr - 1].name; $('hSura').textContent = B.suras[sr - 1].name + ' ▾';
+  $('tSub').textContent = 'صفحة ' + ar(p) + ' · الجزء ' + ar(B.juzByPage[p - 1]); $('pnum').value = ar(p);
+  if (qcfOn()) { qcfFace(p + 1); qcfFace(p - 1); }
+  // إبقاء الصفحات القريبة فقط: ما بعد عن الحالية بأكثر من ثلاث يُزال (مع تعويض التمرير لما فوقها)
+  for (const e of document.querySelectorAll('#pages .pg[data-p]')) { const q = +e.dataset.p; if (Math.abs(q - p) > 3) { if (q < p) { const h = e.offsetHeight; e.remove(); scrollBy(0, -h); } else e.remove(); } }
+}); }, { passive: true });
 
 // ===== التهجد: صفحات متصلة وتمرير تلقائي =====
 const tj = { speed: LS.get('tjSpeed', 10), on: true, next: 1, raf: 0, acc: 0 };
@@ -1606,7 +1639,7 @@ async function openRw(id) {
   catch (e) { hideToast(); toast('تعذّر تنزيل المصحف، تحقق من الاتصال'); }
 }
 
-const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), vflip: LS.get('vflip', true), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
+const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), vflip: LS.get('vflip', true), cont: LS.get('cont', true), theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan2', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'AM') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['night', '#141a1e', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
 function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); if (typeof tfUI === 'function') try { tfUI(); } catch (e) {} document.body.classList.remove('bg-white', 'bg-sand', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
@@ -1639,7 +1672,7 @@ function sheetMenu() { sheetBack = null;
     chk('big', 'تكبير الخط (يلتف النص مع الشاشة)') + chk('vcmd', 'إظهار زر الأوامر الصوتية (المايك)') +
     '<div class="opt"><span>المظهر</span><select data-k="theme">' + [['manual', 'حسب الخلفية'], ['auto', 'تلقائي (حسب الجوال)']].map(([k, n]) => '<option value="' + k + '"' + (SET.theme === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
     '<div class="opt bgo"><span>لون الخلفية</span><div class="swl">' + BGS.map(([k, c, n]) => '<button data-bg="' + k + '" class="' + (SET.bg === k ? 'on' : '') + '" aria-label="' + n + '"><i style="background:' + c + '">' + (SET.bg === k ? ic(IC.ok) : '') + '</i><span>' + n + '</span></button>').join('') + '</div></div>');
-  h += sec('flip', 'تقليب الصفحات والشاشة', chk('edge', 'تقليب الصفحة بلمس حافتي الشاشة') + chk('vflip', 'تقليب الصفحة بالسحب من الأسفل إلى الأعلى') +
+  h += sec('flip', 'تقليب الصفحات والشاشة', chk('edge', 'تقليب الصفحة بلمس حافتي الشاشة') + chk('cont', 'تمرير متصل بين الصفحات (كملف PDF)') + chk('vflip', 'تقليب الصفحة بالسحب من الأسفل إلى الأعلى') +
     '<div class="opt"><label style="display:flex;gap:8px;align-items:center">تقليب تلقائي<input type="checkbox" data-set="auto"' + (SET.auto ? ' checked' : '') + '></label><span>كل <select data-k="autoSec">' + [20, 30, 45, 60, 90, 120].map((n) => '<option value="' + n + '"' + (SET.autoSec == n ? ' selected' : '') + '>' + ar(n) + '</option>').join('') + '</select> ثانية</span></div>' +
     chk('wake', 'إبقاء الشاشة مضيئة') + '<button class="opt" data-act="tj"><span>وضع التهجد (تمرير متصل)</span>' + ic(IC.chL) + '</button>');
   h += sec('tf', 'لغة التفسير', '<div class="opt"><span>اللغة</span><select data-k="tlang">' + TF.map(([k, n]) => '<option value="' + k + '"' + (SET.tlang === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div><p class="note" style="padding:0 14px">اضغط على الآية ضغطًا مطولًا (ثانية واحدة) لعرض تفسيرها باللغة المختارة. المصدر: مجمع الملك فهد لطباعة المصحف الشريف.</p>');
@@ -1898,13 +1931,13 @@ document.addEventListener('touchmove', (e) => { if (!tx0 || e.touches.length > 1
   if (!txAx && Math.hypot(dx, dy) > 12) txAx = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : 'n';
   const P = pgEl();
   if (txAx === 'x') { P.style.transition = 'none'; P.style.transform = 'translateX(' + dx * 0.45 + 'px)'; }
-  else if (txAx === 'y' && SET.vflip && ((dy < 0 && tx0[2]) || (dy > 0 && tx0[3] && st.page > 1))) { P.style.transition = 'none'; P.style.transform = 'translateY(' + dy * 0.35 + 'px)'; P.style.opacity = String(Math.max(0.55, 1 - Math.abs(dy) / 700)); }
+  else if (txAx === 'y' && SET.vflip && !CONT() && ((dy < 0 && tx0[2]) || (dy > 0 && tx0[3] && st.page > 1))) { P.style.transition = 'none'; P.style.transform = 'translateY(' + dy * 0.35 + 'px)'; P.style.opacity = String(Math.max(0.55, 1 - Math.abs(dy) / 700)); }
 }, { passive: true });
 document.addEventListener('touchend', (e) => { if (!tx0) return; const dx = e.changedTouches[0].clientX - tx0[0], dy = e.changedTouches[0].clientY - tx0[1], dt = Math.max(1, Date.now() - tx0[4]), P = pgEl();
   const fast = (d) => Math.abs(d) / dt > 0.45; // سحبة سريعة قصيرة تكفي
   if (txAx === 'x' && (Math.abs(dx) > 60 || (fast(dx) && Math.abs(dx) > 25))) flipTo(st.page + (dx > 0 ? 1 : -1), 'x', dx > 0 ? 1 : -1);
-  else if (txAx === 'y' && SET.vflip && dy < 0 && tx0[2] && (dy < -60 || (fast(dy) && dy < -25))) flipTo(st.page + 1, 'y', -1);
-  else if (txAx === 'y' && SET.vflip && dy > 0 && tx0[3] && st.page > 1 && (dy > 60 || (fast(dy) && dy > 25))) flipTo(st.page - 1, 'y', 1);
+  else if (txAx === 'y' && SET.vflip && !CONT() && dy < 0 && tx0[2] && (dy < -60 || (fast(dy) && dy < -25))) flipTo(st.page + 1, 'y', -1);
+  else if (txAx === 'y' && SET.vflip && !CONT() && dy > 0 && tx0[3] && st.page > 1 && (dy > 60 || (fast(dy) && dy > 25))) flipTo(st.page - 1, 'y', 1);
   else if (P.style.transform) { P.style.transition = 'transform .2s ease, opacity .2s ease'; P.style.transform = ''; P.style.opacity = ''; }
   tx0 = null; txAx = 0; }, { passive: true });
 document.addEventListener('touchcancel', () => { const P = pgEl(); if (P && P.style.transform) { P.style.transition = 'transform .2s ease'; P.style.transform = ''; P.style.opacity = ''; } tx0 = null; txAx = 0; }, { passive: true });
