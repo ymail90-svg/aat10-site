@@ -100,7 +100,7 @@ body.nocol .v,body.nocol .u,body.nocol .qr,body.nocol .tqc{color:inherit}
 .toast{position:fixed;inset:auto 16px 90px 16px;z-index:30;max-width:420px;margin:0 auto;background:#1b4357;color:#fff;border-radius:12px;padding:10px 14px;text-align:center;font-size:15px;display:none}.toast.show{display:block}
 /* التهجد */
 .tjc{display:none}
-body.bg-night{--pg:#141a1e;--bg:#0f1519;--tx:#eaf2f6;--fr:#2f4f5e;--mu:#93acb9;--num:#a6c9da;--gt:#1b252b}
+body.bg-night{--pg:#000000;--bg:#000000;--tx:#ffffff;--fr:#2f4f5e;--mu:#93acb9;--num:#a6c9da;--gt:#1b252b}
 body.bg-night .top{background:#151c21;color:#d2e5ee;border-color:#24323a}body.bg-night .ttl,body.bg-night .ttl small{color:#d2e5ee}body.bg-night .ib{background:#1b252b;color:#d2e5ee}
 body.bg-night .modes{background:#0b1013}body.bg-night .modes button{color:#93acb9}body.bg-night .modes button.on{background:#a6c9da;color:#151c21}
 body.bg-night .in{border-color:#24323a}body.bg-night .sur{color:#a6c9da}
@@ -765,7 +765,7 @@ body.bg-night #sheet:not(.q10-drawer):not(:has(.mn)) :is(.grp h3,.lst .mt),body.
 /* السحب الأفقي يحرّك الصفحة وحدها: لا تمرير أفقي للمستند كله (كان يزيح الشريط العلوي) */
 html,body{overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}#readingLayout{overflow-x:clip}
 html,body{overscroll-behavior:none}#pages{touch-action:pan-y pinch-zoom}
-body.bg-ivory{--pg:#f3e8cf;--bg:#e4d6b6}
+body.bg-ivory:not(.bg-night){--pg:#f3e8cf;--bg:#e4d6b6}
 #pages .pg{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:auto}
 
 /* زر «موقف» الأحمر الثابت أسفل الصفحة، مكتوب بالطول */
@@ -781,3 +781,9 @@ body.m-tj .tjc{z-index:60}body.m-tj .toast{pointer-events:none}
 .rwd{z-index:50}
 .fbw{display:block;margin:10px auto 2px}
 #guide .gbox[dir=ltr]{direction:ltr}
+
+/* Night reading: explicit priority over stale background classes. */
+body.bg-night{--pg:#000;--bg:#000;--tx:#fff}
+body.bg-night #pages .pg,body.bg-night #pages .in{background:#000}
+body.bg-night #pages .pg{box-shadow:none;border-color:#46545c}
+body.bg-night #pages .in{border-color:#34434b}
