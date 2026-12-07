@@ -1713,7 +1713,7 @@ function sheetMenu() { sheetBack = null;
     + '<div class="mh2b"><button data-act="prog">التقدم</button><button data-act="marks">العلامات<b>' + ar(Object.keys(MK.marks).length) + '</b></button><button data-act="marks">الملاحظات<b>' + ar(Object.keys(MK.notes).length) + '</b></button></div></div>');
   const menuGrid = rows => '<div class="mgrid">' + rows.map(([k,i,n]) => '<button data-act="' + k + '"><span class="mi">' + ic(i) + '</span><b>' + n + '</b></button>').join('') + '</div>';
   h += sec('find','البحث والفهرس',menuGrid([['search',IC.search,'البحث'],['farsh',IC.star,'الفرش'],['idx',IC.list,'الفهرس']]));
-  h += '<button class="mcard" data-encyclopedia><span class="mi">' + ic(IC.book) + '</span><span class="mtx"><b>الموسوعة القرآنية</b><small>أدلة الأحكام والمتشابهات · تجريبي</small></span>' + ic(IC.chL) + '</button>';
+  h += '<button class="acch solo" data-encyclopedia style="width:100%;display:flex;align-items:center;gap:10px"><span>الموسوعة القرآنية</span>' + ic(IC.chL) + '</button>';
   h += sec('learn','الحفظ والمراجعة',menuGrid([['prog',IC.cal,'الحفظ والنشاط'],['mem',IC.spk,'التسميع'],['test',IC.quiz,'اختبار الحفظ']]));
   let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'ألوان الأحكام') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
     + '<div class="opt"><span>فتح نافذة الكلمة</span><select data-k="tap">' + [['one', 'نقرة واحدة'], ['off', 'إيقاف']].map(([k, n]) => '<option value="' + k + '"' + (SET.tap === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
