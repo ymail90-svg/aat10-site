@@ -787,3 +787,5 @@ body.bg-night{--pg:#000;--bg:#000;--tx:#fff}
 body.bg-night #pages .pg,body.bg-night #pages .in{background:#000}
 body.bg-night #pages .pg{box-shadow:none;border-color:#46545c}
 body.bg-night #pages .in{border-color:#34434b}
+
+#sheet.q10-drawer .acch[data-admin-entry]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2d28a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
