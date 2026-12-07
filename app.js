@@ -1528,26 +1528,69 @@ function vMatch(heard, final) {
     if (!VZ.key && !vTurn()) return;
   }
 }
-function vStart() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { toast('متصفحك لا يدعم التعرّف على الصوت، جرّب متصفح Chrome', 3000); return; }
-  if (RWV.mushaf !== 'base') { toast('التسميع بالصوت متاح الآن في مصحف حفص', 2500); return; }
-  const k = vNext(); if (!k) { toast('لا توجد آيات مخفية في هذه الصفحة'); return; }
-  setTimeout(vFlat, 0); // تجهيز فهرس المصحف قبل أن يبدأ الكلام
-  if (k !== VZ.key) VZ.base = 0; VZ.key = k; VZ.pos = 0; VZ.on = true; VZ.loc = true; VZ.err = false; VZ.skip = null; VZ.locked = false; vScroll();
-  const r = new SR(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3; VZ.rec = r;
-  r.onresult = (ev) => {
-    if (!VZ.on || VZ.rec !== r) return; let acc = '';
-    // بعض المتصفحات تعيد النص كله متراكمًا، وبعضها مقطعًا: نجمعه دون تكرار
-    for (let x = 0; x < ev.results.length; x++) { const t = ev.results[x][0].transcript.trim(); if (!t) continue; acc += (acc ? ' ' : '') + t; }
-    const heard = acc.split(/\s+/).map(vNorm).filter(Boolean), last = ev.results[ev.results.length - 1];
-    vMatch(heard, !!(last && last.isFinal));
-  };
-  r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') vStop('اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة', true); else if (e.error === 'network') vStop('التسميع بالصوت يحتاج إلى اتصال بالإنترنت', true); };
-  // يُعاد تشغيل المتعرّف فورًا عند انقطاعه، ومحاولة ثانية إن رفض البدء، حتى لا تضيع كلمات بين المقاطع
-  r.onend = () => { if (VZ.on && VZ.rec === r) { VZ.pos = 0; VZ.base = st.part && st.part.key === VZ.key ? st.part.n : 0; VZ.loc = !VZ.err; try { r.start(); } catch (e) { setTimeout(() => { if (VZ.on && VZ.rec === r) try { r.start(); } catch (e2) {} }, 250); } } };
-  try { r.start(); } catch (e) {}
-  $('voiceBtn').classList.add('on'); $('voiceBtn').querySelector('span').textContent = 'أوقف التسميع'; vSay('أستمع… ابدأ القراءة من الآية ' + ar(VZ.key.split(':')[1]) + ' أو من أي موضع في المصحف');
+// Tilawa V2: replace general speech recognition for memorization.
+const QTV2 = {sdk:null,engine:null,loading:null,take:null,serial:0};
+const QTV2_MODULE='https://esm.sh/@tilawa/core@2.0.0/web?deps=onnxruntime-web@1.30.0';
+function qtvLoad(){
+ if(QTV2.engine)return Promise.resolve(QTV2.engine);
+ if(!QTV2.loading) QTV2.loading=(async()=>{
+  QTV2.sdk=await import(QTV2_MODULE);
+  QTV2.engine=await QTV2.sdk.createTilawa({tier:'lite',models:'v2',threads:1,onProgress:p=>{if(VZ.on)vSay('تجهيز محرك تلاوة · '+(p.stage==='warmup'?'تهيئة':Math.round(p.fraction*100)+'٪'));}});
+  return QTV2.engine;
+ })().finally(()=>{QTV2.loading=null;});
+ return QTV2.loading;
+}
+function qtvRef(r){
+ if(!r||!Number.isInteger(r.word)||r.word<1)return null;
+ const key=r.surah+':'+r.ayah,ai=ayahIdx.get(key);
+ if(ai==null)return null;
+ const len=vExp(key).length;
+ return r.word<=len?{key,ai,n:r.word,len}:null;
+}
+function qtvPosition(e){
+ if(e.state!=='locked'||e.hold||e.spanHold||!e.observed||!e.observed[0])return;
+ const c=e.observed[0],target=qtvRef(c.word),first=qtvRef(c.span&&c.span.start);
+ if(!target||!first||!VZ.key||!Number.isFinite(c.confidence)||c.confidence<0.6)return;
+ // Only contiguous observed coverage can advance; expected words never reveal.
+ for(let guard=0;guard<64&&VZ.on&&VZ.key;guard++){
+  const key=VZ.key,ai=ayahIdx.get(key),exp=vExp(key),[lo,hi]=vSpan(key,exp.length),base=Math.max(lo,VZ.base||0);
+  if(target.ai<ai||first.ai>ai||(first.ai===ai&&first.n>base+1))return;
+  const n=Math.min(hi,target.ai===ai?target.n:exp.length);
+  if(n<=base)return;
+  VZ.base=n;
+  if(n<hi){vPart(key,n);vSay('أستمع… الآية '+ar(key.split(':')[1]));return;}
+  if(hi<exp.length){if(!vTurn({key,n:hi}))return;continue;}
+  st.part=null;st.revealed.add(key);st.last=key;
+  const words=document.querySelectorAll('#page .lines .hid[data-k="'+key+'"], #page .lines .vshow[data-k="'+key+'"]');
+  if(words.length)words.forEach(x=>{x.classList.remove('hid');x.classList.add('vshow');});else render();
+  VZ.base=0;VZ.key=vNext();vScroll();
+  if(!VZ.key&&!vTurn())return;
+  if(target.ai===ai)return;
+ }
+}
+async function vStart(){
+ if(RWV.mushaf!=='base'||RWV.id!=='hafs'){toast('محرك تلاوة الجديد متاح لحفص حاليًا');return;}
+ if(!vNext()){toast('لا توجد آيات مخفية في هذه الصفحة');return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){vSay('افتح المصحف من الموقع الآمن لاستخدام محرك تلاوة والميكروفون',true);return;}
+ const serial=++QTV2.serial;VZ.on=true;$('voiceBtn').classList.add('on');$('voiceBtn').querySelector('span').textContent='أوقف التسميع';
+ if(!QTV2.engine){
+  vSay('تحميل محرك تلاوة لأول مرة…');VZ.rec={abort(){++QTV2.serial;}};
+  try{await qtvLoad();if(serial!==QTV2.serial||!VZ.on)return;vStop('محرك تلاوة جاهز — اضغط سمّع بصوتك لبدء القراءة');}
+  catch(err){if(serial===QTV2.serial&&VZ.on){console.error('Tilawa load',err);vStop('تعذر تحميل محرك تلاوة — تحقق من الاتصال وأعد المحاولة',true);}}
+  return;
+ }
+ let prepared,session,mic,off;
+ const take={closed:false,abort(){if(this.closed)return;this.closed=true;++QTV2.serial;if(off)off();if(mic)Promise.resolve(mic.stop()).catch(()=>{}).finally(()=>session&&session.dispose());else{if(prepared)prepared.release();if(session)session.dispose();}if(QTV2.take===this)QTV2.take=null;}};
+ QTV2.take=take;VZ.rec=take;
+ try{
+  prepared=QTV2.sdk.prepareMicrophone();
+  VZ.key=vNext();VZ.base=st.part&&st.part.key===VZ.key?st.part.n:0;
+  session=QTV2.engine.startFreeRecitation({confirm:{after:'delay',ms:2500},minConfidence:0.8,countSelfCorrections:false});
+  off=session.subscribe(e=>{if(!VZ.on||take.closed||QTV2.take!==take)return;if(e.type==='position')qtvPosition(e);if(e.type==='checker'&&e.state==='confirmed'&&e.confidence>=0.8){const r=qtvRef(e.location);if(r&&r.key===VZ.key)vSay('راجع الكلمة '+ar(r.n)+' — الآية '+ar(r.key.split(':')[1]),true);}});
+  mic=await QTV2.engine.listen(session,{prepared,onError:err=>{console.error('Tilawa inference',err);if(QTV2.take===take&&VZ.on)vStop('تعذر استمرار المحرك، أعد بدء التسميع',true);}});
+  if(take.closed||!VZ.on){await mic.stop().catch(()=>{});return;}
+  vSay('محرك تلاوة · أستمع إليك');
+ }catch(err){console.error('Tilawa microphone',err);if(QTV2.take===take&&VZ.on)vStop('تعذر تشغيل الميكروفون — تحقق من الإذن',true);else take.abort();}
 }
 $('voiceBtn').onclick = () => { if (VZ.on) vStop('توقّف التسميع'); else vStart(); };
 
