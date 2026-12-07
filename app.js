@@ -1433,7 +1433,11 @@ function vLocate(heard, final) {
   let j = VZ.pos;
   for (const sk of V_SKIP) { let m = 0; while (m < sk.length && heard[j + m] && vEq(heard[j + m], sk[m])) m++;
     if (m === sk.length) j += m; else if (m && j + m >= heard.length && !final) return null; }
-  const n = heard.length - j; if (n < 3 && !(final && n >= 1)) return null;
+  const n = heard.length - j; if (!n) return null;
+  // في الموضع الذي اختاره المستخدم تكفي أول كلمتين المطابقتين قبل البحث العام.
+  const expected = vExp(VZ.key), start = VZ.base;
+  if (n >= 2 && expected[start] === heard[j] && expected[start + 1] === heard[j + 1]) { VZ.pos = j; VZ.loc = false; VZ.locked = true; return true; }
+  if (n < 3 && !(final && n >= 1)) return null;
   const F = vFlat(), K = Math.min(n, 6), hits = [];
   const at = (q) => { if (!vEq(heard[j], F.w[q])) return false; let bad = 0; for (let m = 1; m < K; m++) if (!F.w[q + m] || !heard[j + m] || !vEq(heard[j + m], F.w[q + m])) if (++bad > (K >= 5 ? 1 : 0)) return false; return true; };
   const cur = F.st[ayahIdx.get(VZ.key)] + VZ.base;
@@ -1455,7 +1459,7 @@ function vLocate(heard, final) {
 }
 // تُطابَق كلمات الجلسة كلها من موضع الآية الحالية؛ والخطأ لا يُعلن إلا إذا جاءت بعده كلمتان أو انتهى الكلام
 function vMatch(heard, final) {
-  if (VZ.pos > heard.length) VZ.pos = heard.length; // المتعرّف قد يدمج كلمات النتيجة المؤقتة فيقصر النص
+  if (VZ.pos > heard.length) return; // لا نعيد استهلاك الكلمات إذا قصرت نتيجة مؤقتة
   if (VZ.loc) { if (!vLocate(heard, final)) { if (VZ.loc && VZ.on && !VZ.err && !/أحدّد|لم أتعرّف/.test($('voiceSt').textContent)) vSay('أستمع… ابدأ القراءة من أي موضع'); return; } VZ.err = false; }
   let j = VZ.pos;
   while (VZ.key) {
@@ -1480,6 +1484,8 @@ function vMatch(heard, final) {
         if (la && ms + la <= tol) { ms += la; hes(); i += la; continue; }                                   // سقطت كلمات من السماع
         if (heard[j + 2] && exp[i + 1] && vEq(heard[j + 1], exp[i]) && vEq(heard[j + 2], exp[i + 1]) && ms + 1 <= tol) { ms++; hes(); j++; continue; }   // كلمة زائدة سُمعت
         if (heard[j + 2] && exp[i + 2] && vEq(heard[j + 1], exp[i + 1]) && vEq(heard[j + 2], exp[i + 2]) && ms + 1 <= tol) { ms++; hes(); i++; j++; continue; } // كلمة سُمعت بغير لفظها
+        // لا نعلن خطأً اعتمادًا على نتيجة صوتية مؤقتة قابلة للتعديل.
+        if (!final) { vPart(VZ.key, i); vSay('أستمع… تابع القراءة'); return; }
         st.marks.set(VZ.key, 'mistake'); VZ.base = i; st.part = i ? { key: VZ.key, n: i } : null; render(); vScroll();
         VZ.err = true; VZ.loc = true; VZ.pos = heard.length; VZ.skip = null;
         vSay('خطأ في الآية ' + ar(VZ.key.split(':')[1]) + ' بعد الكلمة ' + ar(i) + ' — سُمع: «' + heard.slice(j, j + 3).join(' ') + '» — أعد القراءة من موضع الخطأ أو من أول الآية', true); return;
@@ -1489,7 +1495,11 @@ function vMatch(heard, final) {
     if (i < hi) { vPart(VZ.key, i); vSay('أستمع… الآية ' + ar(VZ.key.split(':')[1])); return; }
     VZ.pos = j;
     if (hi < exp.length) { if (!vTurn({ key: VZ.key, n: hi })) return; continue; } // بقية الآية في الصفحة التالية
-    st.part = null; st.revealed.add(VZ.key); st.last = VZ.key; render(); vScroll();
+    const completed = VZ.key;
+    st.part = null; st.revealed.add(completed); st.last = completed;
+    const words = document.querySelectorAll('#page .lines .hid[data-k="' + completed + '"], #page .lines .vshow[data-k="' + completed + '"]');
+    if (words.length) { words.forEach(e => { e.classList.remove('hid'); e.classList.add('vshow'); }); markUI(); } else render();
+    vScroll();
     VZ.base = 0; VZ.key = vNext();
     if (!VZ.key && !vTurn()) return;
   }
@@ -1501,17 +1511,17 @@ function vStart() {
   const k = vNext(); if (!k) { toast('لا توجد آيات مخفية في هذه الصفحة'); return; }
   setTimeout(vFlat, 0); // تجهيز فهرس المصحف قبل أن يبدأ الكلام
   if (k !== VZ.key) VZ.base = 0; VZ.key = k; VZ.pos = 0; VZ.on = true; VZ.loc = true; VZ.err = false; VZ.skip = null; VZ.locked = false; vScroll();
-  const r = new SR(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; VZ.rec = r;
+  const r = new SR(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3; VZ.rec = r;
   r.onresult = (ev) => {
-    if (!VZ.on) return; let acc = '';
+    if (!VZ.on || VZ.rec !== r) return; let acc = '';
     // بعض المتصفحات تعيد النص كله متراكمًا، وبعضها مقطعًا: نجمعه دون تكرار
-    for (let x = 0; x < ev.results.length; x++) { const t = ev.results[x][0].transcript.trim(); if (!t) continue; acc = acc && t.startsWith(acc) ? t : acc && acc.endsWith(t) ? acc : (acc ? acc + ' ' + t : t); }
+    for (let x = 0; x < ev.results.length; x++) { const t = ev.results[x][0].transcript.trim(); if (!t) continue; acc += (acc ? ' ' : '') + t; }
     const heard = acc.split(/\s+/).map(vNorm).filter(Boolean), last = ev.results[ev.results.length - 1];
     vMatch(heard, !!(last && last.isFinal));
   };
   r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') vStop('اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة', true); else if (e.error === 'network') vStop('التسميع بالصوت يحتاج إلى اتصال بالإنترنت', true); };
   // يُعاد تشغيل المتعرّف فورًا عند انقطاعه، ومحاولة ثانية إن رفض البدء، حتى لا تضيع كلمات بين المقاطع
-  r.onend = () => { if (VZ.on) { VZ.pos = 0; VZ.base = st.part && st.part.key === VZ.key ? st.part.n : 0; try { r.start(); } catch (e) { setTimeout(() => { if (VZ.on) try { r.start(); } catch (e2) {} }, 250); } } };
+  r.onend = () => { if (VZ.on && VZ.rec === r) { VZ.pos = 0; VZ.base = st.part && st.part.key === VZ.key ? st.part.n : 0; try { r.start(); } catch (e) { setTimeout(() => { if (VZ.on && VZ.rec === r) try { r.start(); } catch (e2) {} }, 250); } } };
   try { r.start(); } catch (e) {}
   $('voiceBtn').classList.add('on'); $('voiceBtn').querySelector('span').textContent = 'أوقف التسميع'; vSay('أستمع… ابدأ القراءة من الآية ' + ar(VZ.key.split(':')[1]) + ' أو من أي موضع في المصحف');
 }
