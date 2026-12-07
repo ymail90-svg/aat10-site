@@ -1702,6 +1702,7 @@ function sheetMenu() { sheetBack = null;
   const tt = RWV.title.match(/^(.*?)\s*\((.*)\)$/), sub = tt ? tt[2] : RWV.mushaf === 'base' && !RWV.plain ? 'حفص وعليه الخلاف' : RWV.q ? 'قراءة ' + RWV.q : '';
   h += '<button class="acch solo" data-act="guide"><span>إرشادات الاستخدام</span>' + ic(IC.chL) + '</button>';
   h += sec('about', 'عن المصحف', '<div class="abt"><div class="abt1">' + esc(tt ? tt[1] : RWV.title) + '</div>' + (sub ? '<div class="abt2">' + esc(sub) + '</div>' : '') + '<p>النص كما رُسم في مصدره، والألوان كما في مفتاحه.</p><p class="mt">' + esc(RWV.plain ? 'النص: مشروع تنزيل' : RWV.mushaf === 'base' ? 'النص: مشروع تنزيل · الفرش: مصحف الراجح' : M.foot || '') + ' · مسودة لم تعتمدها اللجنة العلمية بعد.</p><button class="btn o" data-act="about">المصدر والمنهج</button></div>');
+  h += '<button class="acch solo" data-fb="menu"><span>أرسل ملاحظة</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="start"><span>شاشة البداية</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="news"><span>ما الجديد</span>' + ic(IC.chL) + '</button>';
   openSheet(h + '</div>');
@@ -1827,6 +1828,7 @@ function wordSheet(k, text, body, warn, w) {
   let h = '<div class="psh"><div><h2>شواهد القراءات</h2><div class="ref">' + B.suras[s - 1].name + ' · الآية ' + ar(a) + (RWV.mushaf !== 'base' && M.count ? ' (' + esc(M.count) + ')' : '') + '</div></div><button class="x" data-pclose aria-label="إغلاق">' + ic(IC.x) + '</button></div>';
   h += witnessTabs(body, shwWord(k, text), POPTAB);
   h += '<div class="pfoot"><i></i><span>قيد المراجعة العلمية</span><i></i></div><p class="pwarn">' + esc(warn) + '</p>';
+  h += '<button class="btn o fbw" data-fb="' + esc(k) + '" data-fbw="' + esc(text) + '">أرسل ملاحظة على هذا الموضع</button>';
   showPop(h, w);
 }
 function wordFarshEntries(key, token) {
@@ -3149,3 +3151,40 @@ addEventListener('resize', () => { const o = $('guide'); if (o && !o.hidden) gui
   new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
   go();
 })();
+
+// ===== أرسل ملاحظة (واتساب، بلا خادم) v246 =====
+const FB_WA = '966555151590';
+Object.assign(UIT, {
+  'أرسل ملاحظة': { en: 'Send feedback', ru: 'Отправить замечание' },
+  'أرسل ملاحظة على هذا الموضع': { en: 'Send a note about this place', ru: 'Замечание об этом месте' },
+  'اكتب ملاحظتك هنا': { en: 'Write your note here', ru: 'Напишите замечание' },
+  'إرسال عبر واتساب': { en: 'Send via WhatsApp', ru: 'Отправить через WhatsApp' },
+  'تُفتح رسالة جاهزة في واتساب، ثم تضغط «إرسال» منه.': { en: 'A ready message opens in WhatsApp; tap Send there.', ru: 'Готовое сообщение откроется в WhatsApp; нажмите «Отправить».' },
+  'اكتب الملاحظة أولًا': { en: 'Write the note first', ru: 'Сначала напишите замечание' }
+});
+let FBC = { k: '', w: '' };
+function fbVer() { try { const s = [...document.scripts].map((x) => x.src).find((x) => /app\.js/.test(x)) || ''; const m = s.match(/[?&]v=(\d+)/); return m ? 'v' + m[1] : ''; } catch (e) { return ''; } }
+function fbLines(k, w) {
+  const L = ['المصحف: ' + RWV.title];
+  if (k) { const [s, a] = k.split(':'); try { L.push('الموضع: ' + B.suras[s - 1].name + ' · الآية ' + ar(a) + (w ? ' · الكلمة: ' + w : '')); } catch (e) { L.push('الموضع: ' + k); } }
+  L.push('الصفحة: ' + ar(st.page));
+  const v = fbVer(); if (v) L.push('الإصدار: ' + v);
+  return L;
+}
+function fbOpen(k, w, fromMenu) {
+  FBC = { k: k || '', w: w || '' };
+  sheetBack = fromMenu ? sheetMenu : null;
+  openSheet(head('أرسل ملاحظة') + '<div class="grp"><div class="opt" style="display:block;line-height:1.9">' + fbLines(FBC.k, FBC.w).map(esc).join('<br>') + '</div>' +
+    '<div class="opt" style="display:block"><textarea class="nt" id="fbx" placeholder="اكتب ملاحظتك هنا"></textarea><button class="btn" data-fbsend style="margin-top:6px">إرسال عبر واتساب</button></div>' +
+    '<p class="note" style="padding:0 14px">تُفتح رسالة جاهزة في واتساب، ثم تضغط «إرسال» منه.</p></div>');
+}
+function fbSend() {
+  const t = ($('fbx') || {}).value || ''; if (!t.trim()) return toast('اكتب الملاحظة أولًا');
+  const msg = 'ملاحظة على «مصحف القراءات العشر»\n' + fbLines(FBC.k, FBC.w).join('\n') + '\n—\n' + t.trim();
+  window.open('https://wa.me/' + FB_WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-fb]');
+  if (b) { e.preventDefault(); const m = b.dataset.fb === 'menu'; return fbOpen(m ? '' : b.dataset.fb, b.dataset.fbw || '', m); }
+  if (e.target.closest && e.target.closest('[data-fbsend]')) fbSend();
+});
