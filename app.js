@@ -1740,6 +1740,7 @@ function sheetMenu() { sheetBack = null;
   h += '<button class="acch solo" data-fb="menu"><span>أرسل ملاحظة</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="start"><span>شاشة البداية</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="news"><span>ما الجديد</span>' + ic(IC.chL) + '</button>';
+  h += '<button class="acch solo" data-admin-entry><span>دخول الأدمن</span>' + ic(IC.chL) + '</button>';
   openSheet(h + '</div>');
 }
 $('sheet').addEventListener('click', (e) => {
@@ -3251,3 +3252,6 @@ function gDir() { return SET.tlang && SET.tlang !== 'ar' ? 'ltr' : 'rtl'; }
 
 // Isolated encyclopedia navigation; no change to recitation.
 document.addEventListener('click',e=>{if(e.target.closest('[data-encyclopedia]')){window.location.assign('https://ymail90-svg.github.io/aat10-site/encyclopedia/');}});
+
+// Independent administration entry.
+document.addEventListener('click',e=>{if(e.target.closest('[data-admin-entry]'))window.location.assign('https://ymail90-svg.github.io/aat10-site/admin/');});
