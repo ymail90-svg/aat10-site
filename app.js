@@ -2,6 +2,7 @@
 // البيانات: data/riwayat.json (سجل الروايات) و data/m/<مصحف>.json يُنزَّل عند اختيار الرواية ويُحفظ للاستخدام دون اتصال.
 // لإضافة رواية: ضع ملف مصحفها في data/m/ واجعل status لها "ready" في السجل — لا تغيير في هذا الملف.
 'use strict';
+const featureOn = k => !window.Q10Features || window.Q10Features.enabled(k);
 const $ = (id) => document.getElementById(id);
 const ar = (n) => String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -229,7 +230,7 @@ function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pres
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
 const shwOf = (k, kufi = false) => {
-  if (!SHWON || !QIR) return null;
+  if (!featureOn('shawahid') || !SHWON || !QIR) return null;
   const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = !kufi && m && k in m ? m[k] : [k];
   // الحكم المتكرر مخزَّن مرة واحدة في القواعد، والموضع يحمل رقم القاعدة وكلمته وترتيبه
   const L = ks.flatMap((x) => (SHD.ayat[x] || []).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e))); return L.length ? L : null;
@@ -783,6 +784,7 @@ function pairData() {
   return pairsPromise ||= getJSON('data/farsh-pairs.json').catch(error => { pairsPromise = null; throw error; });
 }
 async function openKufiWitness(key, word, faces, back) {
+  if (!featureOn('shawahid')) { if(faces) openSheet(head('أوجه القراءة')+faces); else toast('الشواهد غير متاحة حاليًا'); return; }
   const [s, a] = key.split(':');
   sheetBack = back;
   const heading = head('شواهد القراءات') + '<p class="note">' + esc(B.suras[s - 1].name) + ' · الآية ' + ar(a) + '</p>';
@@ -803,6 +805,7 @@ async function openKufiWitness(key, word, faces, back) {
 }
 
 async function printedFarsh(key, index) {
+  if (!featureOn('farsh')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   const page = st.page, rawi = RWV.id;
   sheetBack = null;
   openSheet(head('فرش الصفحة ' + ar(page)) + '<div id="printLoading">جارٍ التحميل…</div>');
@@ -833,6 +836,7 @@ async function printedFarsh(key, index) {
 }
 // فرش صفحة مصحف الرواية: من الشواهد نفسها التي تُلوَّن بها الكلمات، ما خالفت فيه الروايةُ حفصًا فقط
 async function mPageFarsh(q0 = '') {
+  if (!featureOn('farsh')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   const page = st.page, rid = RWV.id; sheetBack = null;
   openSheet(head('فرش الصفحة ' + ar(page)) + '<div id="printLoading">جارٍ التحميل…</div>');
   const j = B.juzByPage[page - 1]; await Promise.all([loadShw(j), j < 30 ? loadShw(j + 1) : null]);
@@ -975,7 +979,7 @@ addEventListener('resize', () => { if (!$('pairMargin').hidden) fitPair(); });
 async function updatePairMargin() {
   // «الكل مع حفص»: كل أوجه الفرش في الصفحة ومن قرأ بها، مقابل وجه حفص
   const revision = ++marginRevision, panel = $('pairMargin'), ALL = compareId === 'all', other = ALL ? RWS.get('hafs') : RWS.get(compareId);
-  panel.hidden = !(QIR && other && (ALL || (RWV.q && RWV.id !== other.id)) && st.mode === 'show');
+  panel.hidden = !featureOn('comparison') || !(QIR && other && (ALL || (RWV.q && RWV.id !== other.id)) && st.mode === 'show');
   fitPair();
   if (panel.hidden) return;
   panel.textContent = 'تحميل الفرش…';
@@ -1007,6 +1011,7 @@ async function updatePairMargin() {
   } catch { if (revision === marginRevision) panel.textContent = 'تعذّر تحميل بيانات المقارنة.'; }
 }
 function pairControls() {
+  if (!featureOn('comparison')) { return ''; }
   const options = selected => [...RWS.values()].filter(r => r.q && r.status === 'ready').map(r =>
     '<option value="' + esc(r.id) + '"' + (r.id === selected ? ' selected' : '') + '>' + esc(narratorName(r)) + '</option>').join('');
   return '<fieldset id="pairControls"><legend>مقارنة فرش الصفحة</legend><label>رواية الصفحة<select id="pairFirst">' + options(RWV.q ? RWV.id : 'hafs') +
@@ -1014,6 +1019,7 @@ function pairControls() {
     '</select></label><button id="applyPair">عرض في يمين الصفحة</button>' + (compareId ? '<button id="stopPair">إيقاف المقارنة</button>' : '') + '</fieldset>';
 }
 function bindPairControls() {
+  if (!featureOn('comparison') || !$('applyPair')) return;
   $('applyPair').onclick = async () => {
     const first = $('pairFirst').value, second = $('pairSecond').value;
     if (!second || first === second) return toast('اختر روايتين مختلفتين');
@@ -1134,6 +1140,7 @@ function mtFind(words, self) {
   return out.sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 30);
 }
 function mtShow(words, self, label) {
+  if (!featureOn('similarities')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   if (QIR) { toast('المتشابه متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
   const R = mtFind(words, self), qs = new Set(words.map(vLoose));
   if (!R.length) { toast('لم أجد آيات متشابهة لـ«' + label + '»', 3000); return; }
@@ -1199,6 +1206,7 @@ function vcDo(raw) {
 }
 let VCR = null;
 $('bVcmd').onclick = () => {
+  if (!featureOn('voice_search')) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('متصفحك لا يدعم التعرّف على الصوت، جرّب متصفح Chrome', 3000); return; }
   if (VCR && VCR.live) { VCR.fin(); return; } // ضغطة أثناء الاستماع: تنفيذ ما سُمع أو إيقاف
@@ -1316,6 +1324,7 @@ $('tjBg').onclick = cycleBg; $('bBg').onclick = cycleBg;
 
 // ===== الأوضاع =====
 function setMode(m) {
+  if(m==='mem'&&!featureOn('memorization')) return;
   if (typeof VZ !== 'undefined' && VZ.on) vStop('');
   st.mode = m; st.revealed.clear(); st.last = null; st.showAll = false; st.part = null; cancelAnimationFrame(tj.raf);
   document.body.classList.toggle('m-tj', m === 'tj'); document.body.classList.toggle('m-mem', m === 'mem');
@@ -1549,7 +1558,7 @@ function vStart() {
   try { r.start(); } catch (e) {}
   $('voiceBtn').classList.add('on'); $('voiceBtn').querySelector('span').textContent = 'أوقف التسميع'; vSay('أستمع… ابدأ القراءة من الآية ' + ar(VZ.key.split(':')[1]) + ' أو من أي موضع في المصحف');
 }
-$('voiceBtn').onclick = () => { if (VZ.on) vStop('توقّف التسميع'); else vStart(); };
+$('voiceBtn').onclick = () => { if (!featureOn('recitation')) return; if (VZ.on) vStop('توقّف التسميع'); else vStart(); };
 
 // ===== التفسير بالضغط المطوّل على الآية (ثانيتان) — من إصدارات مجمع الملك فهد، بنصوص Tanzil =====
 // data/tafsir/<lang>.json: مصفوفة بترتيب آيات حفص (العدّ الكوفي)
@@ -1570,6 +1579,7 @@ function tfHafsKey(k) {
   const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]); const ks = m && k in m ? m[k] : [k]; return ks[0] || k;
 }
 function tfShow(k) {
+  if (!featureOn('tafsir')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   const L = TF.find((x) => x[0] === SET.tlang) || TF[0], hk = tfHafsKey(k), i = ayahIdx.get(hk); if (i == null) return;
   const [s, a] = B.ayahs[i]; toast('…', 0);
   tfLoad(L[0]).then((d) => { hideToast(); closePop();
@@ -1855,6 +1865,7 @@ const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'ال
 const vCard = (i, body) => '<div class="vj"><span class="vl">الوجه ' + (ORD[i] || ar(i + 1)) + '</span><div class="vc">' + body + '</div></div>';
 // مذكرة الموضع الملوّن من أسفل الصفحة: أوجه القراءة، والشاهد من الشاطبية والدرّة
 function witnessTabs(faces, witness, tab) {
+  if (!featureOn('shawahid')) return faces || '<p class="note">الشواهد غير متاحة حاليًا.</p>';
   if (!faces) return '<div class="pv">' + witness + '</div>';
   return '<div class="seg" role="tablist"><button role="tab" data-pt="v"' + (tab === 'v' ? ' class="on"' : '') + '>أوجه القراءة</button><button role="tab" data-pt="s"' + (tab === 's' ? ' class="on"' : '') + '>الشاهد</button></div>' +
     '<div class="pv" data-pv="v"' + (tab === 'v' ? '' : ' hidden') + '>' + faces + '</div><div class="pv" data-pv="s"' + (tab === 's' ? '' : ' hidden') + '>' + witness + '</div>';
@@ -2132,6 +2143,7 @@ function bindFarshSearch(query) {
   update();
 }
 function sheetIndex(tab = 'sura', q = '') {
+  if(tab==='farsh'&&!featureOn('farsh')) tab='sura';
   const T = [['sura', 'السور'], ['juz', 'الأجزاء'], ['hizb', 'الأحزاب'], ['page', 'الصفحات'], ['farsh', 'فرش الكلمات']];
   let h = head('الفهرس');
   h += '<div class="tabs t4">' + T.map(([k, n]) => '<button data-tab="' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><div class="lst">';
@@ -2413,6 +2425,7 @@ function hzStats(rid, g) {
 
 // ===== لوحة الحفظ =====
 async function sheetHifz(rid) {
+  if (!featureOn('memorization')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   rid = rid || HZ.rid || (RWV && RWV.id) || 'hafs'; if (!hzRids().some((r) => r.id === rid)) rid = 'hafs'; HZ.rid = rid; sheetBack = null;
   openSheet(head('الحفظ والمراجعة') + '<div id="hzL">جارٍ التحميل…</div>');
   let g; try { g = await hzGeo(rid); } catch (e) { $('hzL').textContent = 'تعذّر تحميل مصحف الرواية'; return; }
@@ -2705,6 +2718,7 @@ const HZ_TT = [['complete', 'إكمال الآية'], ['missing', 'إكمال ا
   ['random', 'مواضع عشوائية من المحفوظ'], ['mt', 'المتشابهات اللفظية'], ['err', 'مواضع الأخطاء السابقة'], ['all', 'اختبار شامل'], ['rec', 'تسميع (آية، مقطع، صفحة، سورة، جزء)']];
 const HZT = LS.get('hzt', { type: 'complete', scope: 'mem', n: 10, lv: 2, recU: 'page' });
 async function sheetHzTest(rid) {
+  if (!featureOn('memorization')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   const g = await hzGeo(rid), sel = (k, o) => '<select data-hzt="' + k + '">' + o.map(([v, n]) => '<option value="' + v + '"' + (String(HZT[k]) === String(v) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
   sheetBack = () => sheetHifz(rid);
   let h = head('اختبار الحفظ · ' + esc(hzName(rid))) + '<div class="hz"><div class="grp"><div class="opt"><span>نوع الاختبار</span>' + sel('type', HZ_TT.filter(([k]) => k !== 'mt' || mtOk())) + '</div>';
@@ -2790,6 +2804,7 @@ const hzErrDue = (rid) => Object.values(hzProf(rid).err || {}).filter((E) => !E.
 // ----- المتشابهات: قائمة شخصية بجدول مراجعة مستقل (على نص حفص؛ في غيره بمواضعه نفسها) -----
 function hzMtRate(rid, i, ok) { const P = hzProf(rid), k = HZG[rid].key(i); if (ok && !(P.mt && P.mt[k])) return; const M0 = (P.mt ||= {})[k] ||= { add: hzD(), lvl: 1, n: 0 }; M0.n++; M0.lvl = ok ? Math.min(4, M0.lvl + 1) : 1; M0.next = hzAdd(hzD(), ok ? HZ_EI[M0.lvl + 1] || 30 : 1); hzSave(); }
 async function sheetHzMt(rid) {
+  if (!featureOn('similarities')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   const g = await hzGeo(rid), P = hzProf(rid), L = hzLevels(rid, g), mine = Object.entries(P.mt || {});
   sheetBack = () => sheetHifz(rid);
   let h = head('المتشابهات اللفظية') + '<div class="hz">';
@@ -2864,6 +2879,7 @@ const qsel = (k, o) => '<select data-qs="' + k + '">' + o.map(([v, n]) => '<opti
 const rwOpts = () => [...RWS.values()].filter((r) => r.status === 'ready' && r.id !== 'ashr').map((r) => [r.id, r.n]);
 // ----- الوضع الثاني: حفظ الفروق بين روايتين -----
 async function sheetHzDiff() {
+  if (!featureOn('comparison')) { return toast('هذه الميزة غير متاحة حاليًا'); }
   openSheet(head('حفظ فروق القراءات') + '<div id="hzL">جارٍ التحميل…</div>'); sheetBack = () => sheetHifz(HZ.rid);
   try { await qxLoad(); } catch (e) { $('hzL').textContent = 'تعذّر التحميل'; return; }
   const L = QX.e.filter((e) => qxScope(e) && qxCatOk(e) && qxFace(e, QS.from) !== qxFace(e, QS.to) && qxFace(e, QS.to));
@@ -3251,7 +3267,9 @@ function gn(n) { return SET.tlang && SET.tlang !== 'ar' ? String(n) : ar(n); }
 function gDir() { return SET.tlang && SET.tlang !== 'ar' ? 'ltr' : 'rtl'; }
 
 // Isolated encyclopedia navigation; no change to recitation.
-document.addEventListener('click',e=>{if(e.target.closest('[data-encyclopedia]')){window.location.assign('https://ymail90-svg.github.io/aat10-site/encyclopedia/');}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-encyclopedia]')&&featureOn('encyclopedia')){window.location.assign('https://ymail90-svg.github.io/aat10-site/encyclopedia/');}});
 
 // Independent administration entry.
 document.addEventListener('click',e=>{if(e.target.closest('[data-admin-entry]'))window.location.assign('https://ymail90-svg.github.io/aat10-site/admin/');});
+
+addEventListener('q10-features-changed',()=>{if(!featureOn('recitation')&&VZ.on)vStop('');if(!featureOn('voice_search')&&VCR){try{VCR.abort()}catch{}VCR=null;}if(!featureOn('memorization')&&st.mode==='mem')setMode('show');if(!featureOn('comparison')){marginRevision++;if($('pairMargin'))$('pairMargin').hidden=true;fitPair();}if(B&&RWV){closePop();closeSheet();render();}});
