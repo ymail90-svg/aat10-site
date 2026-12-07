@@ -1548,13 +1548,13 @@ function qtvRef(r){
  return r.word<=len?{key,ai,n:r.word,len}:null;
 }
 function qtvPosition(e){
- if(!e.observed||!e.observed[0]||e.state!=='locked'||e.hold||e.spanHold){ if(VZ.on)vSay('أستمع… أحدد موضع القراءة'); return; }
- const c=e.observed[0],target=qtvRef(c.word),first=qtvRef(c.span&&c.span.start)||target;
+ if(e.state!=='locked'||e.hold||e.spanHold||!e.observed||!e.observed[0])return;
+ const c=e.observed[0],target=qtvRef(c.word),first=qtvRef(c.span&&c.span.start);
  if(!target||!first||!VZ.key||!Number.isFinite(c.confidence)||c.confidence<0.6)return;
  // Only contiguous observed coverage can advance; expected words never reveal.
  for(let guard=0;guard<64&&VZ.on&&VZ.key;guard++){
   const key=VZ.key,ai=ayahIdx.get(key),exp=vExp(key),[lo,hi]=vSpan(key,exp.length),base=Math.max(lo,VZ.base||0);
-  if(target.ai<ai||first.ai>ai||(first.ai===ai&&first.n>base+1)){vSay('تابع من الآية '+ar(key.split(':')[1])+' · الكلمة '+ar(base+1));return;}
+  if(target.ai<ai||first.ai>ai||(first.ai===ai&&first.n>base+1))return;
   const n=Math.min(hi,target.ai===ai?target.n:exp.length);
   if(n<=base)return;
   VZ.base=n;
@@ -1585,8 +1585,7 @@ async function vStart(){
  try{
   prepared=QTV2.sdk.prepareMicrophone();
   VZ.key=vNext();VZ.base=st.part&&st.part.key===VZ.key?st.part.n:0;
-  const [surah,fromAyah]=VZ.key.split(':').map(Number); const toAyah=B.ayahs.filter(a=>a[0]===surah).length;
-  session=QTV2.engine.startMemorization({surah,fromAyah,toAyah},{confirm:{after:'delay',ms:2500},minConfidence:0.8,countSelfCorrections:false});
+  session=QTV2.engine.startFreeRecitation({confirm:{after:'delay',ms:2500},minConfidence:0.8,countSelfCorrections:false});
   off=session.subscribe(e=>{if(!VZ.on||take.closed||QTV2.take!==take)return;if(e.type==='position')qtvPosition(e);if(e.type==='checker'&&e.state==='confirmed'&&e.confidence>=0.8){const r=qtvRef(e.location);if(r&&r.key===VZ.key)vSay('راجع الكلمة '+ar(r.n)+' — الآية '+ar(r.key.split(':')[1]),true);}});
   mic=await QTV2.engine.listen(session,{prepared,onError:err=>{console.error('Tilawa inference',err);if(QTV2.take===take&&VZ.on)vStop('تعذر استمرار المحرك، أعد بدء التسميع',true);}});
   if(take.closed||!VZ.on){await mic.stop().catch(()=>{});return;}
