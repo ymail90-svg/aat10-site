@@ -3115,8 +3115,8 @@ function guideShow(dir = 1) {
   if (el) { el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); Object.assign(sp.style, { display: 'block', left: r.left - 5 + 'px', top: r.top - 5 + 'px', width: r.width + 10 + 'px', height: r.height + 10 + 'px' });
     const below = r.bottom + 230 < innerHeight; bx.style.top = below ? r.bottom + 14 + 'px' : ''; bx.style.bottom = below ? '' : innerHeight - r.top + 14 + 'px'; }
   else { sp.style.display = 'none'; bx.style.top = '30%'; bx.style.bottom = ''; }
-  bx.innerHTML = '<div class="gh"><b>' + esc(uiStr(st0[1], SET.tlang)) + '</b><span>' + ar(GI + 1) + ' / ' + ar(GUIDE.length) + '</span><button data-g="x" aria-label="إغلاق">×</button></div><p>' + esc(st0[2]) + '</p>' +
-    '<div class="gb"><button data-g="p"' + (GI ? '' : ' disabled') + '>السابق</button><button data-g="i">الفهرس</button><button data-g="n" class="pri">' + (GI < GUIDE.length - 1 ? 'التالي' : 'إنهاء') + '</button></div>';
+  bx.dir = gDir(); bx.innerHTML = '<div class="gh"><b>' + esc(gtr(st0, 0)) + '</b><span>' + gn(GI + 1) + ' / ' + gn(GUIDE.length) + '</span><button data-g="x" aria-label="إغلاق">×</button></div><p>' + esc(gtr(st0, 1)) + '</p>' +
+    '<div class="gb"><button data-g="p"' + (GI ? '' : ' disabled') + '>' + uiStr('السابق', SET.tlang) + '</button><button data-g="i">' + uiStr('الفهرس', SET.tlang) + '</button><button data-g="n" class="pri">' + uiStr(GI < GUIDE.length - 1 ? 'التالي' : 'إنهاء', SET.tlang) + '</button></div>';
   try { uiTr(bx); } catch (e) {}
 }
 document.addEventListener('click', (e) => {
@@ -3128,7 +3128,7 @@ document.addEventListener('click', (e) => {
   if (k === 'p' && GI > 0) { GI--; return guideShow(-1); }
   if (k === 'n') { if (GI < GUIDE.length - 1) { GI++; return guideShow(1); } return guideClose(); }
   if (k === 'i') { const bx = o.querySelector('.gbox'); o.querySelector('.gspot').style.display = 'none'; bx.style.top = '12%'; bx.style.bottom = '';
-    bx.innerHTML = '<div class="gh"><b>فهرس الإرشادات</b><button data-g="x" aria-label="إغلاق">×</button></div><div class="gl">' + GUIDE.map((g, i) => '<button data-gi="' + i + '">' + ar(i + 1) + '. ' + esc(g[1]) + '</button>').join('') + '</div>'; try { uiTr(bx); } catch (er) {} }
+    bx.dir = gDir(); bx.innerHTML = '<div class="gh"><b>' + uiStr('فهرس الإرشادات', SET.tlang) + '</b><button data-g="x" aria-label="إغلاق">×</button></div><div class="gl">' + GUIDE.map((g, i) => '<button data-gi="' + i + '">' + gn(i + 1) + '. ' + esc(gtr(g, 0)) + '</button>').join('') + '</div>'; try { uiTr(bx); } catch (er) {} }
 }, true);
 document.addEventListener('keydown', (e) => { const o = $('guide'); if (o && !o.hidden && e.key === 'Escape') guideClose(); });
 addEventListener('resize', () => { const o = $('guide'); if (o && !o.hidden) guideShow(); });
@@ -3188,3 +3188,28 @@ document.addEventListener('click', (e) => {
   if (b) { e.preventDefault(); const m = b.dataset.fb === 'menu'; return fbOpen(m ? '' : b.dataset.fb, b.dataset.fbw || '', m); }
   if (e.target.closest && e.target.closest('[data-fbsend]')) fbSend();
 });
+
+// ===== ترجمة إرشادات الاستخدام v247: #guide خارج #sheet فلا تصله uiTr، فلها قاموسها (العنوان والفقرة لكل خطوة) =====
+const GUT = {
+  "القائمة": { en: ["Menu", "All sections are here: the Ten Qira’at and riwaya downloads, daily portion and bookmarks, search and index, memorization and review, font and appearance, page turning, tafsir language, and alerts. Tap a heading to expand what is under it."], ru: ["Меню", "Здесь все разделы: десять чтений и загрузка риваятов, дневная порция и закладки, поиск и оглавление, заучивание и повторение, шрифт и вид, листание, язык тафсира и уведомления. Нажмите на заголовок, чтобы раскрыть раздел."] },
+  "السور والأجزاء والصفحات": { en: ["Surahs, juz’ and pages", "Open the index and choose a surah, juz’, hizb or page. It also has “Word variants”."], ru: ["Суры, джузы и страницы", "Откройте оглавление и выберите суру, джуз, хизб или страницу. Там же есть «Разночтения»."] },
+  "البحث": { en: ["Search", "Search by a word or part of an ayah, or by surah name or number."], ru: ["Поиск", "Ищите по слову или части аята, по названию суры или её номеру."] },
+  "حفص والقراءات العشر": { en: ["Hafs and the Ten Qira’at", "Switch between the Hafs-only mushaf and the Ten Qira’at mushaf with all twenty narrators."], ru: ["Хафс и десять чтений", "Переключение между мусхафом одного Хафса и мусхафом десяти чтений с двадцатью передатчиками."] },
+  "الراوي": { en: ["Narrator", "Choose the narrator whose riwaya you read. Ready riwayat are downloaded from the menu to work offline."], ru: ["Передатчик", "Выберите передатчика, по риваяту которого читаете. Готовые риваяты загружаются из меню для работы без интернета."] },
+  "فرش الكلمات": { en: ["Word variants", "Type a word (e.g. هيت) to see its variants for all readers in every place, with the evidence. At the bottom of each riwaya page there is a “Page variants · differences from Hafs” button."], ru: ["Разночтения слов", "Введите слово (например, هيت) — увидите его варианты у всех чтецов во всех местах, с доводом. Внизу каждой страницы риваята есть кнопка «Разночтения страницы · отличия от Хафса»."] },
+  "الكلمات الملوّنة والشواهد": { en: ["Coloured words and evidence", "Every coloured word has a ruling or a difference. Tap it to see the “Reading variants” tab with who read each variant, and the “Evidence” tab from al-Shatibiyya and al-Durra."], ru: ["Цветные слова и доводы", "В каждом цветном слове есть правило или расхождение. Нажмите на него: во вкладке «Варианты чтения» видно, кто как читал, а во вкладке «Довод» — строки из «Шатибии» и «Дурры»."] },
+  "التفسير": { en: ["Tafsir", "Choose the tafsir language (Arabic: al-Muyassar, English, Russian), then press and hold any ayah for one second to see its tafsir."], ru: ["Тафсир", "Выберите язык тафсира (арабский — аль-Муяссар, английский, русский), затем удерживайте любой аят одну секунду, чтобы увидеть его тафсир."] },
+  "الغطاء": { en: ["Cover", "Covers the lines so you can review your memorization and uncover them line by line."], ru: ["Шторка", "Закрывает строки, чтобы вы проверяли заученное и открывали их строка за строкой."] },
+  "الأوامر الصوتية": { en: ["Voice commands", "Speak a surah name, “similar” with an ayah, or a topic; works with the Hafs mushaf."], ru: ["Голосовые команды", "Произнесите название суры, «похожие» с аятом или тему; работает с мусхафом Хафса."] },
+  "أدوات الاستماع والتنقل": { en: ["Listening and navigation tools", "Shows the bottom bar: surah and reciter, ayah to ayah, repeat, speed, and moving between pages."], ru: ["Прослушивание и навигация", "Показывает нижнюю панель: сура и чтец, от аята к аяту, повтор, скорость и переход между страницами."] },
+  "العلامات والملاحظات": { en: ["Bookmarks and notes", "Bookmark a page or write a note; you will find them all in the menu under Daily portion."], ru: ["Закладки и заметки", "Поставьте закладку на странице или напишите заметку; все они в меню, в разделе «Дневная порция»."] },
+  "ألوان الأحكام": { en: ["Ruling colours", "Turn ruling colours on or off; the panel button beside it explains each colour."], ru: ["Цвета правил", "Включение и выключение цветов правил; кнопка панели рядом объясняет каждый цвет."] },
+  "وضع التهجد": { en: ["Tahajjud mode", "Calm automatic scrolling for night reading; you control its speed and stopping."], ru: ["Режим тахаджуда", "Спокойная автопрокрутка для ночного чтения; вы управляете скоростью и остановкой."] },
+  "التسميع": { en: ["Recitation", "Ayahs are hidden and you reveal them one by one, marking mistakes and hesitation. With Hafs you can recite aloud and the app follows you."], ru: ["Чтение наизусть", "Аяты скрыты, вы открываете их по одному и отмечаете ошибки и колебания. С Хафсом можно читать вслух — приложение следует за вами."] },
+  "الحفظ والمراجعة": { en: ["Memorization and review", "From the menu: “Activity” for the memorization plan, daily tasks, tests, similar verses, reading differences, combining, memorizing al-Shatibiyya and al-Durra, backup and the teacher dashboard."], ru: ["Заучивание и повторение", "В меню: «Активность» — план заучивания, ежедневные задания, тесты, похожие аяты, различия чтений, совмещение, заучивание «Шатибии» и «Дурры», резервная копия и панель учителя."] },
+  "الخلفية": { en: ["Background", "Change the page background colour, including night mode."], ru: ["Фон", "Смена цвета фона страницы, включая ночной режим."] },
+  "الإعدادات": { en: ["Settings", "From the menu: “Font & appearance” for font type and size, “Page turning & screen” for horizontal and vertical swipe and edge taps, and “Alerts”."], ru: ["Настройки", "В меню: «Шрифт и вид» — тип и размер шрифта, «Листание и экран» — горизонтальное и вертикальное смахивание и касание краёв, и «Уведомления»."] }
+};
+function gtr(g, i) { const l = SET.tlang; if (!l || l === 'ar') return g[i + 1]; const t = GUT[g[1]]; return t && t[l] ? t[l][i] : g[i + 1]; }
+function gn(n) { return SET.tlang && SET.tlang !== 'ar' ? String(n) : ar(n); }
+function gDir() { return SET.tlang && SET.tlang !== 'ar' ? 'ltr' : 'rtl'; }

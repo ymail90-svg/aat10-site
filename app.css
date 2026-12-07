@@ -780,3 +780,4 @@ body:not(.bg-night).m-tj #pages .in .tx,body:not(.bg-night).m-tj #pages .in .lin
 body.m-tj .tjc{z-index:60}body.m-tj .toast{pointer-events:none}
 .rwd{z-index:50}
 .fbw{display:block;margin:10px auto 2px}
+#guide .gbox[dir=ltr]{direction:ltr}
