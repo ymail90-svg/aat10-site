@@ -1264,10 +1264,33 @@ const TAJWEED_LEGEND = [["#168348","إدغام بغنة"],["#8550be","إدغام
 
 /* Optional experimental Hafs tajweed; not scholarly approved. */
 let TJReview=null,TJLoading=false,TJCross={};
-const tjReviewOn=()=>RWV.id==='hafs'&&RWV.mushaf==='base'&&st.mode==='show'&&!(HS&&HS.on)&&LS.get('tajweedLegend',false)&&!!TJReview&&!!globalThis.CSS?.highlights&&!!globalThis.Highlight;
+const tjReviewOn=()=>RWV.id==='hafs'&&RWV.mushaf==='base'&&st.mode==='show'&&!(HS&&HS.on)&&LS.get('tajweedLegend',false)&&!!TJReview;
 async function tjReviewLoad(){if(TJReview||TJLoading)return;TJLoading=true;try{const response=await fetch('data/tajweed-review.json?v=266');if(!response.ok)throw Error('data');const d=await response.json();if(d.status!=='UNAPPROVED_REVIEW_ONLY')throw Error('status');TJReview=d.verses;TJCross={};for(const x of d.crossVerseIzhar?.records||[]){const rec=TJReview[x.from], z=x.span;if(!rec||!TJReview[x.to]||!Array.isArray(z)||z[1]<0||z[2]>Array.from(rec[0]).length||z[2]<=z[1]||rec[1].some(y=>y[0]!==z[0]&&y[1]<z[2]&&y[2]>z[1]))continue;(TJCross[x.from]??=[]).push(z)}render()}catch(e){toast('تعذر تحميل بيانات المعاينة',2500)}finally{TJLoading=false}}
-function tjReviewWord(html,key,t,j,td,display=td){if(!tjReviewOn())return html;const rec=TJReview[key];if(!rec||rec[0]!==t||t.split(' ')[j]!==td)return html;let b=0;const tokens=t.split(' ');for(let i=0;i<j;i++)b+=Array.from(tokens[i]).length+1;const e=b+Array.from(td).length;const source=LS.get('tajweedJoin',false)?rec[1].concat(TJCross[key]||[]):rec[1];const ranges=source.filter(x=>x[1]<e&&x[2]>b).map(x=>[x[0],Math.max(b,x[1])-b,Math.min(e,x[2])-b]);if(!ranges.length)return html;return '<span data-tj-review="'+ranges.map(x=>x.join(',')).join(';')+'" data-tj-text="'+esc(display)+'">'+html+'</span>'}
-function tjReviewPaint(){if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const rr=Array.from({length:10},()=>[]);for(let i=0;i<10;i++)CSS.highlights.delete('tjreview'+i);if(!tjReviewOn())return;for(const el of document.querySelectorAll('#pages [data-tj-review]')){if(el.textContent!==el.dataset.tjText)continue;const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;while(n=walker.nextNode())nodes.push(n);if(nodes.length!==1)continue;const offsets=[0];for(const c of nodes[0].data)offsets.push(offsets.at(-1)+c.length);for(const z of el.dataset.tjReview.split(';')){const [g,b,e]=z.split(',').map(Number);if(!rr[g]||offsets[b]===undefined||offsets[e]===undefined||e<=b)continue;const r=new Range();r.setStart(nodes[0],offsets[b]);r.setEnd(nodes[0],offsets[e]);rr[g].push(r)}}rr.forEach((r,i)=>CSS.highlights.set('tjreview'+i,new Highlight(...r)))}
+function tjReviewWord(html,key,t,j,td,display=td){if(!tjReviewOn())return html;const rec=TJReview[key];if(!rec||rec[0]!==t||t.split(' ')[j]!==td)return html;let b=0;const tokens=t.split(' ');for(let i=0;i<j;i++)b+=Array.from(tokens[i]).length+1;const e=b+Array.from(td).length;const source=LS.get('tajweedJoin',false)?rec[1].concat(TJCross[key]||[]):rec[1];const next=tokens.slice(j+1).find(x=>!MARK.test(x))||'';const separated=/^[ءأإآ]/u.test(next)&&/ٓ[اى۟۠]*$/u.test(td);const ranges=source.filter(x=>x[1]<e&&x[2]>b&&!(x[0]===6&&separated&&x[2]>=b+Array.from(td).indexOf('ٓ')+1)).map(x=>[x[0],Math.max(b,x[1])-b,Math.min(e,x[2])-b]);if(!ranges.length)return html;return '<span data-tj-review="'+ranges.map(x=>x.join(',')).join(';')+'" data-tj-text="'+esc(display)+'">'+html+'</span>'}
+function tjReviewPaint(){
+  if(globalThis.CSS?.highlights)for(let i=0;i<10;i++)CSS.highlights.delete('tjreview'+i);
+  if(!tjReviewOn())return;
+  for(const el of document.querySelectorAll('#pages [data-tj-review]')){
+    if(el.dataset.tjPainted||el.textContent!==el.dataset.tjText)continue;
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[];let n;
+    while(n=walker.nextNode())nodes.push(n);
+    // Keep the original word and each base-letter/mark cluster intact.
+    if(nodes.length!==1)continue;
+    const chars=Array.from(nodes[0].data),ranges=el.dataset.tjReview.split(';').map(z=>z.split(',').map(Number));
+    const frag=document.createDocumentFragment();let i=0;
+    while(i<chars.length){
+      let j=i+1;while(j<chars.length&&/\p{M}/u.test(chars[j]))j++;
+      const matches=ranges.filter(([g,b,e])=>g>=0&&g<TAJWEED_LEGEND.length&&b<j&&e>i);
+      const hit=matches.find(([g])=>g!==6)||matches[0];
+      const value=chars.slice(i,j).join('');
+      if(hit){const span=document.createElement('span');span.className='tj-painted';span.style.setProperty('--tj-ink',TAJWEED_LEGEND[hit[0]][0]);span.textContent=value;frag.append(span);}
+      else frag.append(document.createTextNode(value));
+      i=j;
+    }
+    if(frag.textContent!==nodes[0].data)continue;
+    nodes[0].replaceWith(frag);el.dataset.tjPainted='1';
+  }
+}
 
 function tajweedLegendHTML(){return RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&st.mode!=='mem' ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد المقترح — التلوين قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
 function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=RWV.id!=='hafs';b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));let j=$('bTajweedJoin');if(!j){j=document.createElement('button');j.type='button';j.id='bTajweedJoin';j.className=b.className;j.textContent='وصل الآيات';j.onclick=()=>{LS.set('tajweedJoin',!LS.get('tajweedJoin',false));render()};b.after(j)}j.hidden=!tjReviewOn();j.setAttribute('aria-pressed',String(LS.get('tajweedJoin',false)));j.title='إظهار مواضع الإظهار المشروطة بالوصل فقط — قيد المراجعة';}
