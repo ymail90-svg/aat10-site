@@ -744,6 +744,29 @@ function fitLines(root) {
     }
     const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W)));
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
+    // Keep the printed line breaks; measure natural widths before distributing spaces.
+    // Never stretch glyphs or change Quran text. QCF glyph lines retain their native layout.
+    const rows = [...box.querySelectorAll('.ln .lt')];
+    rows.forEach(t => { t.style.wordSpacing = ''; t.style.textAlignLast = ''; });
+    if (box.classList.contains('qcf')) return;
+    box.classList.add('measure');
+    const widths = rows.map(t => t.getBoundingClientRect().width);
+    box.classList.remove('measure');
+    rows.forEach((t, i) => {
+      if (t.parentElement.classList.contains('c')) return;
+      const available = t.clientWidth;
+      const spaces = (t.textContent.match(/ /g) || []).length;
+      if (!available || !widths[i] || !spaces) return;
+      const extra = (available - widths[i]) / spaces;
+      // Use native justification for ordinary lines; cap extreme gaps on sparse lines.
+      if (extra > fs * 0.65) {
+        t.style.textAlignLast = 'center';
+        t.style.wordSpacing = (fs * 0.65).toFixed(2) + 'px';
+      } else if (extra >= 0) {
+        t.style.textAlignLast = 'justify';
+        t.style.wordSpacing = '0px';
+      }
+    });
   });
 }
 addEventListener('resize', () => fitLines());
