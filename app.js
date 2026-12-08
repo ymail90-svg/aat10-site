@@ -742,7 +742,7 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W)));
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.9797) / (mx || W)));
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // Keep the printed line breaks; measure natural widths before distributing spaces.
     // Never stretch glyphs or change Quran text. QCF glyph lines retain their native layout.
