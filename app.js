@@ -1250,8 +1250,8 @@ if (document.fonts) document.fonts.ready.then(() => placeCover());
 
 // Hafs-only legend preview. No annotation or Quran text modification.
 const TAJWEED_LEGEND = [["#168348","إدغام بغنة"],["#8550be","إدغام بلا غنة"],["#176dc5","إخفاء"],["#b52a89","إقلاب"],["#00877d","إظهار"],["#ae6500","ميم ساكنة"],["#c42d35","مدود"],["#d56816","قلقلة"],["#718b24","غنة"],["#62748d","تفخيم وترقيق"]];
-function tajweedLegendHTML(){return RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&st.mode!=='mem' ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد المقترح — التلوين قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
-function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=RWV.id!=='hafs';b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));}
+function tajweedLegendHTML(){return ''; }
+function tajweedLegendUI(){const b=$('bTajweed');if(b)b.hidden=true;}
 $('bTajweed').onclick=()=>{if(RWV.id!=='hafs')return;const on=!LS.get('tajweedLegend',false);LS.set('tajweedLegend',on);tajweedLegendUI();render();if(on)toast('معاينة مفتاح الألوان؛ تلوين الحروف قيد المراجعة العلمية',3500);};
 function render() {
   tajweedLegendUI();
