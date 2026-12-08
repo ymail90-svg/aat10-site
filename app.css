@@ -834,3 +834,6 @@ body.tajweed-review-text #pages .lines:not(.qcf) .lt{-webkit-text-stroke:0}
 
 /* Render the three explicit open tanween codepoints with a Quran shaping font, independent of device font. */
 #pages .tanween-open{font-family:AmiriQuran,AM,serif!important}
+
+/* Hafs tajweed review: use text color without changing font or geometry. */
+body.tajweed-review-text #pages .tj-painted{color:var(--tj-ink)!important;font:inherit;-webkit-text-stroke:0;display:inline}
