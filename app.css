@@ -195,7 +195,7 @@ body.bg-night .modes{background:#0b1013}body.bg-night .modes button.on{backgroun
 body.bg-night .swr .opt.sw{background:#141a1e}
 .n.shw{position:relative}.n.shw::after{content:'';position:absolute;top:-4px;inset-inline-end:-4px;width:10px;height:10px;border-radius:50%;background:#1a73c9;box-shadow:0 0 0 2px var(--pg)}
 .shw .shi{border-top:1px solid var(--ln);padding:10px 14px}
-.shw-w{font-family:var(--qf,AM);font-size:22px;color:#c0161b;margin-bottom:4px}
+.shw-w{font-family:var(--qf,AM);font-size:22px;color:#FFFFFF;margin-bottom:4px}
 .shr{font-size:14px;line-height:1.7;color:var(--mu)}.shr b{color:var(--tx)}.shr.me{background:var(--gl);border-radius:8px;padding:2px 6px;color:var(--tx)}
 .shr .tag{font-size:11px;background:var(--g);color:#fff;border-radius:6px;padding:0 5px}
 .shb{margin:8px 0 2px;padding:8px 10px;background:#fbf6ea;border-inline-start:3px solid #c9a24f;border-radius:8px}
@@ -782,9 +782,21 @@ body.m-tj .tjc{z-index:60}body.m-tj .toast{pointer-events:none}
 .fbw{display:block;margin:10px auto 2px}
 #guide .gbox[dir=ltr]{direction:ltr}
 
-/* Night reading: explicit priority over stale background classes. */
+/* Q10 printed-page reading layout: preserve the existing verse and word markup. */
+body.bg-sand{--pg:#fff4bd;--bg:#f9f1cf}
+body:not(.m-mem):not(.m-tj):not(.zen) #pages .pg:has(.lines){padding:4px;box-sizing:border-box}
+body:not(.m-mem):not(.m-tj):not(.zen) #pages .in:has(.lines){padding:12px clamp(14px,4.5vw,28px) 10px;min-height:0}
+body:not(.m-mem):not(.m-tj) #pages .lines>.ln{height:calc(var(--fs)*2.15);flex-shrink:0}
+body:not(.m-mem):not(.m-tj) #pages .lines>.ln .lt{line-height:1.55}
+body:not(.m-mem):not(.m-tj) #pages .hd{margin-bottom:8px}
+body:not(.m-mem):not(.m-tj) #pages .pnum{margin-top:8px;padding-block:4px}
+body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines{-webkit-text-stroke:0;paint-order:normal}
+body.bg-sand:not(.m-mem) #pages .pg{border-color:#c7b77c;box-shadow:0 2px 8px #6b58231a}
+body.bg-sand:not(.m-mem) #pages .in{border-color:#d9ca94;background:none}
+
+/* Night reading: explicit priority over any stale background class. */
 body.bg-night{--pg:#000;--bg:#000;--tx:#fff}
-body.bg-night #pages .pg,body.bg-night #pages .in{background:#000}
+body.bg-night #pages .pg,body.bg-night #pages .in{background:#000;}
 body.bg-night #pages .pg{box-shadow:none;border-color:#46545c}
 body.bg-night #pages .in{border-color:#34434b}
 

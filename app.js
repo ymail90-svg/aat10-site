@@ -729,18 +729,11 @@ function fitLines(root) {
   (root || document).querySelectorAll('.lines').forEach((box) => {
     const W = box.clientWidth; if (!W) return;
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
-    const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); });
-      if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
+    const widest = (b) => { let m = 0; b.querySelectorAll('.ln .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
     box.querySelectorAll('.lt').forEach((t) => (t.style.fontSize = ''));
     let mx = widest(box);
-    const ws = []; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => ws.push([t, t.offsetWidth]));
     box.classList.remove('measure');
-    // الكلمات المتباعدة: يُحسب الخط من أكثر الأسطر (لا من أطولها وحده)، ثم يُكبَّر السطر القصير قليلًا ويُصغَّر الطويل قليلًا ليملأ العرض
-    if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText') && !box.classList.contains('qcf')) { // خط المجمع: أسطره مصممة لتملأ العرض
-      const sw = ws.map((x) => x[1]).filter(Boolean).sort((a, b) => a - b), base = Math.max(sw[Math.floor(sw.length * 0.8)] || mx, mx * 0.9);
-      if (st.page !== 1) mx = base;
-      for (const [t, nw] of ws) { const k = Math.max(0.9, Math.min(1.08, base / (nw || base))); if (Math.abs(k - 1) > 0.005) t.style.fontSize = 'calc(var(--fs) * ' + k.toFixed(3) + ')'; }
-    }
+    // حجم خط موحّد لكل أسطر الصفحة؛ يُحسب من أطول سطر حتى لا تتجاوز الكلمات الهوامش.
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
     if (st.page === 1 && !box.classList.contains('sampleText') && !box.classList.contains('open2') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
       const ck = SET.layout + '|' + W;
@@ -1716,7 +1709,7 @@ const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('b
 // Migrate legacy edition preferences without modifying Quran data.
 if (SET.layout === 'v1') { SET.layout = 'v2'; LS.set('layout', 'v2'); }
 if (SET.font === 'QCF1') { SET.font = 'QCF2'; LS.set('font', 'QCF2'); }
-const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['ivory', '#f3e8cf', 'عاجي غامق'], ['night', '#141a1e', 'داكن']];
+const BGS = [['green', '#eef4f7', 'أزرق فاتح'], ['white', '#ffffff', 'أبيض'], ['sand', '#fbf6ea', 'عاجي'], ['ivory', '#f3e8cf', 'عاجي غامق'], ['night', '#000000', 'داكن']];
 function cycleBg() { const i = BGS.findIndex((b) => b[0] === SET.bg); SET.bg = BGS[(i + 1) % BGS.length][0]; LS.set('bg', SET.bg); applySet(); toast('الخلفية: ' + BGS.find((b) => b[0] === SET.bg)[2]); }
 function applySet() { document.body.style.setProperty('--qf', SET.font === 'sys' ? "'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif" : SET.font === 'HafsV22' || /^QCF/.test(SET.font) ? 'AM' : SET.font); if (/^QCF/.test(SET.font)) qcfLoad(); document.body.classList.toggle('nocol', !SET.col); document.body.classList.toggle('big', SET.big); document.body.classList.toggle('novc', !SET.vcmd); if (typeof tfUI === 'function') try { tfUI(); } catch (e) {} document.body.classList.remove('bg-white', 'bg-sand', 'bg-ivory', 'bg-night'); if (SET.bg !== 'green') document.body.classList.add('bg-' + SET.bg); kcUI(); }
 let MENU_OPEN = null; // القسم المفتوح في القائمة
