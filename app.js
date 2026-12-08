@@ -477,12 +477,13 @@ function pageHafs(p) {
     if (isHidden(key)) { const pn = st.part && st.part.key === key ? st.part.n : 0; let c = 0, cut = 0; if (pn) for (let x = 0; x < toks.length; x++) { if (!MARK.test(toks[x])) { if (c === pn) break; c++; } cut = x + 1; }
       txt += (cut ? toks.slice(0, cut).map(t => markedWord(t)).join(' ') + ' ' : '') + (cut < toks.length ? hidSpan(key, toks.slice(cut).map(t => markedWord(t)).join(' '), num) : num); continue; }
     const parts = [];
-    for (const tk of toks) {
+    let tjIndex=t.split(' ').length-toks.length-1;
+    for (const tk of toks) { tjIndex++;
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
       const td = fixDag(HFIX[w] || tk);
-      if (RWV.plain) { parts.push(plainFarsh(td, w, key)); w++; continue; }
+      if (RWV.plain) { parts.push(tjReviewWord(plainFarsh(td,w,key),key,t,tjIndex,td)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-      parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
+      parts.push(tjReviewWord(kcWord(tk,w,key,body,ss,uu,mm,tq),key,t,tjIndex,td)); w++;
     }
     txt += parts.join(' ') + num;
   }
@@ -633,7 +634,7 @@ let HFIX = {}; getJSON('data/hfix.json').then((d) => { HFIX = d; try { if (RWV.m
 let QG = null, QGW = null; const QGS = {}, QF = new Set();
 const qcfV = () => (SET.font === 'QCF2' ? 2 : 1);
 function qcfLoad() { const v = qcfV(); if (QGS[v]) { QG = QGS[v]; return; } if (qcfLoad[v]) return; qcfLoad[v] = getJSON('data/qcfp' + v + '.json').then((d) => { QGS[v] = d; if (qcfV() === v) { QG = d; render(); } }).catch(() => { qcfLoad[v] = null; }); }
-const qcfOn = () => /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()];
+const qcfOn = () => !tjReviewOn() && /^QCF/.test(SET.font) && RWV.mushaf === 'base' && !!QG && QG === QGS[qcfV()];
 const lay = () => (qcfOn() ? 'v' + qcfV() : SET.layout);
 const qcfFam = (p) => 'qcf' + qcfV() + '_' + p;
 // خط كل صفحة يُنزَّل فعلًا (لا يكفي تعريفه): الصفحة الحالية والمجاورتان، فلا يُقاس السطر بخط بديل عند التقليب
@@ -706,6 +707,7 @@ function pageHafsLines(p, L) {
       if (q && j === skip && q[1]) h = esc(q[1]) + ' ' + h;
       if (qcfOn() && !q) h = '<span class="qfb">' + h + '</span>';
       h = hzW(key, w, h, tk);
+      if(!hid) h = tjReviewWord(h,key,t,j,td);
       if (j === lastIdx) h += ' ' + nSp(s, a, q ? q[3] : null);
       words[w] = h; lastW = w; w++;
     });
@@ -1250,18 +1252,29 @@ if (document.fonts) document.fonts.ready.then(() => placeCover());
 
 // Hafs-only legend preview. No annotation or Quran text modification.
 const TAJWEED_LEGEND = [["#168348","إدغام بغنة"],["#8550be","إدغام بلا غنة"],["#176dc5","إخفاء"],["#b52a89","إقلاب"],["#00877d","إظهار"],["#ae6500","ميم ساكنة"],["#c42d35","مدود"],["#d56816","قلقلة"],["#718b24","غنة"],["#62748d","تفخيم وترقيق"]];
+
+/* Optional experimental Hafs tajweed; not scholarly approved. */
+let TJReview=null,TJLoading=false,TJCross={};
+const tjReviewOn=()=>RWV.id==='hafs'&&RWV.mushaf==='base'&&st.mode==='show'&&!(HS&&HS.on)&&LS.get('tajweedLegend',false)&&!!TJReview&&!!globalThis.CSS?.highlights&&!!globalThis.Highlight;
+async function tjReviewLoad(){if(TJReview||TJLoading)return;TJLoading=true;try{const response=await fetch('data/tajweed-review.json?v=266');if(!response.ok)throw Error('data');const d=await response.json();if(d.status!=='UNAPPROVED_REVIEW_ONLY')throw Error('status');TJReview=d.verses;TJCross={};for(const x of d.crossVerseIzhar?.records||[]){const rec=TJReview[x.from], z=x.span;if(!rec||!TJReview[x.to]||!Array.isArray(z)||z[1]<0||z[2]>Array.from(rec[0]).length||z[2]<=z[1]||rec[1].some(y=>y[0]!==z[0]&&y[1]<z[2]&&y[2]>z[1]))continue;(TJCross[x.from]??=[]).push(z)}render()}catch(e){toast('تعذر تحميل بيانات المعاينة',2500)}finally{TJLoading=false}}
+function tjReviewWord(html,key,t,j,td){if(!tjReviewOn())return html;const rec=TJReview[key];if(!rec||rec[0]!==t||t.split(' ')[j]!==td)return html;let b=0;const tokens=t.split(' ');for(let i=0;i<j;i++)b+=Array.from(tokens[i]).length+1;const e=b+Array.from(td).length;const source=LS.get('tajweedJoin',false)?rec[1].concat(TJCross[key]||[]):rec[1];const ranges=source.filter(x=>x[1]<e&&x[2]>b).map(x=>[x[0],Math.max(b,x[1])-b,Math.min(e,x[2])-b]);if(!ranges.length)return html;return '<span data-tj-review="'+ranges.map(x=>x.join(',')).join(';')+'" data-tj-text="'+esc(td)+'">'+html+'</span>'}
+function tjReviewPaint(){if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const rr=Array.from({length:10},()=>[]);for(let i=0;i<10;i++)CSS.highlights.delete('tjreview'+i);if(!tjReviewOn())return;for(const el of document.querySelectorAll('#pages [data-tj-review]')){if(el.textContent!==el.dataset.tjText)continue;const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;while(n=walker.nextNode())nodes.push(n);if(nodes.length!==1)continue;const offsets=[0];for(const c of nodes[0].data)offsets.push(offsets.at(-1)+c.length);for(const z of el.dataset.tjReview.split(';')){const [g,b,e]=z.split(',').map(Number);if(!rr[g]||offsets[b]===undefined||offsets[e]===undefined||e<=b)continue;const r=new Range();r.setStart(nodes[0],offsets[b]);r.setEnd(nodes[0],offsets[e]);rr[g].push(r)}}rr.forEach((r,i)=>CSS.highlights.set('tjreview'+i,new Highlight(...r)))}
+
 function tajweedLegendHTML(){return RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&st.mode!=='mem' ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد المقترح — التلوين قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
-function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=RWV.id!=='hafs';b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));}
-$('bTajweed').onclick=()=>{if(RWV.id!=='hafs')return;const on=!LS.get('tajweedLegend',false);LS.set('tajweedLegend',on);tajweedLegendUI();render();if(on)toast('معاينة مفتاح الألوان؛ تلوين الحروف قيد المراجعة العلمية',3500);};
+function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=RWV.id!=='hafs';b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));let j=$('bTajweedJoin');if(!j){j=document.createElement('button');j.type='button';j.id='bTajweedJoin';j.className=b.className;j.textContent='وصل الآيات';j.onclick=()=>{LS.set('tajweedJoin',!LS.get('tajweedJoin',false));render()};b.after(j)}j.hidden=!tjReviewOn();j.setAttribute('aria-pressed',String(LS.get('tajweedJoin',false)));j.title='إظهار مواضع الإظهار المشروطة بالوصل فقط — قيد المراجعة';}
+$('bTajweed').onclick=()=>{if(RWV.id!=='hafs')return;const on=!LS.get('tajweedLegend',false);LS.set('tajweedLegend',on);tajweedLegendUI();render();if(on){tjReviewLoad();toast('نسخة مراجعة غير معتمدة — لا تستخدم للتعليم',3500);}};
 function render() {
+  if(RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&!TJReview)tjReviewLoad();
   tajweedLegendUI();
   document.body.dataset.reader = RWV.id;
+  document.body.classList.toggle('tajweed-review-text',tjReviewOn());
   document.body.classList.toggle('susi-script', RWV.id === 'susi');
   document.body.classList.toggle('hafs-v22', SET.font === 'HafsV22');
   closePop();
   updatePairMargin();
   if (st.mode === 'tj') return renderTj();
   if (CONT()) renderCont(); else { $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); } if (qcfOn()) qcfWait(st.page); markSampleDifferences();
+  tjReviewPaint();
   placeCover();
   if (FX && Date.now() < FX.until) fxAyah(FX.key, false);
   const s = firstSura(st.page);
@@ -1291,6 +1304,7 @@ function contPage(p, before) {
   const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = p; d.innerHTML = '<div class="in"' + (p === st.page ? ' id="page"' : '') + '>' + pageHTML(p) + '</div>';
   const P = $('pages'); if (before) { const h0 = document.documentElement.scrollHeight; P.prepend(d); fitLines(d); scrollBy(0, document.documentElement.scrollHeight - h0); } else { P.append(d); fitLines(d); }
   if (qcfOn()) { qcfFace(p); const q = QFL.get(qcfV() + ':' + p); if (q) q.then(() => fitLines(d)); }
+  tjReviewPaint();
   return d;
 }
 function renderCont() {
