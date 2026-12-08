@@ -459,10 +459,19 @@ function markedWord(tk, html = esc(tk)) {
 function dots(tk, mm) {
   if (QGW != null) return esc(QGW);
   if (!mm || tk[mm[0]] !== mm[1]) return markedWord(tk);
-  const i = mm[0]; let j = i + 1; while (j < tk.length && /[ً-ٰٟۖ-ۭ]/.test(tk[j])) j++;
+  const i = mm[0]; let j = i + 1; while (j < tk.length && /[ً-ٰٟۖ-ࣰࣱࣲۭ]/.test(tk[j])) j++;
   return markedWord(tk, esc(tk.slice(0, i)) + '<span class="dt' + (mm[2] & 1 ? ' i' : '') + (mm[2] & 2 ? ' t' : '') + '">' + esc(tk.slice(i, j)) + '</span>' + esc(tk.slice(j)));
 }
 const hidSpan = (key, inner, num) => { const m = st.marks.get(key); return '<span class="hid' + (m === 'mistake' ? ' err' : m === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + inner + '</span>' + num; };
+
+function hafsTanween(word, tokens, i) {
+  if (!/[ًٌٍ]/u.test(word) || /[ۭۢ]/u.test(word)) return word;
+  let j = i + 1;
+  while (j < tokens.length && MARK.test(tokens[j])) j++;
+  const next = tokens[j] && tokens[j].match(/[\u0621-\u064a\u0671]/u);
+  if (!next || !/[يرملونتثجدذزسشصضطظفقك]/u.test(next[0])) return word;
+  return word.replace(/[ًٌٍ]/gu, c => ({'ً':'ࣰ','ٌ':'ࣱ','ٍ':'ࣲ'})[c]);
+}
 
 function pageHafs(p) {
   const from = pageFirst[p - 1], to = p < 604 ? pageFirst[p] : B.ayahs.length;
@@ -474,16 +483,16 @@ function pageHafs(p) {
       if (s !== 1 && s !== 9) { let c = 0; const b = []; while (c < 4) { const tk = toks.shift(); if (!MARK.test(tk)) { c++; w++; } b.push(tk); } h += '<div class="bsm">' + esc(b.join(' ')) + '</div>'; }
       if (s === 1) { const b = toks.splice(0, 4); w += 4; h += '<div class="bsm">' + esc(b.join(' ')) + ' ' + nSp(1, 1) + '</div>'; if (!toks.length) continue; } }
     const num = ' ' + nSp(s, a) + ' ';
-    if (isHidden(key)) { const pn = st.part && st.part.key === key ? st.part.n : 0; let c = 0, cut = 0; if (pn) for (let x = 0; x < toks.length; x++) { if (!MARK.test(toks[x])) { if (c === pn) break; c++; } cut = x + 1; }
-      txt += (cut ? toks.slice(0, cut).map(t => markedWord(t)).join(' ') + ' ' : '') + (cut < toks.length ? hidSpan(key, toks.slice(cut).map(t => markedWord(t)).join(' '), num) : num); continue; }
+    if (isHidden(key)) { const displayToks = toks.map((tk,j) => hafsTanween(fixDag(tk),toks,j)); const pn = st.part && st.part.key === key ? st.part.n : 0; let c = 0, cut = 0; if (pn) for (let x = 0; x < toks.length; x++) { if (!MARK.test(toks[x])) { if (c === pn) break; c++; } cut = x + 1; }
+      txt += (cut ? displayToks.slice(0, cut).map(t => markedWord(t)).join(' ') + ' ' : '') + (cut < toks.length ? hidSpan(key, displayToks.slice(cut).map(t => markedWord(t)).join(' '), num) : num); continue; }
     const parts = [];
-    let tjIndex=t.split(' ').length-toks.length-1;
+    const allToks=t.split(' '); let tjIndex=allToks.length-toks.length-1;
     for (const tk of toks) { tjIndex++;
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      const td = fixDag(HFIX[w] || tk);
-      if (RWV.plain) { parts.push(tjReviewWord(plainFarsh(td,w,key),key,t,tjIndex,td)); w++; continue; }
+      const rawTD = fixDag(HFIX[w] || tk), td = hafsTanween(rawTD,allToks,tjIndex);
+      if (RWV.plain) { parts.push(tjReviewWord(plainFarsh(td,w,key),key,t,tjIndex,rawTD,td)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-      parts.push(tjReviewWord(kcWord(tk,w,key,body,ss,uu,mm,tq),key,t,tjIndex,td)); w++;
+      parts.push(tjReviewWord(kcWord(tk,w,key,body,ss,uu,mm,tq),key,t,tjIndex,rawTD,td)); w++;
     }
     txt += parts.join(' ') + num;
   }
@@ -697,7 +706,7 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      const td = fixDag(HFIX[w] || tk);
+      const rawTD = fixDag(HFIX[w] || tk), td = hafsTanween(rawTD,toks,j);
       if (hid) h = markedWord(td);
       else if (RWV.plain) h = plainFarsh(td, w, key);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
@@ -707,7 +716,7 @@ function pageHafsLines(p, L) {
       if (q && j === skip && q[1]) h = esc(q[1]) + ' ' + h;
       if (qcfOn() && !q) h = '<span class="qfb">' + h + '</span>';
       h = hzW(key, w, h, tk);
-      if(!hid) h = tjReviewWord(h,key,t,j,td);
+      if(!hid) h = tjReviewWord(h,key,t,j,rawTD,td);
       if (j === lastIdx) h += ' ' + nSp(s, a, q ? q[3] : null);
       words[w] = h; lastW = w; w++;
     });
@@ -1257,7 +1266,7 @@ const TAJWEED_LEGEND = [["#168348","إدغام بغنة"],["#8550be","إدغام
 let TJReview=null,TJLoading=false,TJCross={};
 const tjReviewOn=()=>RWV.id==='hafs'&&RWV.mushaf==='base'&&st.mode==='show'&&!(HS&&HS.on)&&LS.get('tajweedLegend',false)&&!!TJReview&&!!globalThis.CSS?.highlights&&!!globalThis.Highlight;
 async function tjReviewLoad(){if(TJReview||TJLoading)return;TJLoading=true;try{const response=await fetch('data/tajweed-review.json?v=266');if(!response.ok)throw Error('data');const d=await response.json();if(d.status!=='UNAPPROVED_REVIEW_ONLY')throw Error('status');TJReview=d.verses;TJCross={};for(const x of d.crossVerseIzhar?.records||[]){const rec=TJReview[x.from], z=x.span;if(!rec||!TJReview[x.to]||!Array.isArray(z)||z[1]<0||z[2]>Array.from(rec[0]).length||z[2]<=z[1]||rec[1].some(y=>y[0]!==z[0]&&y[1]<z[2]&&y[2]>z[1]))continue;(TJCross[x.from]??=[]).push(z)}render()}catch(e){toast('تعذر تحميل بيانات المعاينة',2500)}finally{TJLoading=false}}
-function tjReviewWord(html,key,t,j,td){if(!tjReviewOn())return html;const rec=TJReview[key];if(!rec||rec[0]!==t||t.split(' ')[j]!==td)return html;let b=0;const tokens=t.split(' ');for(let i=0;i<j;i++)b+=Array.from(tokens[i]).length+1;const e=b+Array.from(td).length;const source=LS.get('tajweedJoin',false)?rec[1].concat(TJCross[key]||[]):rec[1];const ranges=source.filter(x=>x[1]<e&&x[2]>b).map(x=>[x[0],Math.max(b,x[1])-b,Math.min(e,x[2])-b]);if(!ranges.length)return html;return '<span data-tj-review="'+ranges.map(x=>x.join(',')).join(';')+'" data-tj-text="'+esc(td)+'">'+html+'</span>'}
+function tjReviewWord(html,key,t,j,td,display=td){if(!tjReviewOn())return html;const rec=TJReview[key];if(!rec||rec[0]!==t||t.split(' ')[j]!==td)return html;let b=0;const tokens=t.split(' ');for(let i=0;i<j;i++)b+=Array.from(tokens[i]).length+1;const e=b+Array.from(td).length;const source=LS.get('tajweedJoin',false)?rec[1].concat(TJCross[key]||[]):rec[1];const ranges=source.filter(x=>x[1]<e&&x[2]>b).map(x=>[x[0],Math.max(b,x[1])-b,Math.min(e,x[2])-b]);if(!ranges.length)return html;return '<span data-tj-review="'+ranges.map(x=>x.join(',')).join(';')+'" data-tj-text="'+esc(display)+'">'+html+'</span>'}
 function tjReviewPaint(){if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const rr=Array.from({length:10},()=>[]);for(let i=0;i<10;i++)CSS.highlights.delete('tjreview'+i);if(!tjReviewOn())return;for(const el of document.querySelectorAll('#pages [data-tj-review]')){if(el.textContent!==el.dataset.tjText)continue;const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;while(n=walker.nextNode())nodes.push(n);if(nodes.length!==1)continue;const offsets=[0];for(const c of nodes[0].data)offsets.push(offsets.at(-1)+c.length);for(const z of el.dataset.tjReview.split(';')){const [g,b,e]=z.split(',').map(Number);if(!rr[g]||offsets[b]===undefined||offsets[e]===undefined||e<=b)continue;const r=new Range();r.setStart(nodes[0],offsets[b]);r.setEnd(nodes[0],offsets[e]);rr[g].push(r)}}rr.forEach((r,i)=>CSS.highlights.set('tjreview'+i,new Highlight(...r)))}
 
 function tajweedLegendHTML(){return RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&st.mode!=='mem' ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد المقترح — التلوين قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
@@ -1894,7 +1903,7 @@ function refreshOpen() {
 })();
 
 // ===== نافذة الكلمة =====
-const skel = (w) => String(w).replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[اٱأإآ]/g, '').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه').replace(/[ءئ]/g, '');
+const skel = (w) => String(w).replace(/[ً-ٰٟۖ-ۭـࣰࣱࣲ]/g, '').replace(/[اٱأإآ]/g, '').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه').replace(/[ءئ]/g, '');
 function hl(text, word) { const k = skel(word); return esc(text).replace(/﴿([^﴾]+)﴾/g, (m, t) => (t.split(/\s*[،,]\s*/).some((p) => skel(p.replace(/\s+/g, '')) === k || p.split(/\s+/).some((q) => skel(q) === k)) ? '<b>﴿' + t + '﴾</b>' : m)); }
 function closePop() { pop.classList.remove('show'); pop.dataset.w = ''; document.querySelectorAll('.v.sel,.u.sel,.qr.sel').forEach((e) => e.classList.remove('sel')); }
 function showPop(h, w) { pop.innerHTML = '<div class="grab"></div>' + h; pop.dataset.w = w || ''; pop.classList.add('show'); pop.scrollTop = 0; }
