@@ -812,3 +812,8 @@ body.bg-night #pages .in{border-color:#34434b}
 /* Original uploaded verse medallion. */
 .n:not(.qn):not(.sampleWitness){display:inline-block;position:relative;border:0;border-radius:50%;min-width:1.35em;padding:.17em .25em;line-height:1;vertical-align:baseline;text-align:center;box-sizing:border-box;background-image:url("E6EBE853-4F87-403B-B277-9FC58E7227E7.png");background-repeat:no-repeat;background-position:center;background-size:100% 100%;font-size:.82em}
 
+
+/* Align ordinary Quran lines to the same full-width right and left margins. */
+#pages .lines:not(.qcf):not(.measure)>.ln:not(.c){width:100%;justify-content:flex-start;direction:rtl}
+#pages .lines:not(.qcf):not(.measure)>.ln:not(.c) .lt{width:100%;min-width:0;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;text-wrap:nowrap}
+body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#000;-webkit-text-stroke:.22px currentColor;paint-order:stroke fill}
