@@ -25,8 +25,8 @@
 36176
 ],
 "data/farsh-index.json": [
-"1509e26ecb6e",
-315385
+"4b7feaab1a7d",
+317396
 ],
 "data/farsh-pairs.json": [
 "550db293226d",
@@ -89,8 +89,8 @@
 1966646
 ],
 "data/mutun.json": [
-"bce86a1b2aef",
-247095
+"de19294f428a",
+247200
 ],
 "data/qcfp1.json": [
 "88103efd4d0b",
@@ -101,8 +101,8 @@
 1150689
 ],
 "data/qiraat-index.json": [
-"7a0620454fdc",
-1446458
+"fcef2aea641e",
+1448823
 ],
 "data/riwayat.json": [
 "0a78cd977d29",
@@ -113,128 +113,128 @@
 379
 ],
 "data/shawahid/j01.json": [
-"545cd5f04477",
-309877
+"531cf5f435b2",
+308100
 ],
 "data/shawahid/j02.json": [
-"fd7f134c9ef9",
-266765
+"17971af6e667",
+266825
 ],
 "data/shawahid/j03.json": [
-"3b19e03016d8",
-293849
+"bd86d57eae55",
+294109
 ],
 "data/shawahid/j04.json": [
-"5b49cc0779ee",
-285350
+"0d33bd4055a4",
+285409
 ],
 "data/shawahid/j05.json": [
-"ff060f02525b",
-248300
+"5f0e5f05adcd",
+249375
 ],
 "data/shawahid/j06.json": [
-"9aad01f81153",
-274105
+"472e17acb9e9",
+274206
 ],
 "data/shawahid/j07.json": [
-"324dbfe5e155",
-333243
+"8fc03b559038",
+333306
 ],
 "data/shawahid/j08.json": [
-"c065d529756e",
+"c6cda7c7e630",
 323051
 ],
 "data/shawahid/j09.json": [
-"b1fdaff15aec",
-317704
+"3a84f5883695",
+317765
 ],
 "data/shawahid/j10.json": [
-"dd5f1ad15abf",
+"75fa21be4223",
 260010
 ],
 "data/shawahid/j11.json": [
-"35fb244aa02a",
+"590ac29035ef",
 318876
 ],
 "data/shawahid/j12.json": [
-"ad03d5d83ff2",
+"a941fa881d99",
 348390
 ],
 "data/shawahid/j13.json": [
-"0fda31d8df68",
+"8fc9da4c6d92",
 315266
 ],
 "data/shawahid/j14.json": [
-"673328f52f9e",
+"e79f09e2a42f",
 302431
 ],
 "data/shawahid/j15.json": [
-"d8975703f821",
+"8f0f6458ca05",
 355600
 ],
 "data/shawahid/j16.json": [
-"bd2f893b1f7b",
-416187
+"b94449254c3a",
+415923
 ],
 "data/shawahid/j17.json": [
-"486d4f791b38",
-294547
+"9103514fad77",
+294283
 ],
 "data/shawahid/j18.json": [
-"7bfda66a3a65",
+"6f8d772589d4",
 336035
 ],
 "data/shawahid/j19.json": [
-"2b2bad1b312f",
+"44b6a224510f",
 365800
 ],
 "data/shawahid/j20.json": [
-"8cddc4822a13",
+"1be60407edcd",
 340015
 ],
 "data/shawahid/j21.json": [
-"ac1688b8af0b",
+"e497a5e12233",
 313533
 ],
 "data/shawahid/j22.json": [
-"66b6f21179e7",
+"410a5337c7a2",
 302035
 ],
 "data/shawahid/j23.json": [
-"e562a7594d20",
+"bd46d67af080",
 352380
 ],
 "data/shawahid/j24.json": [
-"893e5bf1dfa5",
+"04c73d696825",
 334850
 ],
 "data/shawahid/j25.json": [
-"1e9bf8fd66e9",
-369222
+"7d8b046c602f",
+369862
 ],
 "data/shawahid/j26.json": [
-"7a7bbee44f83",
+"1d77eed6c100",
 303019
 ],
 "data/shawahid/j27.json": [
-"2e121bec5a7d",
-395574
+"8deed8a639ec",
+395636
 ],
 "data/shawahid/j28.json": [
-"07b5be03bcd3",
-286365
+"47d5c703a4fe",
+287303
 ],
 "data/shawahid/j29.json": [
-"7abcb6e7f7a7",
-343562
+"84749e053ce8",
+343620
 ],
 "data/shawahid/j30.json": [
-"cec5d2e6fd0d",
+"ddde3618de15",
 363584
 ],
 "data/shawahid/rules.json": [
-"e2e736738fae",
-135757
+"50101f71933b",
+137138
 ],
 "data/tafsir/ar.json": [
 "9d5c8f4cf44b",
@@ -249,7 +249,7 @@
 1424254
 ],
 "data/ver.json": [
-"1ad44b756773",
+"e83205f13ca2",
 2296
 ],
 "encyclopedia/index.html": [
@@ -325,7 +325,7 @@
 261785
 ],
 "index.html": [
-"d2aa756c28e6",
+"df7bc3c6ca00",
 9191
 ],
 "jaafar-sample.js": [
