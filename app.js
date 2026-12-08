@@ -742,7 +742,7 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.9797) / (mx || W)));
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.998) / (mx || W)));
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // Preserve source line breaks and centered headings. Fit ordinary lines
     // individually within a narrow typographic range, then justify their spaces.
@@ -761,7 +761,7 @@ function fitLines(root) {
       if (!spaces) return;
       // Leave a modest inter-word allowance; never scale glyphs horizontally.
       const target = Math.max(natural, available - spaces * fs * 0.12);
-      const ratio = Math.min(1.045, target / natural, available * 0.995 / natural);
+      const ratio = Math.min(1.075, target / natural, available * 0.998 / natural);
       t.style.fontSize = (fs * ratio).toFixed(2) + 'px';
       t.style.textAlignLast = 'justify';
     });
