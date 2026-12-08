@@ -831,3 +831,6 @@ body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#00
 body.tajweed-review-text #pages{--qf:HafsV22,AM,serif}.tajweed-legend{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:3px;font-size:7px}#bTajweedJoin[hidden]{display:none!important}#bTajweedJoin[aria-pressed=true]{outline:1px solid currentColor}
 
 body.tajweed-review-text #pages .lines:not(.qcf) .lt{-webkit-text-stroke:0}
+
+/* Render the three explicit open tanween codepoints with a Quran shaping font, independent of device font. */
+#pages .tanween-open{font-family:AmiriQuran,AM,serif!important}
