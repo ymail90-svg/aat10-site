@@ -1,5 +1,9 @@
 {
 "files": {
+"E6EBE853-4F87-403B-B277-9FC58E7227E7.png": [
+"c8c228819101",
+307358
+],
 "admin/admin.js": [
 "e7db3deffbb9",
 7167
@@ -9,12 +13,12 @@
 3744
 ],
 "app.css": [
-"62a474d3ddfa",
-97224
+"50ecaf453fc5",
+99584
 ],
 "app.js": [
-"77fcd09b304d",
-404977
+"d01af9b2adea",
+406092
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -25,8 +29,8 @@
 36176
 ],
 "data/farsh-index.json": [
-"04c8d87f3fd8",
-317492
+"4f6a1d6f4e05",
+317691
 ],
 "data/farsh-pairs.json": [
 "550db293226d",
@@ -89,8 +93,8 @@
 1966646
 ],
 "data/mutun.json": [
-"b48f168114de",
-247200
+"1f3bdb50ea44",
+247208
 ],
 "data/qcfp1.json": [
 "88103efd4d0b",
@@ -101,8 +105,8 @@
 1150689
 ],
 "data/qiraat-index.json": [
-"185e21309544",
-1448919
+"a02b2596f19b",
+1449144
 ],
 "data/riwayat.json": [
 "0a78cd977d29",
@@ -113,127 +117,127 @@
 379
 ],
 "data/shawahid/j01.json": [
-"3f8beb86c5ae",
+"ac3041e0b089",
 308100
 ],
 "data/shawahid/j02.json": [
-"ca5ee5250117",
+"d0efe0255fe2",
 266825
 ],
 "data/shawahid/j03.json": [
-"c32f236c9e52",
-294109
+"e8fcfa460873",
+294887
 ],
 "data/shawahid/j04.json": [
-"6cb999eabc81",
-285409
+"7da62c62e25a",
+285543
 ],
 "data/shawahid/j05.json": [
-"583b8f170524",
+"6024111d8dfd",
 249375
 ],
 "data/shawahid/j06.json": [
-"532287e3b902",
+"1f654f68de90",
 274206
 ],
 "data/shawahid/j07.json": [
-"07b7fb90b8ed",
+"94a4644bec93",
 333306
 ],
 "data/shawahid/j08.json": [
-"a0e1af187d8e",
+"407493db8660",
 323051
 ],
 "data/shawahid/j09.json": [
-"fafaa86ac6e3",
+"5af0195d6ebe",
 317765
 ],
 "data/shawahid/j10.json": [
-"80cd4e943cf0",
-260010
+"595e22c44e67",
+260120
 ],
 "data/shawahid/j11.json": [
-"cdc6b69135de",
+"b5839890943f",
 318876
 ],
 "data/shawahid/j12.json": [
-"a8a27163bfc3",
+"caeb0ce63ca7",
 348390
 ],
 "data/shawahid/j13.json": [
-"3ef937d36266",
-315266
+"d352092dcf94",
+315299
 ],
 "data/shawahid/j14.json": [
-"a76dbb9c8e06",
+"d754468631db",
 302431
 ],
 "data/shawahid/j15.json": [
-"7f1c62be662d",
+"e926284ec35a",
 355600
 ],
 "data/shawahid/j16.json": [
-"78824aa347e5",
+"9fc5518fd00f",
 415923
 ],
 "data/shawahid/j17.json": [
-"c94c18cfb990",
+"78443e544744",
 294283
 ],
 "data/shawahid/j18.json": [
-"d890a7ecb629",
+"211246f5034d",
 336035
 ],
 "data/shawahid/j19.json": [
-"62cfb3240a05",
+"480657f894d0",
 365800
 ],
 "data/shawahid/j20.json": [
-"115117a3c5c0",
-340015
+"5b29adbe1671",
+340137
 ],
 "data/shawahid/j21.json": [
-"2338b3e6e07f",
+"88ec77221371",
 313772
 ],
 "data/shawahid/j22.json": [
-"4662bd429946",
+"e81e51cdf52a",
 302035
 ],
 "data/shawahid/j23.json": [
-"9897d2583890",
+"f7bab145aa6c",
 352380
 ],
 "data/shawahid/j24.json": [
-"6af03d4e59b0",
+"833ab46bdeea",
 334850
 ],
 "data/shawahid/j25.json": [
-"c7c34882c9a0",
+"1dfe1aaa3e89",
 369862
 ],
 "data/shawahid/j26.json": [
-"15680bfb5581",
+"94f92bc9922f",
 303019
 ],
 "data/shawahid/j27.json": [
-"55ab7eb7e0a6",
+"02d26b6a7062",
 395636
 ],
 "data/shawahid/j28.json": [
-"62bdf15d5306",
+"e353802b2fd0",
 287781
 ],
 "data/shawahid/j29.json": [
-"efd754662766",
+"5d090b79dcf3",
 343620
 ],
 "data/shawahid/j30.json": [
-"b9b4659829f1",
+"218d5f6f2373",
 363584
 ],
 "data/shawahid/rules.json": [
-"d7caba6097f0",
+"a1b5192db561",
 137138
 ],
 "data/tafsir/ar.json": [
@@ -248,9 +252,13 @@
 "8a2f837f2668",
 1424254
 ],
+"data/tajweed-review.json": [
+"5dc8c4155c4a",
+1974251
+],
 "data/ver.json": [
-"2c22d1c2e0e2",
-2296
+"025ea378e6b0",
+2340
 ],
 "encyclopedia/index.html": [
 "707062e7a80a",
@@ -325,8 +333,8 @@
 261785
 ],
 "index.html": [
-"ce128ec6a2dc",
-9191
+"d02098bf6979",
+9265
 ],
 "jaafar-sample.js": [
 "9cf254238299",

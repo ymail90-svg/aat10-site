@@ -195,7 +195,7 @@ body.bg-night .modes{background:#0b1013}body.bg-night .modes button.on{backgroun
 body.bg-night .swr .opt.sw{background:#141a1e}
 .n.shw{position:relative}.n.shw::after{content:'';position:absolute;top:-4px;inset-inline-end:-4px;width:10px;height:10px;border-radius:50%;background:#1a73c9;box-shadow:0 0 0 2px var(--pg)}
 .shw .shi{border-top:1px solid var(--ln);padding:10px 14px}
-.shw-w{font-family:var(--qf,AM);font-size:22px;color:#000000;margin-bottom:4px}
+.shw-w{font-family:var(--qf,AM);font-size:22px;color:#FFFFFF;margin-bottom:4px}
 .shr{font-size:14px;line-height:1.7;color:var(--mu)}.shr b{color:var(--tx)}.shr.me{background:var(--gl);border-radius:8px;padding:2px 6px;color:var(--tx)}
 .shr .tag{font-size:11px;background:var(--g);color:#fff;border-radius:6px;padding:0 5px}
 .shb{margin:8px 0 2px;padding:8px 10px;background:#fbf6ea;border-inline-start:3px solid #c9a24f;border-radius:8px}
@@ -809,31 +809,11 @@ body.bg-night #pages .in{border-color:#34434b}
 .tajweed-legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 6px;width:100%;box-sizing:border-box;direction:rtl;font:600 8px/1.4 system-ui,sans-serif;color:inherit;padding:3px 1px 1px;margin:2px auto 0;text-align:center;clear:both}.tajweed-legend span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.tajweed-legend i{display:inline-block;width:7px;height:7px;border-radius:1px;background:var(--tj-color);outline:1px solid rgba(128,128,128,.35);flex:none}#bTajweed[hidden],.tajweed-legend[hidden]{display:none!important}#bTajweed{font:inherit;padding:4px 7px}#bTajweed[aria-pressed="true"]{outline:1px solid currentColor}
 
 
-/* Original uploaded verse medallion. */
-.n:not(.qn):not(.sampleWitness){display:inline-block;position:relative;border:0;border-radius:50%;min-width:1.35em;padding:.17em .25em;line-height:1;vertical-align:baseline;text-align:center;box-sizing:border-box;background-image:url("E6EBE853-4F87-403B-B277-9FC58E7227E7.png");background-repeat:no-repeat;background-position:center;background-size:100% 100%;font-size:.82em}
+/* Floral turquoise and gold verse medallion, inspired by reference 3. */
+.n:not(.qn):not(.sampleWitness){display:inline-block;position:relative;border:0;border-radius:50%;min-width:1.35em;padding:.17em .25em;line-height:1;vertical-align:baseline;text-align:center;box-sizing:border-box;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3Cg%20id%3D%22p%22%20stroke%3D%22%23b49a60%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M50%2017%20Q40%2010%2050%201%20Q60%2010%2050%2017Z%22%20fill%3D%22%2355aaa2%22%2F%3E%3Cpath%20d%3D%22M48%2019%20Q35%2017%2035%207%20Q46%208%2048%2019M52%2019%20Q65%2017%2065%207%20Q54%208%2052%2019%22%20fill%3D%22%2381c3b6%22%2F%3E%3Cpath%20d%3D%22M39%2018%20Q30%2012%2029%2022M61%2018%20Q70%2012%2071%2022%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(0%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(45%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(90%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(135%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(180%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(225%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(270%2050%2050)%22%2F%3E%3Cuse%20href%3D%22%23p%22%20transform%3D%22rotate(315%2050%2050)%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%23b49a60%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%23b49a60%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:center;background-size:100% 100%;font-size:.82em}
 
 
 /* Align ordinary Quran lines to the same full-width right and left margins. */
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c){width:100%;justify-content:flex-start;direction:rtl}
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c) .lt{width:100%;min-width:0;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;text-wrap:nowrap}
 body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#000;-webkit-text-stroke:.22px currentColor;paint-order:stroke fill}
-
-::highlight(tjreview0){color:#168348}
-::highlight(tjreview1){color:#8550be}
-::highlight(tjreview2){color:#176dc5}
-::highlight(tjreview3){color:#b52a89}
-::highlight(tjreview4){color:#00877d}
-::highlight(tjreview5){color:#ae6500}
-::highlight(tjreview6){color:#c42d35}
-::highlight(tjreview7){color:#d56816}
-::highlight(tjreview8){color:#718b24}
-::highlight(tjreview9){color:#62748d}
-body.tajweed-review-text #pages{--qf:HafsV22,AM,serif}.tajweed-legend{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:3px;font-size:7px}#bTajweedJoin[hidden]{display:none!important}#bTajweedJoin[aria-pressed=true]{outline:1px solid currentColor}
-
-body.tajweed-review-text #pages .lines:not(.qcf) .lt{-webkit-text-stroke:0}
-
-/* Render the three explicit open tanween codepoints with a Quran shaping font, independent of device font. */
-#pages .tanween-open{font-family:AmiriQuran,AM,serif!important}
-
-/* Hafs tajweed review: use text color without changing font or geometry. */
-body.tajweed-review-text #pages .tj-painted{color:var(--tj-ink)!important;font:inherit;-webkit-text-stroke:0;display:inline}
