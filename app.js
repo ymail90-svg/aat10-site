@@ -487,7 +487,7 @@ function pageHafs(p) {
     txt += parts.join(' ') + num;
   }
   flush();
-  return h + '<div class="pnum">' + ar(p) + '</div>';
+  return h + '<div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML();
 }
 
 // علامة الوصل النقطية في المتن المستورد. تبقى علامات تسهيل الهمز في النص المعروض.
@@ -548,7 +548,7 @@ function pageMOpen(p) {
   let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
   if (p === 2 && M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>';
   starts.forEach((a, k) => { const b = k + 1 < starts.length ? starts[k + 1] : words.length; h += '<div class="ln c"><span class="lt">' + words.slice(a, b).join(' ') + '</span></div>'; });
-  return h + '</div><div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
 const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class="btn mfarsh" data-print-farsh>فرش الصفحة · ما يخالف حفص</button>' : '');
 // صفحات مصاحف الروايات بأسطر طبعة المجمع: كل كلمة في سطر كلمتها المقابلة في متن حفص (kcHW)، وما لم يُقابَل يتبع ما قبله
@@ -588,7 +588,7 @@ function pageMLines(p) {
     const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
     h += '<div class="ln' + (x[1] || ln.length <= 2 ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
-  return h + '</div><div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
 function pageM(p) {
   if (p <= 2 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageMOpen(p); if (h) return h; }
@@ -618,7 +618,7 @@ function pageM(p) {
   }
   flush();
   if (p <= 2) { const k = h.indexOf('</div>') + 6; h = h.slice(0, k) + '<div class="open">' + h.slice(k) + '</div>'; }
-  return h + '<div class="pnum">' + ar(p) + '</div>' + mFarshBtn();
+  return h + '<div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
 
 // ===== أسطر المطبوع (طبعة المجمع): كل سطر يبدأ وينتهي عند كلمته كما في المصحف =====
@@ -678,7 +678,7 @@ function pageQ(p) {
     }
     h += '<div class="ln' + (p <= 2 ? ' c' : '') + '"><span class="lt">' + parts.join(' ') + '</span></div>';
   }
-  return h + '</div><div class="pnum">' + ar(p) + '</div>';
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML();
 }
 function pageHafsLines(p, L) {
   // حدود الصفحة من أسطر الطبعة نفسها (قد تختلف بين الطبعتين)
@@ -721,7 +721,7 @@ function pageHafsLines(p, L) {
     const parts = []; for (let w = a; w < b; w++) if (words[w] !== undefined) parts.push(words[w]);
     h += '<div class="ln' + (x[1] ? ' c' : '') + '"><span class="lt">' + parts.join(' ') + '</span></div>';
   }
-  return h + '</div><div class="pnum">' + ar(p) + '</div>';
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML();
 }
 // وزن الصفحة كالمطبوع: حجم واحد للخط يجعل أطول سطر يملأ عرض الصفحة، و١٥ سطرًا متساوية الارتفاع
 const FIT_REF = {};
@@ -1233,7 +1233,14 @@ $('bVcmd').onclick = () => {
 };
 window.__vcDo = vcDo;
 if (document.fonts) document.fonts.ready.then(() => placeCover());
+
+// Hafs-only legend preview. No annotation or Quran text modification.
+const TAJWEED_LEGEND = [["#168348","إدغام بغنة"],["#8550be","إدغام بلا غنة"],["#176dc5","إخفاء"],["#b52a89","إقلاب"],["#00877d","إظهار"],["#ae6500","ميم ساكنة"],["#c42d35","مدود"],["#d56816","قلقلة"],["#718b24","غنة"],["#62748d","تفخيم وترقيق"]];
+function tajweedLegendHTML(){return RWV.id==='hafs'&&LS.get('tajweedLegend',false)&&st.mode!=='mem' ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد المقترح — التلوين قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
+function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=RWV.id!=='hafs';b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));}
+$('bTajweed').onclick=()=>{if(RWV.id!=='hafs')return;const on=!LS.get('tajweedLegend',false);LS.set('tajweedLegend',on);tajweedLegendUI();render();if(on)toast('معاينة مفتاح الألوان؛ تلوين الحروف قيد المراجعة العلمية',3500);};
 function render() {
+  tajweedLegendUI();
   document.body.dataset.reader = RWV.id;
   document.body.classList.toggle('susi-script', RWV.id === 'susi');
   document.body.classList.toggle('hafs-v22', SET.font === 'HafsV22');
