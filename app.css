@@ -817,3 +817,17 @@ body.bg-night #pages .in{border-color:#34434b}
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c){width:100%;justify-content:flex-start;direction:rtl}
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c) .lt{width:100%;min-width:0;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;text-wrap:nowrap}
 body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#000;-webkit-text-stroke:.22px currentColor;paint-order:stroke fill}
+
+::highlight(tjreview0){color:#168348}
+::highlight(tjreview1){color:#8550be}
+::highlight(tjreview2){color:#176dc5}
+::highlight(tjreview3){color:#b52a89}
+::highlight(tjreview4){color:#00877d}
+::highlight(tjreview5){color:#ae6500}
+::highlight(tjreview6){color:#c42d35}
+::highlight(tjreview7){color:#d56816}
+::highlight(tjreview8){color:#718b24}
+::highlight(tjreview9){color:#62748d}
+body.tajweed-review-text #pages{--qf:HafsV22,AM,serif}.tajweed-legend{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:3px;font-size:7px}#bTajweedJoin[hidden]{display:none!important}#bTajweedJoin[aria-pressed=true]{outline:1px solid currentColor}
+
+body.tajweed-review-text #pages .lines:not(.qcf) .lt{-webkit-text-stroke:0}
