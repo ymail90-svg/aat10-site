@@ -790,7 +790,6 @@ body:not(.m-mem):not(.m-tj) #pages .lines>.ln{height:calc(var(--fs)*2.15);flex-s
 body:not(.m-mem):not(.m-tj) #pages .lines>.ln .lt{line-height:1.55}
 body:not(.m-mem):not(.m-tj) #pages .hd{margin-bottom:8px}
 body:not(.m-mem):not(.m-tj) #pages .pnum{margin-top:8px;padding-block:4px}
-body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines{-webkit-text-stroke:0;paint-order:normal}
 body.bg-sand:not(.m-mem) #pages .pg{border-color:#c7b77c;box-shadow:0 2px 8px #6b58231a}
 body.bg-sand:not(.m-mem) #pages .in{border-color:#d9ca94;background:none}
 
