@@ -796,7 +796,7 @@ function fitLines(root) {
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
     const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); });
       if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
-    box.querySelectorAll('.lt').forEach((t) => (t.style.fontSize = ''));
+    box.querySelectorAll('.lt').forEach((t) => { t.style.fontSize = ''; t.style.width = ''; t.style.transform = ''; });
     let mx = widest(box);
     const ws = []; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => ws.push([t, t.offsetWidth]));
     box.classList.remove('measure');
@@ -804,8 +804,8 @@ function fitLines(root) {
     if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText') && !box.classList.contains('qcf')) { // خط المجمع: أسطره مصممة لتملأ العرض
       const sw = ws.map((x) => x[1]).filter(Boolean).sort((a, b) => a - b), base = Math.max(sw[Math.floor(sw.length * 0.8)] || mx, mx * 0.9);
       if (st.page !== 1) mx = base;
-      for (const [t, nw] of ws) { const k = Math.max(0.9, Math.min(1.08, base / (nw || base))); if (Math.abs(k - 1) > 0.005) t.style.fontSize = 'calc(var(--fs) * ' + k.toFixed(3) + ')'; }
-    }
+      box._tight = ws;   // يُضبط عرض كل سطر بعد تحديد الخط (تحت)
+    } else box._tight = null;
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
     if (st.page === 1 && !box.classList.contains('sampleText') && !box.classList.contains('open2') && box.closest('#page') && B.lines && B.lines[SET.layout]) {
       const ck = SET.layout + '|' + W;
@@ -816,6 +816,12 @@ function fitLines(root) {
     }
     const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W)));
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
+    // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
+    if (box._tight) for (const [t, nw] of box._tight) {
+      const lw = t.parentNode.clientWidth, nat = nw * fs / 30; if (!lw || !nat) continue;
+      const sc = Math.max(0.88, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
+      t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
+    }
   });
 }
 addEventListener('resize', () => fitLines());
