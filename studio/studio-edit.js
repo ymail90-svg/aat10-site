@@ -138,5 +138,5 @@ window.EDIT = (() => {
     } catch (e) { status('تعذّر تحميل الجلسات: ' + e.message); }
   };
   setTimeout(() => fillPresets(), 0);
-  return { get raw() { return raw; }, meta, writeExtra, downloadExtra, dbExtra, reset };
+  return { get raw() { return raw; }, meta, writeExtra, downloadExtra, dbExtra, reset, setSegs(l) { segs = l; table(); drawWave(); ui(); }, select(a, b) { sel = { a, b }; drawWave(); ui(); }, t2x };
 })();

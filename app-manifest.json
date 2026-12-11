@@ -345,8 +345,8 @@
 533
 ],
 "studio/index.html": [
-"0ba86708e112",
-7276
+"4128b9f15b26",
+7698
 ],
 "studio/meta.json": [
 "22ab89d6f22c",
@@ -356,13 +356,17 @@
 "a085609dcb0b",
 700
 ],
+"studio/studio-ai.js": [
+"9753eb5fe405",
+10676
+],
 "studio/studio-dsp.js": [
 "7918b5db6cd4",
 9287
 ],
 "studio/studio-edit.js": [
-"f91801473620",
-15092
+"3d1ccb25016d",
+15202
 ],
 "studio/studio.css": [
 "883fae3144c3",
