@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cowwnxqtannupskqhyml.supabase.co; media-src 'self' blob:; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>الاستوديو الصوتي — مصحف القراءات العشر</title><link rel="stylesheet" href="studio.css"></head><body>
+<main id="login" class="glass narrow">
+  <h1>الاستوديو الصوتي</h1><p class="muted">للمدير والقراء المصرّح لهم فقط.</p>
+  <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username"></label>
+  <label>كلمة المرور<input id="password" type="password" autocomplete="current-password"></label>
+  <button id="signin">دخول</button><p id="loginMsg" class="msg"></p>
+</main>
+<div id="app" hidden>
+  <header class="glass top">
+    <div class="who"><b id="reciter"></b><span id="perm" class="muted"></span></div>
+    <label>المصحف الصوتي<select id="mushaf"></select></label>
+    <div class="rawis"><span class="r1" id="r1"></span><span class="r2" id="r2"></span></div>
+    <label>السورة<select id="sura"></select></label>
+    <label>من الآية<input id="ayah" type="number" min="1" value="1"></label>
+    <label>الجزء<select id="juz"></select></label>
+    <label>الصفحة<input id="page" type="number" min="1" max="604" value="1"></label>
+    <label>نطاق التسجيل<select id="scope"><option value="ayah">آية</option><option value="page">صفحة</option><option value="surah">سورة</option><option value="juz">جزء</option></select></label>
+    <div class="prog"><span class="muted">الإنجاز</span><b id="progress">—</b></div>
+    <button id="night" class="ghost" title="الوضع الليلي">◐</button><button id="signout" class="ghost">خروج</button>
+  </header>
+  <section class="glass mid">
+    <div class="tabs"><button id="showR1" class="tab on"></button><button id="showR2" class="tab"></button><span class="muted" id="pageInfo"></span></div>
+    <iframe id="mushafFrame" title="صفحة المصحف"></iframe>
+  </section>
+  <section class="glass bottom">
+    <canvas id="wave" height="120"></canvas>
+    <div class="meters"><div class="meter"><i id="lvl"></i><s class="m12"></s><s class="m6"></s></div><span id="peak" class="mono">— dBFS</span><span id="timer" class="mono">00:00:00</span><span id="fmt" class="muted mono"></span></div>
+    <div class="ctrls">
+      <button id="folder" class="ghost">مجلد الحفظ…</button>
+      <button id="rec" class="rec">● تسجيل</button><button id="pause" disabled>إيقاف مؤقت</button><button id="stop" disabled>إنهاء</button>
+      <span class="sep"></span>
+      <button id="back5" disabled>‹ ٥ث</button><button id="play" disabled>▶ استماع</button><button id="fwd5" disabled>٥ث ›</button>
+      <span class="sep"></span>
+      <button id="save" disabled>حفظ</button><button id="retake" class="ghost" disabled>إعادة التسجيل</button><button id="undo" class="ghost" disabled>تراجع</button>
+      <label class="ghost file">استيراد ملف<input id="import" type="file" accept="audio/*" hidden></label>
+    </div>
+    <p id="status" class="msg"></p>
+    <details><summary>اللقطات المحفوظة في هذه الجلسة</summary><ol id="takes"></ol></details>
+  </section>
+</div>
+<script src="studio.js"></script></body></html>

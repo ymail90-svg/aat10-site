@@ -343,6 +343,26 @@
 "manifest.webmanifest": [
 "b3f8dd208875",
 533
+],
+"studio/index.html": [
+"d96e53de7fc5",
+3747
+],
+"studio/meta.json": [
+"22ab89d6f22c",
+7130
+],
+"studio/rec-worklet.js": [
+"a085609dcb0b",
+700
+],
+"studio/studio.css": [
+"e0f8ccc02495",
+2901
+],
+"studio/studio.js": [
+"05fb608a6b66",
+22079
 ]
 }
 }
