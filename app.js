@@ -2078,7 +2078,7 @@ function wordSheet(k, text, body, warn, w) {
   const [s, a] = k.split(':');
   let h = '<div class="psh"><div><h2>شواهد القراءات</h2><div class="ref">' + B.suras[s - 1].name + ' · الآية ' + ar(a) + (RWV.mushaf !== 'base' && M.count ? ' (' + esc(M.count) + ')' : '') + '</div></div><button class="x" data-pclose aria-label="إغلاق">' + ic(IC.x) + '</button></div>';
   const mw = mhsWord(k, text);
-  h += witnessTabs(body, (featureOn('shawahid') ? shwWord(k, text) : '') + mw, POPTAB, !!mw);
+  h += witnessTabs(body, (featureOn('shawahid') && (SHWON || !mw) ? shwWord(k, text) : '') + mw, POPTAB, !!mw);
   h += '<div class="pfoot"><i></i><span>قيد المراجعة العلمية</span><i></i></div><p class="pwarn">' + esc(warn) + '</p>';
   h += '<button class="btn o fbw" data-fb="' + esc(k) + '" data-fbw="' + esc(text) + '">أرسل ملاحظة على هذا الموضع</button>';
   showPop(h, w);
