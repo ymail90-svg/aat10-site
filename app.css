@@ -821,3 +821,35 @@ body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#00
 /* v267 ألوان التجويد (حفص المستقل) */
 ::highlight(tj0){color:#168348}::highlight(tj1){color:#8550be}::highlight(tj2){color:#176dc5}::highlight(tj3){color:#b52a89}::highlight(tj4){color:#ae6500}::highlight(tj5){color:#c42d35}::highlight(tj6){color:#d56816}::highlight(tj7){color:#718b24}::highlight(tj8){color:#9aa0a6}
 body.bg-night ::highlight(tj8){color:#6f757b}
+
+/* v268 إظهار/إخفاء عناصر الواجهة من حساب المالك (لا يمس نص المصحف) */
+.q10-off-ui_menu #bMenu{display:none!important}
+.q10-off-ui_sura #hSura{display:none!important}
+.q10-off-ui_search [data-hsrch]{display:none!important}
+.q10-off-ui_qiraat_btn #bQir{display:none!important}
+.q10-off-ui_tools #bTools,.q10-off-ui_tools #bot{display:none!important}
+.q10-off-ui_tajweed #bTajweed,.q10-off-ui_tajweed .tajweed-legend{display:none!important}
+.q10-off-ui_cover #bCover{display:none!important}
+.q10-off-ui_reader_picker #bRw,.q10-off-ui_reader_picker #rwDrop{display:none!important}
+.q10-off-ui_theme #bBg{display:none!important}
+.q10-off-ui_tahajjud [data-m="tj"]{display:none!important}
+.q10-off-ui_stop #stopTab{display:none!important}
+.q10-off-ui_page_header #pages .hd{display:none!important}
+.q10-off-ui_page_number #pages .pnum{display:none!important}
+.q10-off-ui_footer #below .ft,.q10-off-ui_footer .pfoot,.q10-off-ui_footer .pwarn{display:none!important}
+.q10-off-ui_usul #usb{display:none!important}
+.q10-off-ui_page_farsh .mfarsh{display:none!important}
+.q10-off-ui_d_readers .acc:has(>[data-acc="readers"]){display:none!important}
+.q10-off-ui_d_daily .acc:has(>[data-acc="daily"]){display:none!important}
+.q10-off-ui_d_find .acc:has(>[data-acc="find"]){display:none!important}
+.q10-off-ui_d_qr .acc:has(>[data-acc="qr"]){display:none!important}
+.q10-off-ui_d_look .acc:has(>[data-acc="look"]){display:none!important}
+.q10-off-ui_d_flip .acc:has(>[data-acc="flip"]){display:none!important}
+.q10-off-ui_d_alert .acc:has(>[data-acc="alert"]){display:none!important}
+.q10-off-ui_d_about .acc:has(>[data-acc="about"]){display:none!important}
+.q10-off-ui_guide [data-act="guide"]{display:none!important}
+.q10-off-ui_start [data-act="start"]{display:none!important}
+.q10-off-ui_news [data-act="news"]{display:none!important}
+.q10-off-ui_colors #pages .lines :not(.hid),.q10-off-ui_colors #pages .tx :not(.hid){color:inherit!important;background:none!important;text-decoration:none!important;border-bottom:0!important;box-shadow:none!important}.q10-off-ui_colors #pages .n,.q10-off-ui_colors #pages .n *{color:revert!important}
+.q10-off-ui_colors #pages .dt{display:none!important}
+.q10-off-ui_feedback [data-fb]{display:none!important}

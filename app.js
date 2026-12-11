@@ -2261,7 +2261,7 @@ const NEWS = [
   ['٢٤ نوفمبر ٢٠٢٦', 'مصحف ورش عن نافع، ومصحف ابن عامر (هشام وفي هامشه ابن ذكوان).'],
 ];
 const TIPS = ['المس الصفحة مرة لتختفي الأزرار وتبقى صفحة المصحف وحدها.', 'المس الكلمة الملوّنة لترى حكمها وهامش المطبوع.', 'في التسميع: «أظهر الآية التالية» يكشف الآيات واحدة واحدة.', 'من القائمة تختار طبعة المجمع ١٤٢١ أو النص الملتف.', 'وضع التهجد يمرّر الصفحات تلقائيًا بالسرعة التي تختارها.', 'الروايات تُنزَّل مرة واحدة ثم تعمل دون اتصال.'];
-function dailyTip() { const d = day(); if (!SET.tips || LS.get('tipDay', '') === d) return; LS.set('tipDay', d); setTimeout(() => toast('هل تعلم؟ ' + TIPS[new Date().getDate() % TIPS.length], 5000), 1500); }
+function dailyTip() { const d = day(); if (!SET.tips || !featureOn('ui_tips') || LS.get('tipDay', '') === d) return; LS.set('tipDay', d); setTimeout(() => toast('هل تعلم؟ ' + TIPS[new Date().getDate() % TIPS.length], 5000), 1500); }
 function sheetNews() { openSheet(head('ما الجديد') + NEWS.map(([d, t]) => '<div class="grp"><h3>' + d + '</h3><div class="opt" style="display:block;line-height:1.9">' + esc(t) + '</div></div>').join('')); }
 async function sheetMushafs() {
   const seen = new Set(); let h = head('المصاحف');
