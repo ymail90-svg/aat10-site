@@ -1555,9 +1555,10 @@ function vRealign(heard, j, key, i, hi, n) {
 }
 // القارئ أعاد كلمات قبل الموضع المنتظر (في الآية أو ما قبلها): يعيد عدد الكلمات المعادة، أو -1 للانتظار، أو 0
 // موضع الإعادة في المصحف: كلمتان مسموعتان تطابقان كلمتين قبل الموضع المنتظر (حتى ١٥٠ كلمة)؛ يعيد رقم الكلمة أو -1 للانتظار أو null
+const vSuraStart = (key) => vFlat().st[ayahIdx.get(key.split(':')[0] + ':1')];
 function vBackQ(heard, j, key, i, final) {
-  const F = vFlat(), cur = F.st[ayahIdx.get(key)] + i; let wait = false;
-  for (let q = cur - 1; q >= 0 && q >= cur - 150; q--) {
+  const F = vFlat(), cur = F.st[ayahIdx.get(key)] + i, s0 = vSuraStart(key); let wait = false;
+  for (let q = cur - 1; q >= s0 && q >= cur - 150; q--) {
     if (!vEq(heard[j], F.w[q])) continue;
     if (!heard[j + 1]) { wait = true; continue; }
     if (vEq(heard[j + 1], F.w[q + 1])) return q;
@@ -1589,13 +1590,14 @@ function vLocate(heard, final) {
   const n = heard.length - j; if (!n) return null;
   // في الموضع الذي اختاره المستخدم تكفي أول كلمتين المطابقتين قبل البحث العام.
   const expected = vExp(VZ.key), start = VZ.base;
-  if (n >= 2 && expected[start] === heard[j] && expected[start + 1] === heard[j + 1]) { VZ.pos = j; VZ.loc = false; VZ.locked = true; return true; }
-  if (n < 3 && !(final && n >= 1)) return null;
+  const need = VZ.locked ? 2 : Math.min(4, expected.length - start);
+  if (need >= 1 && n >= need && [...Array(need).keys()].every((m) => expected[start + m] === heard[j + m])) { VZ.pos = j; VZ.loc = false; VZ.locked = true; return true; }
+  if ((VZ.locked ? n < 3 : n < 4) && !(final && n >= 1)) return null;
   const F = vFlat(), K = Math.min(n, 6), hits = [];
   const at = (q) => { if (!vEq(heard[j], F.w[q])) return false; let bad = 0; for (let m = 1; m < K; m++) if (!F.w[q + m] || !heard[j + m] || !vEq(heard[j + m], F.w[q + m])) if (++bad > (K >= 5 ? 1 : 0)) return false; return true; };
   const cur = F.st[ayahIdx.get(VZ.key)] + VZ.base;
   if (at(cur)) { VZ.pos = j; VZ.loc = false; VZ.locked = true; return true; } // يقرأ من الموضع المنتظر نفسه
-  for (let q = cur - 1; q >= 0 && q >= cur - 150; q--) if (at(q)) { VZ.pos = j; VZ.loc = false; VZ.locked = true; vJump(q); return true; } // أعاد من قبله قليلًا
+  for (let q = cur - 1; q >= (VZ.locked ? vSuraStart(VZ.key) : 0) && q >= cur - 150; q--) if (at(q)) { VZ.pos = j; VZ.loc = false; VZ.locked = true; vJump(q); return true; } // أعاد من قبله قليلًا
   const find = (full) => { const cand = full ? F.w.keys() : (F.ix.get(vLoose(heard[j])) || []);
     for (const q of cand) if ((!full || vEq(heard[j], F.w[q])) && at(q)) { hits.push(q); if (hits.length > 40) break; } };
   const merged = () => { const h0 = heard; heard = h0.slice(0, j).concat([h0[j] + h0[j + 1]], h0.slice(j + 2)); return h0; }; // «يا يحيى» = «يٰيحيى»
