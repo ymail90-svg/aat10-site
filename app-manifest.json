@@ -1,5 +1,9 @@
 {
 "files": {
+"E6EBE853-4F87-403B-B277-9FC58E7227E7.png": [
+"c8c228819101",
+307358
+],
 "admin/admin.js": [
 "e7db3deffbb9",
 7167
@@ -9,8 +13,8 @@
 3744
 ],
 "app.css": [
-"62a474d3ddfa",
-97224
+"6dbcc5cf2b31",
+100448
 ],
 "app.js": [
 "17b8e5bbde3b",
@@ -248,6 +252,10 @@
 "8a2f837f2668",
 1424254
 ],
+"data/tajweed-hafs.json": [
+"92676116fc6b",
+1314334
+],
 "data/ver.json": [
 "2c22d1c2e0e2",
 2296
@@ -273,8 +281,8 @@
 2242
 ],
 "feature-flags.js": [
-"fe3d1d92fb4b",
-1714
+"1a6c5a79d5a4",
+2035
 ],
 "fonts/Amiri-Regular.ttf": [
 "a5f4fe8279d5",
