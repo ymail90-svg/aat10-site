@@ -580,11 +580,13 @@ function pageMOpen(p) {
 const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class="btn mfarsh" data-print-farsh>فرش الصفحة · ما يخالف حفص</button>' : '');
 // صفحات مصاحف الروايات بأسطر طبعة المجمع: كل كلمة في سطر كلمتها المقابلة في متن حفص (kcHW)، وما لم يُقابَل يتبع ما قبله
 // فإن قلّ ما قوبل عن ٦٠٪ من كلمات الصفحة وُزّعت الكلمات على عدد الأسطر نفسه بأقرب توازن لأطوالها
+// أول كلمة مربوطة بمتن حفص في الصفحة (مرجع تقدير مواضع ما قبلها)
+function mFirstMap(a0, from, to) { for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) { const [s, a, t] = M.ayahs[i], key = s + ':' + a; let w = qStart[i]; for (const tk of t.split(' ')) { if (!tk || QM.test(tk)) continue; if (w >= from && w < to) { const hm = kcHW(key, w); if (hm) return { w, h: hm.w }; } w++; } } return null; }
 function pageMLines(p) {
   const L = B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
   const hs = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]), nl = hs.length; if (!nl) return null;
   const W = [], tail = (h) => { if (W.length) W[W.length - 1].h += ' ' + h; };
-  let mapped = 0, prev = 0;
+  let mapped = 0, prev = 0, LM = null, outside = 0; const nxL = p < 604 && B.lines[SET.layout][p] && B.lines[SET.layout][p].find((x) => typeof x[0] === 'number'), endW = nxL ? nxL[0] : Infinity;
   for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) {
     const [s, a, t] = M.ayahs[i], key = s + ':' + a, hidden = isHidden(key), toks = t.split(' '); let w = qStart[i], nw = 0;
     for (const tk of toks) if (tk && !QM.test(tk)) nw++;
@@ -595,7 +597,11 @@ function pageMLines(p) {
       if (QM.test(tk)) { if (!skipB && w > from && w <= to) tail(esc(qd(tk))); continue; }
       if (skipB) { skipB--; w++; continue; }
       if (w < from || w >= to) { w++; continue; }
-      const hm = kcHW(key, w); let li = prev;
+      let hm = kcHW(key, w); let li = prev;
+      // آية غير مربوطة أو ربطها شاذ (اختلاف العدّ): يُقدَّر موضع الكلمة من آخر كلمة مربوطة
+      if (!LM) LM = mFirstMap(a0, from, to) || (hm && { w, h: hm.w });
+      if (LM) { const est = LM.h + (w - LM.w); if (!hm || Math.abs(hm.w - est) > 8) hm = { w: est }; else LM = { w, h: hm.w }; }
+      if (hm && (hm.w < hs[0] || hm.w >= endW)) outside++;
       if (hm) { mapped++; li = 0; while (li + 1 < nl && hs[li + 1] <= hm.w) li++; li = Math.max(prev, li); }
       prev = li;
       const h = hzW(key, w, mTok(tk, w, key, hidden), tk);
@@ -604,7 +610,8 @@ function pageMLines(p) {
     if (qStart[i] + nw + (M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 0 : 0) <= to) tail(nSp(s, a));
   }
   if (!W.length) return null;
-  if (mapped < W.length * 0.6) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
+  const used = new Set(W.map((x) => x.li));
+  if (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
   const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
   const sa = M.ayahs[a0][0], hdr = (s) => '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>' + (s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
   let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines">';
