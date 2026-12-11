@@ -137,6 +137,10 @@ window.EDIT = (() => {
       if (!rows.length) status('لا جلسات بعد.');
     } catch (e) { status('تعذّر تحميل الجلسات: ' + e.message); }
   };
+  // الإعداد المعتمد يُطبَّق تلقائيًا عند إنهاء كل تسجيل
+  try { $('fxAuto').checked = localStorage.getItem('q10.studio.auto') !== '0'; } catch {}
+  $('fxAuto').onchange = () => { try { localStorage.setItem('q10.studio.auto', $('fxAuto').checked ? '1' : '0'); } catch {} };
+  const baseStop = $('stop').onclick; $('stop').onclick = (e) => { baseStop(e); if ($('fxAuto').checked && total) setTimeout(() => $('fxRun').click(), 50); };
   setTimeout(() => fillPresets(), 0);
   return { get raw() { return raw; }, meta, writeExtra, downloadExtra, dbExtra, reset, setSegs(l) { segs = l; table(); drawWave(); ui(); }, select(a, b) { sel = { a, b }; drawWave(); ui(); }, t2x };
 })();

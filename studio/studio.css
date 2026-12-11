@@ -19,3 +19,4 @@ button,.file{background:var(--blue);color:#fff;border:0;border-radius:10px;paddi
 .mono{font-family:ui-monospace,monospace;direction:ltr}.muted{opacity:.7;font-size:.85rem}.msg{white-space:pre-wrap;line-height:1.7;min-height:1.2em}
 @media (max-width:700px){.top label{flex:1 1 40%}.meter{width:160px}}
 .fx{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fx label{width:110px}.fx input[type=number]{width:100%}.segs{width:100%;border-collapse:collapse;margin-top:6px;font-size:.85rem}.segs td,.segs th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:center}.segs input{width:70px;padding:3px}.segs select{padding:3px}details summary{cursor:pointer;margin:8px 0;font-weight:600}
+.inl{flex-direction:row;align-items:center;gap:6px}

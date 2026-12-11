@@ -43,16 +43,27 @@ async function enter() {
   staff = { name: (rows[0] && rows[0].display_name) || (owner ? 'المدير' : session.user.email), can };
   $('reciter').textContent = staff.name;
   $('perm').textContent = [owner && 'مالك', can.record && 'تسجيل', can.edit && 'تعديل', can.review && 'مراجعة', can.publish && 'اعتماد ونشر'].filter(Boolean).join(' · ');
+  try { localStorage.setItem('q10.studio.offline', JSON.stringify({ uid: session.user.id, name: staff.name, can, owner, at: Date.now() })); } catch {}
   $('login').hidden = true; $('app').hidden = false;
   await setup();
 }
 $('signin').onclick = async () => {
   $('loginMsg').textContent = '…';
   try { await signIn({ email: $('email').value.trim(), password: $('password').value }, 'password'); await enter(); }
-  catch (e) { $('loginMsg').textContent = 'تعذّر الدخول: ' + e.message; }
+  catch (e) { if (!navigator.onLine || /fetch/i.test(e.message)) { try { if (await offlineEnter()) return; } catch {} } $('loginMsg').textContent = 'تعذّر الدخول: ' + e.message; }
 };
 $('signout').onclick = () => { try { sessionStorage.removeItem('q10.studio.rt'); } catch {} location.reload(); };
-(async () => { try { const rt = sessionStorage.getItem('q10.studio.rt'); if (rt) { await signIn({ refresh_token: rt }, 'refresh_token'); await enter(); } } catch { session = null; } })();
+// دون اتصال: يُسمح بالتسجيل والمعالجة والحفظ المحلي لمن دخل على هذا الجهاز خلال ١٤ يومًا؛ القاعدة تُحدَّث عند عودة الاتصال
+async function offlineEnter() {
+  const o = JSON.parse(localStorage.getItem('q10.studio.offline') || 'null'); if (!o || Date.now() - o.at > 14 * 864e5) return false;
+  session = { user: { id: o.uid }, access_token: '' }; owner = o.owner; staff = { name: o.name, can: o.can };
+  $('reciter').textContent = o.name; $('perm').textContent = 'دون اتصال — الحفظ على الكمبيوتر فقط';
+  $('login').hidden = true; $('app').hidden = false; await setup(); return true;
+}
+(async () => {
+  try { const rt = sessionStorage.getItem('q10.studio.rt'); if (rt) { await signIn({ refresh_token: rt }, 'refresh_token'); await enter(); return; } } catch { session = null; }
+  if (!navigator.onLine) try { await offlineEnter(); } catch {}
+})();
 
 // ===== الاختيار وعرض الصفحة =====
 const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
@@ -266,4 +277,5 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { saveDraft(); e.pre
 try { if (localStorage.getItem('q10.studio.night') === '1') document.body.classList.add('night'); } catch {}
 $('night').onclick = () => { const on = document.body.classList.toggle('night'); try { localStorage.setItem('q10.studio.night', on ? '1' : '0'); } catch {} };
 window.addEventListener('resize', drawWave);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 btns();
