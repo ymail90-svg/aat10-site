@@ -10,7 +10,7 @@ const MARK = /^[ۖ-ۜ۞۩]+$/u, QM = /^[ۖ-ۭ۞۩]+$/u;
 const sourceScript = id => ['susi', 'bazzi', 'qunbul'].includes(id);
 const qd = (t) => { if (sourceScript(RWV?.id)) return t; t = t.replace(/ے/g, 'ى').replace(/ٞ/g, 'ࣱ').replace(/ٗ(?=[\u06D6-\u06ED]*$)/g, 'ࣰ').replace(/ٖ(?=[\u06D6-\u06ED]*$)/g, 'ࣲ'); return (typeof SET !== 'undefined' && SET.openTan && SET.font !== 'sys') ? v22T(t) : t.replace(/ࣰ/g, 'ً').replace(/ࣱ/g, 'ٌ').replace(/ࣲ/g, 'ٍ'); };
 // خط المجمع V22 يرمّز التنوين المتتابع بـ ٗ ٞ ٖ (لا يدعم U+08F0-08F2 فيختفي التنوين)
-const v22T = (t) => t, v22TOld = (t) => (typeof SET !== 'undefined' && SET.font === 'HafsV22' ? t.replace(/\u08F0/g, '\u0657').replace(/\u08F1/g, '\u065E').replace(/\u08F2/g, '\u0656') : t);
+const v22T = (t) => (typeof SET !== 'undefined' && SET.font === 'HafsV22' ? t.replace(/\u08F0/g, '\u0657').replace(/\u08F1/g, '\u065E').replace(/\u08F2/g, '\u0656') : t);
 const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
 const LS = { get(k, d) { try { const v = localStorage.getItem('q10.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('q10.' + k, JSON.stringify(v)); } catch (e) {} } };
 // مخزن البيانات ثابت الاسم: لا يُحذف مع تحديثات البرمجة. وما تغيّر من الملفات يُعرف ببصمته في data/ver.json (يكتبها سكربت النشر)،
@@ -506,7 +506,7 @@ function hideWaslDot(text) {
 // وفي نصوص الروايات: حركات الحرف المكتوبة بعد «آ» تُعاد قبل الألف (إِلآَّ ← إِلَّآ) فلا تعلو الألف، والخنجرية مع المد تُحمل على مدّة (طَٰٓئِر ← طَـٰٓئِر) كي لا تتراكب ثلاث علامات على حرف
 const fixDag = (t) => t.replace(/\u0622([\u064B-\u0652]+)/g, '$1\u0627\u0653').replace(/([^\u0649\u0627\u0640])\u064E\u0670\u0653/g, '$1\u064E\u0640\u0670\u0653').replace(/\u064E\u0640\u0670(?!\u0653)/g, '\u064E\u0670').replace(/\u064C\u06E2/g, '\u064F\u06E2').replace(/\u064B\u06E2/g, '\u064E\u06E2').replace(/\u064D\u06ED/g, '\u0650\u06ED');
 // التنوين في نص حفص (تنزيل) مكتوب بصورة واحدة: يُعرض متتابعًا قبل حروف الإدغام والإخفاء، ومركّبًا قبل حروف الإظهار وآخر الآية (للعرض فقط)
-const hTan = (t, nx) => t, hTanOld = (t, nx) => { if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u06E2\u06ED]/.test(t) || /^[\u0621-\u0626\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return v22T(t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c])); };
+const hTan = (t, nx) => { if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u06E2\u06ED]/.test(t) || /^[\u0621-\u0626\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return v22T(t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c])); };
 const hNx = (toks, j) => { for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) return toks[x]; return ''; };
 function mTok(tk, w, key, hidden) {
       tk = fixDag(tk);
