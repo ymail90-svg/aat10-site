@@ -817,3 +817,7 @@ body.bg-night #pages .in{border-color:#34434b}
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c){width:100%;justify-content:flex-start;direction:rtl}
 #pages .lines:not(.qcf):not(.measure)>.ln:not(.c) .lt{width:100%;min-width:0;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;text-wrap:nowrap}
 body:not(.bg-night):not(.m-mem):not(.m-tj) #pages .lines:not(.qcf) .lt{color:#000;-webkit-text-stroke:.22px currentColor;paint-order:stroke fill}
+
+/* v267 ألوان التجويد (حفص المستقل) */
+::highlight(tj0){color:#168348}::highlight(tj1){color:#8550be}::highlight(tj2){color:#176dc5}::highlight(tj3){color:#b52a89}::highlight(tj4){color:#ae6500}::highlight(tj5){color:#c42d35}::highlight(tj6){color:#d56816}::highlight(tj7){color:#718b24}::highlight(tj8){color:#9aa0a6}
+body.bg-night ::highlight(tj8){color:#6f757b}
