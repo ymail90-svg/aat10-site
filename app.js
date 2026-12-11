@@ -1481,8 +1481,8 @@ const vPre = (h, e) => (h.length === e.length + 1 && h.slice(1) === e && 'وفب
 // صورة مخففة: بلا «ال» في أولها ولا ألف التنوين أو التاء المربوطة في آخرها (المتعرّف يخطئ فيهما كثيرًا: صبيًّا ← الصبيه)
 const vLoose = (x) => x.replace(/^ال(?=..)/, '').replace(/(?<=..)[اه]$/, '');
 const vEq = (h, e) => { if (h === e) return true; if (!h || !e || Math.abs(h.length - e.length) > 4) return false; if (vPre(h, e)) return false; const L = Math.max(h.length, e.length);
-  if (L >= 4 && vLev(h, e) <= (L >= 6 ? 2 : 1)) return true;
-  const a = vLoose(h), b = vLoose(e); return a.length >= 3 && b.length >= 3 && vLev(a, b) <= (Math.max(a.length, b.length) >= 5 ? 1 : 0); };
+  if (L >= 3 && vLev(h, e) <= Math.floor(L * 0.4)) return true;   // تُقبل الكلمة إذا صحّ ٦٠٪ من حروفها
+  const a = vLoose(h), b = vLoose(e), M = Math.max(a.length, b.length); return a.length >= 2 && b.length >= 2 && M >= 3 && vLev(a, b) <= Math.floor(M * 0.4); };
 // تشابه أبعد: يُقبل به خطأ المتعرّف في كلمة واحدة إذا صحّ ما بعدها
 const vSim = (h, e) => !vPre(h, e) && vLev(vLoose(h), vLoose(e)) <= Math.ceil(Math.max(vLoose(h).length, vLoose(e).length) / 2);
 const V_SKIP = [['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'], ['بسم', 'الله', 'الرحمن', 'الرحيم']];
@@ -1554,6 +1554,22 @@ function vRealign(heard, j, key, i, hi, n) {
   return null;
 }
 // القارئ أعاد كلمات قبل الموضع المنتظر (في الآية أو ما قبلها): يعيد عدد الكلمات المعادة، أو -1 للانتظار، أو 0
+// موضع الإعادة في المصحف: كلمتان مسموعتان تطابقان كلمتين قبل الموضع المنتظر (حتى ١٥٠ كلمة)؛ يعيد رقم الكلمة أو -1 للانتظار أو null
+function vBackQ(heard, j, key, i, final) {
+  const F = vFlat(), cur = F.st[ayahIdx.get(key)] + i; let wait = false;
+  for (let q = cur - 1; q >= 0 && q >= cur - 150; q--) {
+    if (!vEq(heard[j], F.w[q])) continue;
+    if (!heard[j + 1]) { wait = true; continue; }
+    if (vEq(heard[j + 1], F.w[q + 1])) return q;
+  }
+  return wait && !final ? -1 : null;
+}
+// يرجع موضع المتابعة إلى الكلمة q: في الآية نفسها تُخفى الكلمات بعدها، وفي آية سابقة ينتقل إليها
+function vRewind(q) {
+  const F = vFlat(), ai = F.ai[q], key = B.ayahs[ai][0] + ':' + B.ayahs[ai][1], o = F.wi[q];
+  if (key === VZ.key && o >= vSpan(key, vExp(key).length)[0]) { VZ.base = o; vPart(key, o); return; }
+  vJump(q);
+}
 function vBack(heard, j, key, i, final) {
   const F = vFlat(), cur = F.st[ayahIdx.get(key)] + i; let wait = false;
   for (let q = cur - 1; q >= 0 && q >= cur - 150; q--) {
@@ -1600,8 +1616,8 @@ function vLocate(heard, final) {
 function vRetryAnchor(heard, from, exp, lo, hi) {
   for (let j = Math.max(from + 1, heard.length - 32); j < heard.length; j++) {
     for (let i = lo; i < hi; i++) {
-      if (heard[j] !== exp[i]) continue;
-      if ((i + 1 < hi && heard[j + 1] === exp[i + 1]) ||
+      if (!vEq(heard[j], exp[i])) continue;
+      if ((i + 1 < hi && heard[j + 1] && vEq(heard[j + 1], exp[i + 1])) ||
           (i === lo && hi - lo === 1 && exp.length === 1 && j === heard.length - 1)) return [j, i];
     }
   }
@@ -1613,14 +1629,17 @@ function vMatch(heard, final) {
   if (VZ.err && VZ.key) {
     const exp = vExp(VZ.key), [lo, hi] = vSpan(VZ.key, exp.length);
     const retry = vRetryAnchor(heard, VZ.pos - 1, exp, lo, hi);
-    if (!retry) { vSay('أستمع… أعد الآية أو تابع من موضع التوقف'); return; }
-    VZ.pos = retry[0]; VZ.base = retry[1]; VZ.loc = false; VZ.err = false; VZ.skip = null;
-    vPart(VZ.key, VZ.base);
+    if (retry) { VZ.pos = retry[0]; VZ.base = retry[1]; VZ.loc = false; VZ.err = false; VZ.skip = null; vPart(VZ.key, VZ.base); }
+    else { // أعاد من آية سابقة
+      let got = null; for (let jj = Math.max(VZ.pos, heard.length - 32); jj < heard.length - 1 && !got; jj++) { const q = vBackQ(heard, jj, VZ.key, lo, false); if (q !== null && q >= 0) got = [jj, q]; }
+      if (!got) { vSay('أستمع… أعد الآية أو تابع من موضع التوقف'); return; }
+      VZ.err = false; VZ.loc = false; VZ.skip = null; vRewind(got[1]); VZ.pos = got[0];
+    }
   }
   if (VZ.loc) { if (!vLocate(heard, final)) { if (VZ.loc && VZ.on && !VZ.err && !/أحدّد|لم أتعرّف/.test($('voiceSt').textContent)) vSay('أستمع… ابدأ القراءة من أي موضع'); return; } VZ.err = false; }
   let j = VZ.pos;
   while (VZ.key) {
-    const exp = vExp(VZ.key), [lo, hi] = vSpan(VZ.key, exp.length); let i = Math.max(VZ.base, lo), ms = 0; // ms: ما تُجووز من كلمات هذه الآية
+    const exp = vExp(VZ.key), [lo, hi] = vSpan(VZ.key, exp.length); let i = Math.max(VZ.base, lo), ms = 0, jumped = false; // ms: ما تُجووز من كلمات هذه الآية
     if (i === 0) for (const sk of V_SKIP) { if (exp[0] === sk[0]) continue; let m = 0; while (m < sk.length && heard[j + m] && vEq(heard[j + m], sk[m])) m++; if (m === sk.length || (m >= 2 && j + m >= heard.length)) j += m; }
     while (i < hi && j < heard.length) {
       if (vEq(heard[j], exp[i])) { i++; j++; continue; }
@@ -1634,7 +1653,9 @@ function vMatch(heard, final) {
       VZ.hes = false; const ra = vRealign(heard, j, VZ.key, i, hi, n); if (ra) { if (VZ.hes && st.marks.get(VZ.key) !== 'mistake') st.marks.set(VZ.key, 'hesitation'); i += ra[0]; j += ra[1]; continue; }
       // كلمة لم تتبيّن في آخر كلام سابق: إن جاء بعدها ما يليها في الآية نتجاوزها
       if (VZ.skip && VZ.skip.key === VZ.key && VZ.skip.i === i && exp[i + 1] && vEq(heard[j], exp[i + 1]) && (!exp[i + 2] || (heard[j + 1] ? vEq(heard[j + 1], exp[i + 2]) : final))) { if (st.marks.get(VZ.key) !== 'mistake') st.marks.set(VZ.key, 'hesitation'); VZ.skip = null; i++; continue; } // خطأ سماع والكلام بعده صحيح
-      const bk = vBack(heard, j, VZ.key, i, final); if (bk > 0) { j += bk; continue; } // أعاد كلمات سابقة
+      const bq = vBackQ(heard, j, VZ.key, i, final); // أعاد كلمات سابقة: نرجع معه ثم نتابع
+      if (bq !== null && bq >= 0) { vRewind(bq); VZ.pos = j; VZ.skip = null; jumped = true; break; }
+      const bk = bq === -1 ? -1 : 0;
       if (final && j >= n - 2 && vSim(heard[j], exp[i])) { i++; j++; continue; } // آخر الكلام وكلمته قريبة: لا نوقف على الشك
       if (bk === 0 && final && j >= heard.length - 2) { VZ.skip = { key: VZ.key, i }; vPart(VZ.key, i); vSay('لم أتبيّن «' + heard.slice(j).join(' ') + '» — تابع القراءة أو أعد الكلمة'); return; }
       // نسبة الصحة ٨٠٪: يُتجاوز ما لا يزيد على خُمس كلمات الآية مما لم يتبيّنه المتعرّف (سقط أو بُدّل أو زِيد)، وتُعلَّم الآية «تردد» لا خطأ
@@ -1653,6 +1674,7 @@ function vMatch(heard, final) {
       }
       vPart(VZ.key, i); vSay('أستمع… الآية ' + ar(VZ.key.split(':')[1])); return; // ننتظر تمام الكلام
     }
+    if (jumped) continue;
     if (i < hi) { if (final) { VZ.pos = j; VZ.base = i; } vPart(VZ.key, i); vSay('أستمع… الآية ' + ar(VZ.key.split(':')[1])); return; }
     VZ.pos = j;
     if (hi < exp.length) { if (!vTurn({ key: VZ.key, n: hi })) return; continue; } // بقية الآية في الصفحة التالية
