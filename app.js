@@ -2068,6 +2068,8 @@ function openUsul() { let h = '<h2 style="font-family:AM;font-size:22px;color:#1
 function openQUsul() { const md = (t) => t.split(/\n\n+/).map((b) => (b.startsWith('## ') ? '<h4>' + esc(b.slice(3)) + '</h4>' : b.startsWith('# ') ? '<h4>' + esc(b.slice(2)) + '</h4>' : '<p>' + esc(b).replace(/\n/g, '<br>') + '</p>')).join(''); showPop(M.usul.map(md).join('') + '<div class="warn">مسودة لم يعتمدها المراجع العلمي بعد.</div>'); }
 document.addEventListener('click', (ev) => {
   const t = ev.target;
+  // التهجد: لمس المصحف يملأ الشاشة ويخفي الأيقونات أو يعيدها (والغطاء يبقى)
+  if (st.mode === 'tj' && t.closest('#pages') && !t.closest('button,a,input') && !pop.classList.contains('show')) { document.body.classList.toggle('zen'); requestAnimationFrame(placeCover); ev.stopPropagation(); return; }
   const printLink = t.closest('[data-print-key],[data-print-farsh],#page .editionPage');
   const witness = t.closest('[data-sample-witness]');
   if (witness) {

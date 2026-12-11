@@ -860,3 +860,4 @@ body.bg-night ::highlight(tj8){color:#6f757b}
 .covTj::before{content:"";position:absolute;top:6px;left:50%;width:56px;height:6px;margin-left:-28px;border-radius:3px;background:var(--g);opacity:.75}
 body.bg-night .covTj{background:#1d2a31;border-top-color:#a6c9da}body.bg-night .covTj::before{background:#a6c9da}
 .ln .lt{transform-origin:center;flex-shrink:0}.lines:not(.qcf) .ln .lt{word-spacing:-.07em}
+body.zen.m-tj .tjc{display:none}body.zen.m-tj .pg{min-height:0}body.zen.m-tj #pages{padding-bottom:0}
