@@ -73,6 +73,7 @@ async function setup() {
   $('scope').onchange = refresh;
   $('showR1').onclick = () => { view = 0; refresh(); }; $('showR2').onclick = () => { view = 1; refresh(); };
   dirHandle = await idbGet('dir').catch(() => null);
+  try { const ps = await req('/rest/v1/audio_presets?select=name,params&reciter_id=eq.' + session.user.id); if (ps.length) { const m = JSON.parse(localStorage.getItem('q10.studio.presets') || '{}'); for (const x of ps) m[x.name] = x.params; localStorage.setItem('q10.studio.presets', JSON.stringify(m)); } } catch {}
   refresh(); loadProgress(); checkDraft();
 }
 function cur() {
@@ -90,7 +91,7 @@ function refresh() {
   $('pageInfo').textContent = META.suras[c.s - 1][0] + ' — الآية ' + ar(c.a) + ' · صفحة ' + ar(c.p);
   const key = c.m[2][view][0] + '|' + c.p;
   // الاستعلام المتغيّر يفرض تحميل الإطار من جديد؛ تغيير الوسم (#) وحده لا يُعيد عرض الصفحة
-  if ($('mushafFrame').dataset.k !== key) { $('mushafFrame').dataset.k = key; $('mushafFrame').src = '../index.html?studio=' + Date.now() + '#rw=' + c.m[2][view][0] + '&page=' + c.p; }
+  if ($('mushafFrame').dataset.k !== key) { $('mushafFrame').dataset.k = key; $('mushafFrame').src = '../index.html?studio=' + Date.now() + '#rw=' + c.m[2][view][0] + '&page=' + c.p + (r2 ? '&pair=' + r1[0] + ',' + r2[0] : ''); }
   try { localStorage.setItem('q10.studio.pos', JSON.stringify({ m: c.m[0], s: c.s, a: c.a, sc: c.scope })); } catch {}
 }
 async function loadProgress() {
@@ -165,7 +166,7 @@ $('undo').onclick = () => {
   $('timer').textContent = hms(total / SR); drawWave(); saveDraft(); status('حُذف آخر مقطع. اضغط «استئناف» لإعادة تسجيله.'); btns();
 };
 $('retake').onclick = () => { if (dirty && !confirm('حذف التسجيل غير المحفوظ والبدء من جديد؟')) return; resetRec(); take++; status('لقطة جديدة رقم ' + ar(take) + '.'); };
-function resetRec() { stopPlay(); chunks = []; total = 0; marks = []; peaks = []; maxPeak = 0; dirty = false; recording = false; paused = false; playPos = 0; $('timer').textContent = hms(0); drawWave(); idbDel('draft'); btns(); }
+function resetRec() { stopPlay(); if (window.EDIT) EDIT.reset(); chunks = []; total = 0; marks = []; peaks = []; maxPeak = 0; dirty = false; recording = false; paused = false; playPos = 0; $('timer').textContent = hms(0); drawWave(); idbDel('draft'); btns(); }
 function flat() { if (chunks.length === 1) return chunks[0]; const a = new Float32Array(total); let o = 0; for (const c of chunks) { a.set(c, o); o += c.length; } chunks = [a]; return a; }
 
 // ===== الاستماع =====
@@ -200,7 +201,7 @@ $('folder').onclick = async () => {
 async function subdir(root, parts) { let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, { create: true }); return d; }
 async function writeFile(dir, name, data) { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(data); await w.close(); }
 $('save').onclick = async () => {
-  stopPlay(); const c = cur(), f = flat(); if (!f.length) return;
+  stopPlay(); const c = cur(), f = EDIT.raw || flat(); if (!f.length) return;
   $('save').disabled = true; status('جارٍ الحفظ…');
   try {
     const data = wav(f, 24), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -210,22 +211,24 @@ $('save').onclick = async () => {
       mushaf: c.m[0], imam: c.m[1], rawis: c.m[2].map((r) => r[1]), reciter: { id: uid, name: staff.name }, scope: c.scope,
       surah: c.s, ayah: c.a, juz: c.j, page: c.p, take, segments: marks.map((m) => +(m / SR).toFixed(3)),
       duration_sec: +(f.length / SR).toFixed(3), sample_rate: SR, bit_depth: 24, channels: 1, peak_dbfs: maxPeak > 0 ? +(20 * Math.log10(maxPeak)).toFixed(2) : null,
-      sha256: hash, recorded_at: new Date().toISOString(), status: 'saved',
+      sha256: hash, recorded_at: new Date().toISOString(), status: 'saved', ...EDIT.meta(),
     };
     let where;
     if (dirHandle && (await dirHandle.requestPermission({ mode: 'readwrite' })) === 'granted') {
       await writeFile(await subdir(dirHandle, [...rel, 'original']), base + '.wav', data);
       await writeFile(await subdir(dirHandle, [...rel, 'metadata']), base + '.json', JSON.stringify(meta, null, 1));
+      await EDIT.writeExtra((parts) => subdir(dirHandle, [...rel, ...parts]), base, writeFile);
       where = dirHandle.name + '/' + rel.join('/') + '/original/' + base + '.wav';
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'audio/wav' })); a.download = base + '.wav'; a.click();
-      const b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([JSON.stringify(meta, null, 1)], { type: 'application/json' })); b.download = base + '.json'; b.click();
+      const b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([JSON.stringify(meta, null, 1)], { type: 'application/json' })); b.download = base + '.json'; b.click(); EDIT.downloadExtra(base);
       where = 'التنزيلات/' + base + '.wav';
     }
     let dbNote = '';
     try {
       const [sess] = await req('/rest/v1/audio_sessions', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ reciter_id: uid, mushaf: c.m[0], scope: c.scope, surah: c.s, ayah: c.a, juz: c.j, page: c.p, status: 'saved' }) });
       await req('/rest/v1/audio_recordings', { method: 'POST', body: JSON.stringify({ session_id: sess.id, reciter_id: uid, kind: 'original', take, local_path: where, sha256: hash, duration_sec: meta.duration_sec, sample_rate: SR, bit_depth: 24, peak_dbfs: meta.peak_dbfs }) });
+      await EDIT.dbExtra(sess.id);
     } catch (e) { dbNote = '\n(لم تُسجَّل بيانات الجلسة في القاعدة: ' + e.message + ')'; }
     saved.push({ where, dur: meta.duration_sec }); const li = document.createElement('li'); li.textContent = where + ' — ' + hms(meta.duration_sec); $('takes').append(li);
     dirty = false; idbDel('draft'); status('حُفظ: ' + where + dbNote); loadProgress();

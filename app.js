@@ -235,7 +235,9 @@ function kcCats(w) {
 // صنف الكلمة واللون: الحكم الأول لونها، وعند اجتماع حكمين فأكثر تظهر نقاط صغيرة بألوانها
 function kcAttr(w, farsh) {
   if (!SET.col) return null;
-  let c = kcCats(w); if (!c && farsh && !RWV.plain) c = ['farsh']; if (!c) return null;
+  let c = kcCats(w); if (!c && farsh && !RWV.plain) c = ['farsh'];
+  if (c && STUDIO) { c = c.filter((x) => x !== 'farsh'); if (!c.length) c = null; } // الاستوديو: لا مقارنة بحفص
+  if (!c) return null;
   return { cls: ' kc' + (c.length > 1 ? ' kx' : ''), st: ' style="--kc:var(--k-' + c[0] + ')' + (c.length > 1 ? ';--kc2:var(--k-' + c[1] + ')' + (c[2] ? ';--kc3:var(--k-' + c[2] + ')' : '') : '') + '"', c };
 }
 function kcWord(tk, w, key, body, ss, uu, mm, tq) {
@@ -503,9 +505,9 @@ function pageHafs(p) {
     for (const [tj, tk] of toks.entries()) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
       const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, tj, i)));
-      if (RWV.plain) { parts.push(tjW(plainFarsh(td, w, key), key, t, t.split(' ').length - toks.length + tj)); w++; continue; }
+      if (RWV.plain) { parts.push(pairWrap(w, tjW(plainFarsh(td, w, key), key, t, t.split(' ').length - toks.length + tj))); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-      parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
+      parts.push(pairWrap(w, kcWord(tk, w, key, body, ss, uu, mm, tq))); w++;
     }
     txt += parts.join(' ') + num;
   }
@@ -530,6 +532,34 @@ const fixDag = (t) => t.replace(/\u0622([\u064B-\u0652]+)/g, '$1\u0627\u0653').r
 const hTan = (t, nx) => { t = t.replace(/\u0640([\u064B-\u064D])\u0654/, '\u0640\u0654$1'); if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u064B-\u064D][\u06E2\u06ED]/.test(t) || /^[\u0621-\u0627\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return v22T(t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c])); };
 // آخر الآية: التنوين يُضبط على الوصل بأول الآية التالية من السورة نفسها (كما في مصحف المدينة)، وآخر السورة مركّب
 const hNx = (toks, j, i) => { for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) return toks[x]; const n = i != null && B.ayahs[i + 1]; if (n && n[0] === B.ayahs[i][0]) { for (const x of n[2].split(' ')) if (!MARK.test(x)) return x; } return ''; };
+// الاستوديو الصوتي: «#pair=أ,ب» يلوّن مواضع الخلاف بين الراويين في الصفحة نفسها — الأول بالأحمر والثاني بالأزرق (من farsh-pairs)
+const STUDIO = /[?&]studio=/.test(location.search);
+const PAIR = (() => { const m = location.hash.match(/pair=([\w-]+),([\w-]+)/); return m ? { a: m[1], b: m[2], set: null } : null; })();
+function pairBuild(d) {
+  const set = new Map();
+  for (const [k, list] of Object.entries(d.ayat)) {
+    const hi = ayahIdx.get(k); if (hi == null) continue;
+    const toks = B.ayahs[hi][2].split(' ').filter((t) => !MARK.test(t)), off = B.ayahs[hi][1] === 1 && B.ayahs[hi][0] !== 1 && B.ayahs[hi][0] !== 9 ? 4 : 0, used = new Set();
+    for (const [word, groups] of list) {
+      const ga = groups.findIndex(([, ids]) => ids.includes(PAIR.a)), gb = groups.findIndex(([, ids]) => ids.includes(PAIR.b));
+      if (ga < 0 || gb < 0 || ga === gb) continue;
+      const sk = kSk(word); let x = -1;
+      for (let j = off; j < toks.length; j++) if (!used.has(j) && kSk(toks[j]) === sk) { x = j; break; }
+      if (x < 0) for (let j = off; j < toks.length; j++) if (!used.has(j) && sk && kSk(toks[j]).includes(sk)) { x = j; break; }
+      if (x < 0) continue; used.add(x);
+      const f = (g) => kSk(g.split('(')[0]);
+      set.set(ayahStart[hi] + x, { t: groups[ga][0] + ' / ' + groups[gb][0], sk: [f(groups[ga][0]), f(groups[gb][0]), kSk(toks[x])].filter((z) => z.length > 1) });
+    }
+  }
+  PAIR.set = set;
+}
+// tk: لفظ الرواية؛ يُطابَق رسمه بلفظ الخلاف، ويُبحث في الكلمتين المجاورتين إذا انزاح ربط الكلمة بمتن حفص
+function pairWrap(hw, html, tk) {
+  if (!PAIR || !PAIR.set) return html;
+  let e = null;
+  for (const d of tk ? [0, -1, 1, -2, 2] : [0]) { const x = PAIR.set.get(hw + d); if (x && (!tk || x.sk.some((z) => kSk(tk).includes(z) || z.includes(kSk(tk))))) { e = x; break; } }
+  return e ? '<span class="pd' + (RWV.id === PAIR.b ? 2 : 1) + '" title="' + esc(e.t) + '">' + html + '</span>' : html;
+}
 function mTok(tk, w, key, hidden) {
       tk = fixDag(tk);
       const ss = M.ws[w];
@@ -537,9 +567,10 @@ function mTok(tk, w, key, hidden) {
       const body = hideWaslDot(sourceScript(RWV.id) ? esc(tk) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
       const skW = (w, body) => (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w))) ? '<span class="skw">' + '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' + body + '</span>' : body;
       let html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
-        : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
+        : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && !STUDIO && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
       const hm = !hidden && SET.col ? kcHW(key, w) : null, kk = hm ? kcAttr(hm.w, false) : null;
       if (kk) { const tagged = /^<span class="[^"]*"/.test(html); html = tagged ? html.replace(/^<span class="([^"]*)"/, (m0, c) => '<span class="' + c + kk.cls + '"' + kk.st) : '<span class="kcw' + kk.cls + '"' + kk.st + ' data-hw="' + hm.w + '" data-hk="' + hm.hk + '" data-k="' + key + '">' + html + '</span>'; }
+      if (PAIR && PAIR.set && !hidden) { const h2 = hm || kcHW(key, w); if (h2) html = pairWrap(h2.w, html, tk); }
       if (hidden || ss || SET.tap !== 'one' || !QIR) return html;
       const entries = wordFarshEntries(key, tk);
       return entries.length ? '<button class="plainFarsh" data-farsh-word="' + esc(tk) + '" data-k="' + key + '">' + html + '</button>' : html;
@@ -732,9 +763,9 @@ function pageHafsLines(p, L) {
       let h;
       const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, j, i)));
       if (hid) h = markedWord(td);
-      else if (RWV.plain) h = tjW(plainFarsh(td, w, key), key, t, j);
+      else if (RWV.plain) h = pairWrap(w, tjW(plainFarsh(td, w, key), key, t, j));
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
-        h = kcWord(tk, w, key, body, ss, uu, mm, tq); }
+        h = pairWrap(w, kcWord(tk, w, key, body, ss, uu, mm, tq)); }
       if (hid) h = '<span class="hid' + (st.marks.get(key) === 'mistake' ? ' err' : st.marks.get(key) === 'hesitation' ? ' hes' : '') + '" data-k="' + key + '">' + h + '</span>';
       QGW = null;
       if (q && j === skip && q[1]) h = esc(q[1]) + ' ' + h;
@@ -2304,6 +2335,7 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     REG.qurra.forEach((q) => q.r.forEach((r) => RWS.set(r.id, { ...r, q: q.q })));
     (REG.extra || []).forEach((r) => RWS.set(r.id, { ...r, q: '' }));
     B = await getJSON('data/m/base.json'); indexBase();
+    if (PAIR) pairData().then((d) => { pairBuild(d); render(); }).catch(() => {});
     RWV = RWS.get(REG.home || 'hafs');
     const hp = location.hash.match(/page=(\d+)/); if (hp) st.page = +hp[1];
     if (!(st.page >= 1 && st.page <= 604)) st.page = 1;

@@ -850,3 +850,6 @@ body.bg-night ::highlight(tj8){color:#6f757b}
 .q10-off-ui_colors #pages .lines :not(.hid),.q10-off-ui_colors #pages .tx :not(.hid){color:inherit!important;background:none!important;text-decoration:none!important;border-bottom:0!important;box-shadow:none!important}.q10-off-ui_colors #pages .n,.q10-off-ui_colors #pages .n *{color:revert!important}
 .q10-off-ui_colors #pages .dt{display:none!important}
 .q10-off-ui_feedback [data-fb]{display:none!important}
+
+/* الاستوديو الصوتي: خلاف الراويين */
+.pd1,.pd1 *{color:#c0392b!important}.pd2,.pd2 *{color:#1f5fbf!important}
