@@ -1687,6 +1687,28 @@ function vMatch(heard, final) {
     if (!VZ.key && !vTurn()) return;
   }
 }
+// يُنشأ متعرّف جديد في كل مرة (إعادة تشغيل القديم بعد توقفه لا تعمل في Safari على الآيفون)
+function vRec(SR, tries) {
+  const r = new SR(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3; VZ.rec = r; VZ.lastEv = Date.now();
+  r.onresult = (ev) => {
+    if (!VZ.on || VZ.rec !== r) return; VZ.lastEv = Date.now(); let acc = '';
+    // بعض المتصفحات تعيد النص كله متراكمًا، وبعضها مقطعًا: نجمعه دون تكرار
+    for (let x = 0; x < ev.results.length; x++) { const t = ev.results[x][0].transcript.trim(); if (!t) continue; acc += (acc ? ' ' : '') + t; }
+    const heard = acc.split(/\s+/).map(vNorm).filter(Boolean), last = ev.results[ev.results.length - 1];
+    vMatch(heard, !!(last && last.isFinal));
+  };
+  r.onerror = (e) => { if (VZ.rec !== r) return; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') vStop('اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة', true); else if (e.error === 'network') vStop('التسميع بالصوت يحتاج إلى اتصال بالإنترنت', true); };
+  // عند انقطاع الاستماع (سكوت القارئ أو انتهاء المقطع) يُبدأ متعرّف جديد من الموضع نفسه
+  r.onend = () => { if (VZ.on && VZ.rec === r) vResume(SR); };
+  try { r.start(); } catch (e) { VZ.rec = null; if (tries < 2) setTimeout(() => { if (VZ.on) vRec(SR, tries + 1); }, 400); else vStop('توقف الاستماع — اضغط «سمّع بصوتك» للمتابعة من موضعك', true); }
+}
+function vResume(SR) {
+  VZ.pos = 0; VZ.base = st.part && st.part.key === VZ.key ? st.part.n : 0; VZ.loc = !VZ.err;
+  const old = VZ.rec; VZ.rec = null; try { old && old.abort(); } catch (e) {}
+  setTimeout(() => { if (VZ.on && !VZ.rec) vRec(SR, 0); }, 150);
+}
+// مراقبة: إذا توقفت النتائج طويلًا دون أن يُعلَن الانقطاع (يحدث في الآيفون) يُعاد تشغيل الاستماع
+setInterval(() => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (VZ.on && VZ.rec && SR && Date.now() - VZ.lastEv > 9000) vResume(SR); }, 3000);
 function vStart() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('متصفحك لا يدعم التعرّف على الصوت، جرّب متصفح Chrome', 3000); return; }
@@ -1694,18 +1716,8 @@ function vStart() {
   const k = vNext(); if (!k) { toast('لا توجد آيات مخفية في هذه الصفحة'); return; }
   setTimeout(vFlat, 0); // تجهيز فهرس المصحف قبل أن يبدأ الكلام
   if (k !== VZ.key) VZ.base = 0; VZ.key = k; VZ.pos = 0; VZ.on = true; VZ.loc = true; VZ.err = false; VZ.skip = null; VZ.locked = false; vScroll();
-  const r = new SR(); r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3; VZ.rec = r;
-  r.onresult = (ev) => {
-    if (!VZ.on || VZ.rec !== r) return; let acc = '';
-    // بعض المتصفحات تعيد النص كله متراكمًا، وبعضها مقطعًا: نجمعه دون تكرار
-    for (let x = 0; x < ev.results.length; x++) { const t = ev.results[x][0].transcript.trim(); if (!t) continue; acc += (acc ? ' ' : '') + t; }
-    const heard = acc.split(/\s+/).map(vNorm).filter(Boolean), last = ev.results[ev.results.length - 1];
-    vMatch(heard, !!(last && last.isFinal));
-  };
-  r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') vStop('اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة', true); else if (e.error === 'network') vStop('التسميع بالصوت يحتاج إلى اتصال بالإنترنت', true); };
-  // يُعاد تشغيل المتعرّف فورًا عند انقطاعه، ومحاولة ثانية إن رفض البدء، حتى لا تضيع كلمات بين المقاطع
-  r.onend = () => { if (VZ.on && VZ.rec === r) { VZ.pos = 0; VZ.base = st.part && st.part.key === VZ.key ? st.part.n : 0; VZ.loc = !VZ.err; try { r.start(); } catch (e) { setTimeout(() => { if (VZ.on && VZ.rec === r) try { r.start(); } catch (e2) {} }, 250); } } };
-  try { r.start(); } catch (e) {}
+  const old = VZ.rec; VZ.rec = null; try { old && old.abort(); } catch (e) {}
+  vRec(SR, 0); // يبدأ فورًا مع لمسة الزر (الآيفون يشترطها)، وإن رُفض يُعاد بعد لحظة
   $('voiceBtn').classList.add('on'); $('voiceBtn').querySelector('span').textContent = 'أوقف التسميع'; vSay('أستمع… ابدأ القراءة من الآية ' + ar(VZ.key.split(':')[1]) + ' أو من أي موضع في المصحف');
 }
 $('voiceBtn').onclick = () => { if (!featureOn('recitation')) return; if (VZ.on) vStop('توقّف التسميع'); else vStart(); };
