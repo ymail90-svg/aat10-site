@@ -66,7 +66,28 @@ function pageOfAyah(i) { let p = 1; for (let k = 0; k < 604; k++) if (pageFirst[
 
 // ===== مصحف الرواية =====
 let qStart = [], QCOL = new Set(), QSILA = new Set();
-function indexM() { KMC.clear(); KSM.clear(); KMI = null; QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
+// ضبط التنوين للعرض في نصوص الروايات المفكوكة (v273): «ـًٔا» تُكتب همزةً ثم تنوينًا (متتابعًا قبل الإدغام والإخفاء)، وتنوين قبل الباء بلا ميم إقلاب يُضاف له. لا يُغيَّر ملف المصحف.
+const TZH = /^[ء-اٱهعحغخـࡱࡲࡵ]/;
+function fixTanM(ay) {
+  if (!ay || ay.__tan) return; const OPN = { 'ً': 'ࣰ', 'ٌ': 'ࣱ', 'ٍ': 'ࣲ' };
+  const first = (t) => { for (const x of t.split(' ')) if (!MARK.test(x)) return x.replace(/^[^ء-يـٱ-ۓࡰ-ࢀ]+/, ''); return ''; };
+  for (let i = 0; i < ay.length; i++) {
+    const toks = ay[i][2].split(' '); let ch = false;
+    for (let j = 0; j < toks.length; j++) {
+      const tk = toks[j]; if (MARK.test(tk) || !/[ً-ٍ]/.test(tk)) continue;
+      let nx = ''; for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) { nx = toks[x]; break; }
+      if (!nx && ay[i + 1] && ay[i + 1][0] === ay[i][0]) nx = first(ay[i + 1][2]);
+      nx = nx.replace(/^[^ء-يـٱ-ۓࡰ-ࢀ]+/, '');
+      let t = tk;
+      if (/ـ[ً-ٍ]ٔ/.test(t)) { t = t.replace(/ـ([ً-ٍ])ٔ/, 'ـٔ$1'); if (nx && !TZH.test(nx) && nx[0] !== 'ب') t = t.replace(/[ً-ٍ]/, (c) => OPN[c]); }
+      if (nx && nx[0] === 'ب' && !/[ۭۢ]/.test(t)) t = t.replace(/([ً-ٍ])/, (c) => c + (c === 'ٍ' ? 'ۭ' : 'ۢ'));
+      if (t !== tk) { toks[j] = t; ch = true; }
+    }
+    if (ch) ay[i][2] = toks.join(' ');
+  }
+  ay.__tan = 1;
+}
+function indexM() { if (!sourceScript(RWV && RWV.id)) fixTanM(M.ayahs); KMC.clear(); KSM.clear(); KMI = null; QCOL = new Set(M.col || []); QSILA = new Set(M.sila || []); qStart = []; let w = 0; for (const [, , t] of M.ayahs) { qStart.push(w); for (const tk of t.split(' ')) if (!QM.test(tk)) w++; } }
 function qAyahAt(w) { let lo = 0, hi = qStart.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (qStart[m] <= w) lo = m; else hi = m - 1; } return lo; }
 // علامة السكت: «س» حمراء صغيرة فوق موضعه — لام التعريف أول الكلمة، أو «شيء» وسطها، وإلا آخر الكلمة (ساكن قبل همز)
 const skMark = (t) => '<i class="sk ' + (/^[وفبكل]?[ٱا]\S?ل[ْۡ]?[أإآءٔ]/u.test(t) ? 'skr' : /شَ?[ىي][ْۡ]?ء/u.test(t) ? 'skc' : 'skl') + '">س</i>';
@@ -481,7 +502,7 @@ function pageHafs(p) {
     const parts = [];
     for (const [tj, tk] of toks.entries()) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, tj)));
+      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, tj, i)));
       if (RWV.plain) { parts.push(tjW(plainFarsh(td, w, key), key, t, t.split(' ').length - toks.length + tj)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
       parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
@@ -506,8 +527,9 @@ function hideWaslDot(text) {
 // وفي نصوص الروايات: حركات الحرف المكتوبة بعد «آ» تُعاد قبل الألف (إِلآَّ ← إِلَّآ) فلا تعلو الألف، والخنجرية مع المد تُحمل على مدّة (طَٰٓئِر ← طَـٰٓئِر) كي لا تتراكب ثلاث علامات على حرف
 const fixDag = (t) => t.replace(/\u0622([\u064B-\u0652]+)/g, '$1\u0627\u0653').replace(/([^\u0649\u0627\u0640])\u064E\u0670\u0653/g, '$1\u064E\u0640\u0670\u0653').replace(/\u064E\u0640\u0670(?!\u0653)/g, '\u064E\u0670').replace(/\u064C\u06E2/g, '\u064F\u06E2').replace(/\u064B\u06E2/g, '\u064E\u06E2').replace(/\u064D\u06ED/g, '\u0650\u06ED');
 // التنوين في نص حفص (تنزيل) مكتوب بصورة واحدة: يُعرض متتابعًا قبل حروف الإدغام والإخفاء، ومركّبًا قبل حروف الإظهار وآخر الآية (للعرض فقط)
-const hTan = (t, nx) => { if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u06E2\u06ED]/.test(t) || /^[\u0621-\u0626\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return v22T(t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c])); };
-const hNx = (toks, j) => { for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) return toks[x]; return ''; };
+const hTan = (t, nx) => { t = t.replace(/\u0640([\u064B-\u064D])\u0654/, '\u0640\u0654$1'); if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u06E2\u06ED]/.test(t) || /^[\u0621-\u0627\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return v22T(t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c])); };
+// آخر الآية: التنوين يُضبط على الوصل بأول الآية التالية من السورة نفسها (كما في مصحف المدينة)، وآخر السورة مركّب
+const hNx = (toks, j, i) => { for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) return toks[x]; const n = i != null && B.ayahs[i + 1]; if (n && n[0] === B.ayahs[i][0]) { for (const x of n[2].split(' ')) if (!MARK.test(x)) return x; } return ''; };
 function mTok(tk, w, key, hidden) {
       tk = fixDag(tk);
       const ss = M.ws[w];
@@ -701,7 +723,7 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, j)));
+      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, j, i)));
       if (hid) h = markedWord(td);
       else if (RWV.plain) h = tjW(plainFarsh(td, w, key), key, t, j);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
