@@ -263,8 +263,8 @@ const mhsOf = (k) => {
   const m = (typeof sourceScript === 'function' && sourceScript(RWV.id) ? M.hafsMap : (SHD.loc || {})[RWV.mushaf]), ks = m && k in m ? m[k] : [k];
   const L = ks.flatMap((x) => MHS.ayat[x] || []); return L.length ? L : null;
 };
-function mhsHTML(k) {
-  const L = mhsOf(k); if (!L) return '';
+function mhsHTML(k, only) {
+  const L = only || mhsOf(k); if (!L || !L.length) return '';
   let h = '<div class="grp mhs"><h3>' + ic(IC.mhs) + 'الإرشادات الجلية — د. محمد سالم محيسن</h3>';
   for (const e of L) {
     h += '<div class="shi"><div class="shw-w">﴿' + esc(e.w) + '﴾</div>' + (e.ref ? '<div class="mt mhr">' + esc(e.ref) + '</div>' : '');
@@ -299,6 +299,13 @@ function shwHTML(k) {
   return '<div class="grp shw"><h3>شواهد الآية من الشاطبية والدرّة</h3>' + shwItems(L) + '<p class="note" style="padding:0 14px">مسودة لم يعتمدها المراجع العلمي بعد.</p></div>';
 }
 // شواهد الكلمة الملوّنة: المداخل التي فيها لفظها من شواهد آيتها، وإلا شواهد الآية كلها
+// شواهد محيسن للكلمة الملموسة: المداخل التي فيها لفظها فقط
+function mhsWord(k, text) {
+  const L = mhsOf(k); if (!L || !text) return '';
+  const ws = new Set(text.split(/\s+/).map(skel).filter((x) => x.length > 1));
+  const hit = L.filter((e) => String(e.w).split(/[\s،,]+/).some((q) => ws.has(skel(q))));
+  return mhsHTML(k, hit);
+}
 function shwWord(k, text, kufi = false) {
   if (!SHWON) return '<p class="note">الشواهد مخفية. فعّلها من القائمة: القراءات والشواهد.</p>';
   const L = shwOf(k, kufi); if (!L) return '<p class="note">لا شاهد لهذا الموضع بعد.</p>';
@@ -443,7 +450,7 @@ function audInit() {
 function ayahSheet(k, stopsOnly) {
   const [s, a] = k.split(':').map(Number); const cur = stopAt(k), shw = !stopsOnly && (shwOf(k) || mhsOf(k));
   sheetBack = stopsOnly && (shwOf(k) || mhsOf(k)) ? () => ayahSheet(k, false) : null;
-  let h = head((shw ? 'سورة ' : 'موقف عند سورة ') + B.suras[s - 1].name + ' · الآية ' + ar(a)) + (shw ? (shwOf(k) ? shwHTML(k) : '') + mhsHTML(k) : '') + (audOn() ? '<div class="grp"><h3>الاستماع (' + esc(qariName()) + '، رواية ' + esc(RWV.n) + ')</h3><button class="opt" data-play="' + k + '"><span>▶ استمع من هذه الآية</span></button>' + (AUD.k ? '<button class="opt" data-play="stop"><span>■ إيقاف التلاوة</span></button>' : '') + '</div>' : '');
+  let h = head((shw ? 'سورة ' : 'موقف عند سورة ') + B.suras[s - 1].name + ' · الآية ' + ar(a)) + (shw ? mhsHTML(k) + (shwOf(k) ? shwHTML(k) : '') : '') + (audOn() ? '<div class="grp"><h3>الاستماع (' + esc(qariName()) + '، رواية ' + esc(RWV.n) + ')</h3><button class="opt" data-play="' + k + '"><span>▶ استمع من هذه الآية</span></button>' + (AUD.k ? '<button class="opt" data-play="stop"><span>■ إيقاف التلاوة</span></button>' : '') + '</div>' : '');
   if (shw) { return openSheet(h + '<button class="btn stpbtn" data-stopsheet="' + k + '">' + (cur ? 'موقف «' + esc(sName(cur)) + '» هنا · تعديل' : 'حفظ موقف هنا') + '</button>'); }
   h += '<div class="grp"><h3>اختر نوع الموقف</h3>';
   for (const [id, nm] of SKINDS) h += '<button class="opt" data-setstop="' + id + '|' + k + '"><span><i class="sdot" style="background:' + sCol(id) + '"></i>' + nm + '</span><span class="mt">' + (STOPS[id] ? (cur === id ? 'هنا' : 'يُنقل إلى هنا') : '') + '</span></button>';
@@ -2061,8 +2068,8 @@ let POPTAB = 'v';
 const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
 const vCard = (i, body) => '<div class="vj"><span class="vl">الوجه ' + (ORD[i] || ar(i + 1)) + '</span><div class="vc">' + body + '</div></div>';
 // مذكرة الموضع الملوّن من أسفل الصفحة: أوجه القراءة، والشاهد من الشاطبية والدرّة
-function witnessTabs(faces, witness, tab) {
-  if (!featureOn('shawahid')) return faces || '<p class="note">الشواهد غير متاحة حاليًا.</p>';
+function witnessTabs(faces, witness, tab, extra) {
+  if (!featureOn('shawahid') && !extra) return faces || '<p class="note">الشواهد غير متاحة حاليًا.</p>';
   if (!faces) return '<div class="pv">' + witness + '</div>';
   return '<div class="seg" role="tablist"><button role="tab" data-pt="v"' + (tab === 'v' ? ' class="on"' : '') + '>أوجه القراءة</button><button role="tab" data-pt="s"' + (tab === 's' ? ' class="on"' : '') + '>الشاهد</button></div>' +
     '<div class="pv" data-pv="v"' + (tab === 'v' ? '' : ' hidden') + '>' + faces + '</div><div class="pv" data-pv="s"' + (tab === 's' ? '' : ' hidden') + '>' + witness + '</div>';
@@ -2070,7 +2077,8 @@ function witnessTabs(faces, witness, tab) {
 function wordSheet(k, text, body, warn, w) {
   const [s, a] = k.split(':');
   let h = '<div class="psh"><div><h2>شواهد القراءات</h2><div class="ref">' + B.suras[s - 1].name + ' · الآية ' + ar(a) + (RWV.mushaf !== 'base' && M.count ? ' (' + esc(M.count) + ')' : '') + '</div></div><button class="x" data-pclose aria-label="إغلاق">' + ic(IC.x) + '</button></div>';
-  h += witnessTabs(body, shwWord(k, text), POPTAB);
+  const mw = mhsWord(k, text);
+  h += witnessTabs(body, (featureOn('shawahid') ? shwWord(k, text) : '') + mw, POPTAB, !!mw);
   h += '<div class="pfoot"><i></i><span>قيد المراجعة العلمية</span><i></i></div><p class="pwarn">' + esc(warn) + '</p>';
   h += '<button class="btn o fbw" data-fb="' + esc(k) + '" data-fbw="' + esc(text) + '">أرسل ملاحظة على هذا الموضع</button>';
   showPop(h, w);
