@@ -258,7 +258,7 @@ let SHWON = LS.get('shw', true);
 const MHS = { ayat: null, p: null };
 const mhsLoad = () => MHS.p || (MHS.p = getJSON('data/mohaisen/shawahid.json').then((d) => { MHS.ayat = d.ayat || {}; try { render(); } catch (e) {} return true; }).catch(() => { MHS.p = null; return false; }));
 const mhsOf = (k) => {
-  if (!featureOn('shawahid_mohaisen') || !QIR) return null;
+  if (!featureOn('shawahid_mohaisen') || !QIR || LS.get('mhs', true) === false) return null;
   if (!MHS.ayat) { mhsLoad(); return null; }
   const m = (typeof sourceScript === 'function' && sourceScript(RWV.id) ? M.hafsMap : (SHD.loc || {})[RWV.mushaf]), ks = m && k in m ? m[k] : [k];
   const L = ks.flatMap((x) => MHS.ayat[x] || []); return L.length ? L : null;
@@ -1897,7 +1897,7 @@ async function openRw(id) {
   catch (e) { hideToast(); toast('تعذّر تنزيل المصحف، تحقق من الاتصال'); }
 }
 
-const SET = { col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), vflip: false, anim: LS.get('anim', 'slide'), cont: false, theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan3', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'HafsV22') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
+const SET = { mhs: LS.get('mhs', true), col: LS.get('col', true), big: LS.get('big', false), bg: LS.get('bg', 'green'), wake: LS.get('wake', true), layout: LS.get('layout', 'v2'), auto: false, autoSec: LS.get('autoSec', 60), edge: LS.get('edge', false), vflip: false, anim: LS.get('anim', 'slide'), cont: false, theme: LS.get('theme', 'manual'), tap: LS.get('tap', 'one') === 'long' ? 'one' : LS.get('tap', 'one'), qAlert: LS.get('qAlert', false), shw: SHWON, tips: LS.get('tips', true), openTan: LS.get('openTan3', true), vcmd: LS.get('vcmd', true), tlang: LS.get('tlang', 'ar'), font: LS.get('font', 'HafsV22') === 'AQ' ? 'AM' : LS.get('font', 'AM') };
 // Migrate legacy edition preferences without modifying Quran data.
 if (SET.layout === 'v1') { SET.layout = 'v2'; LS.set('layout', 'v2'); }
 if (SET.font === 'QCF1') { SET.font = 'QCF2'; LS.set('font', 'QCF2'); }
@@ -1922,7 +1922,7 @@ function sheetMenu() { sheetBack = null;
   h += sec('find','البحث والفهرس',menuGrid([['search',IC.search,'البحث'],['farsh',IC.star,'الفرش'],['idx',IC.list,'الفهرس']]));
   h += '<button class="acch solo" data-encyclopedia style="width:100%;display:flex;align-items:center;gap:10px"><span>الموسوعة القرآنية</span>' + ic(IC.chL) + '</button>';
   h += sec('learn','الحفظ والمراجعة',menuGrid([['prog',IC.cal,'الحفظ والنشاط'],['mem',IC.spk,'التسميع'],['test',IC.quiz,'اختبار الحفظ']]));
-  let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + chk('col', 'ألوان الأحكام') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
+  let qs = chk('shw', 'إضافة الشواهد من الشاطبية والدرّة') + (featureOn('shawahid_mohaisen') ? chk('mhs', 'إضافة شواهد الإرشادات الجلية (محيسن)') : '') + chk('col', 'ألوان الأحكام') + chk('openTan', 'التنوين المتتابع كما في المطبوع (يحتاج خطًا يدعمه)')
     + '<div class="opt"><span>فتح نافذة الكلمة</span><select data-k="tap">' + [['one', 'نقرة واحدة'], ['off', 'إيقاف']].map(([k, n]) => '<option value="' + k + '"' + (SET.tap === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
   if (RWV.mushaf !== 'base' && M.legend) {
     const C = { m: '#c000c0', b: '#1747c9', r: '#e00000', c: '#00a3cc', g: '#1a9e1a', l: '#3366ff', o: '#e06400', y: '#7a9e00', n: '#c000c0' };
@@ -1967,7 +1967,7 @@ $('sheet').addEventListener('click', (e) => {
   const ac = t.closest('[data-acc]'); if (ac) { MENU_OPEN = MENU_OPEN === ac.dataset.acc ? null : ac.dataset.acc; return reMenu(); }
   const a = t.closest('[data-act]'); if (a) { const k = a.dataset.act; if (k === 'start') { closeSheet(); return stShow(); } if (k === 'guide') { closeSheet(); return guideOpen(); } if ($('sheet').querySelector('.mn') && k !== 'rw') sheetBack = sheetMenu; if (k === 'qir' || k === 'hafs') { closeSheet(); return setQir(k === 'qir'); } if (k === 'rw') return sheetRiwayat(); if (k === 'idx') return sheetIndex(); if (k === 'search') return sheetSearch(); if (k === 'farsh') return sheetIndex('farsh'); if (k === 'marks') return sheetMarks(); if (k === 'prog') return sheetHifz(); if (k === 'prog2') return sheetProgress(); if (k === 'test') return sheetTest(); if (k === 'about') return sheetAbout(); if (k === 'mushafs') return sheetMushafs(); if (k === 'news') return sheetNews(); closeSheet(); setMode(k); }
 });
-$('sheet').addEventListener('change', (e) => { if (e.target.id === 'animSel') { SET.anim = e.target.value; LS.set('anim', SET.anim); return; } const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan3' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big' || k === 'col') render(); if (k === 'col') kcUI(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
+$('sheet').addEventListener('change', (e) => { if (e.target.id === 'animSel') { SET.anim = e.target.value; LS.set('anim', SET.anim); return; } const k = e.target.dataset.set; if (k) { SET[k] = e.target.checked; LS.set(k === 'openTan' ? 'openTan3' : k, SET[k]); applySet(); if (k === 'openTan') render(); if (k === 'auto') autoFlip(); if (k === 'big' || k === 'col') render(); if (k === 'col') kcUI(); if (k === 'shw') { SHWON = SET.shw; render(); } if (k === 'mhs') render(); if (k === 'wake') { if (SET.wake) wake(); else if (wl) { wl.release(); wl = null; } } } });
 // ===== قائمة القراء المنسدلة من زر الرواية في الشريط العلوي: القارئ ثم راوياه =====
 let RWQ = null; // القارئ المفتوح في القائمة
 async function rwDrop() {
