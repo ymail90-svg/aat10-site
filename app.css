@@ -853,3 +853,9 @@ body.bg-night ::highlight(tj8){color:#6f757b}
 
 /* الاستوديو الصوتي: خلاف الراويين */
 .pd1,.pd1 *{color:#c0392b!important}.pd2,.pd2 *{color:#1f5fbf!important}
+
+/* غطاء التهجد */
+.covTj{position:fixed;inset-inline:0;bottom:0;z-index:15;touch-action:none;cursor:ns-resize;background:color-mix(in srgb,var(--fr) 55%,var(--pg));border-top:2px solid var(--g);box-shadow:0 -3px 10px #0b2a3a22;transition:top .18s ease}
+.covTj.drag{transition:none}
+.covTj::before{content:"";position:absolute;top:6px;left:50%;width:56px;height:6px;margin-left:-28px;border-radius:3px;background:var(--g);opacity:.75}
+body.bg-night .covTj{background:#1d2a31;border-top-color:#a6c9da}body.bg-night .covTj::before{background:#a6c9da}

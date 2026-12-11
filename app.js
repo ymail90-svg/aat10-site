@@ -1108,6 +1108,7 @@ function covStops(pg) {   // حدود الأسطر داخل الصفحة: أعل
 }
 function placeCover() {
   const pg = $('page'); let c = document.querySelector('.cov');
+  placeCoverTj();
   if (!COV.on || st.mode === 'tj' || !pg) { if (c) c.remove(); return; }
   if (COV.page !== st.page) { COV.page = st.page; COV.idx = 0; }
   if (window.ResizeObserver && !pg._covRO) { pg._covRO = new ResizeObserver(() => requestAnimationFrame(placeCover)); pg._covRO.observe(pg); const ls = pg.querySelector('.lines'); if (ls) pg._covRO.observe(ls); }   /* يتبع تغيّر حجم الخط */
@@ -1132,6 +1133,21 @@ function covDrag(c) {
   };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 }
+// غطاء التهجد: ستار ثابت على الشاشة تمرّ الآيات تحته، يُسحب للأعلى والأسفل ويُحفظ موضعه
+function placeCoverTj() {
+  let c = document.querySelector('.covTj');
+  if (!COV.on || st.mode !== 'tj') { if (c) c.remove(); return; }
+  if (!c) { c = document.createElement('div'); c.className = 'covTj'; c.setAttribute('aria-hidden', 'true');
+    ['touchstart', 'touchend', 'click'].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    document.body.appendChild(c);
+    let y0 = null, t0 = 0;
+    c.addEventListener('pointerdown', (e) => { y0 = e.clientY; t0 = c.getBoundingClientRect().top; c.classList.add('drag'); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+    c.addEventListener('pointermove', (e) => { if (y0 === null) return; c.style.top = covTjClamp(t0 + e.clientY - y0) + 'px'; });
+    const end = () => { if (y0 === null) return; y0 = null; c.classList.remove('drag'); LS.set('covTjY', (parseFloat(c.style.top) || 0) / innerHeight); };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); }
+  c.style.top = covTjClamp(LS.get('covTjY', 0.5) * innerHeight) + 'px';
+}
+function covTjClamp(y) { const top = $('modes') ? $('modes').getBoundingClientRect().bottom : 0, bar = $('tjCtl') ? $('tjCtl').getBoundingClientRect().top : innerHeight; return Math.max(top, Math.min((bar || innerHeight) - 40, y)); }
 $('bCover').onclick = () => { COV.on = !COV.on; COV.idx = 0; COV.page = st.page; $('bCover').classList.toggle('on', COV.on); $('bCover').setAttribute('aria-pressed', COV.on); placeCover(); };
 addEventListener('resize', () => requestAnimationFrame(placeCover));
 
@@ -1405,7 +1421,7 @@ const tj = { speed: LS.get('tjSpeed', 10), on: true, next: 1, raf: 0, acc: 0 };
 function renderTj() {
   tj.next = st.page; $('pages').innerHTML = '';
   for (let i = 0; i < 3; i++) appendTj();
-  $('tRw').textContent = RWV.n; tjUI(); tjLoop();
+  $('tRw').textContent = RWV.n; tjUI(); tjLoop(); placeCover();
 }
 function appendTj() { if (tj.next > 604) return; const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = tj.next; d.innerHTML = '<div class="in">' + pageHTML(tj.next) + '</div>'; $('pages').appendChild(d); fitLines(d); tj.next++; }
 function tjLoop() {
