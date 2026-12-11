@@ -477,9 +477,9 @@ function pageHafs(p) {
     if (isHidden(key)) { const pn = st.part && st.part.key === key ? st.part.n : 0; let c = 0, cut = 0; if (pn) for (let x = 0; x < toks.length; x++) { if (!MARK.test(toks[x])) { if (c === pn) break; c++; } cut = x + 1; }
       txt += (cut ? toks.slice(0, cut).map(t => markedWord(t)).join(' ') + ' ' : '') + (cut < toks.length ? hidSpan(key, toks.slice(cut).map(t => markedWord(t)).join(' '), num) : num); continue; }
     const parts = [];
-    for (const tk of toks) {
+    for (const [tj, tk] of toks.entries()) {
       if (MARK.test(tk)) { parts.push(esc(tk)); continue; }
-      const td = fixDag(HFIX[w] || tk);
+      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, tj)));
       if (RWV.plain) { parts.push(plainFarsh(td, w, key)); w++; continue; }
       const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
       parts.push(kcWord(tk, w, key, body, ss, uu, mm, tq)); w++;
@@ -503,6 +503,9 @@ function hideWaslDot(text) {
 // وعلامة المد بعدها تبقى على المدّة كي لا تتراكب الحركات؛ والإقلاب بعد التنوين: حركة واحدة وميم صغيرة كما في المطبوع
 // وفي نصوص الروايات: حركات الحرف المكتوبة بعد «آ» تُعاد قبل الألف (إِلآَّ ← إِلَّآ) فلا تعلو الألف، والخنجرية مع المد تُحمل على مدّة (طَٰٓئِر ← طَـٰٓئِر) كي لا تتراكب ثلاث علامات على حرف
 const fixDag = (t) => t.replace(/\u0622([\u064B-\u0652]+)/g, '$1\u0627\u0653').replace(/([^\u0649\u0627\u0640])\u064E\u0670\u0653/g, '$1\u064E\u0640\u0670\u0653').replace(/\u064E\u0640\u0670(?!\u0653)/g, '\u064E\u0670').replace(/\u064C\u06E2/g, '\u064F\u06E2').replace(/\u064B\u06E2/g, '\u064E\u06E2').replace(/\u064D\u06ED/g, '\u0650\u06ED');
+// التنوين في نص حفص (تنزيل) مكتوب بصورة واحدة: يُعرض متتابعًا قبل حروف الإدغام والإخفاء، ومركّبًا قبل حروف الإظهار وآخر الآية (للعرض فقط)
+const hTan = (t, nx) => { if (!nx || !(SET.openTan && SET.font !== 'sys') || /[\u06E2\u06ED]/.test(t) || /^[\u0621-\u0626\u0671\u0647\u0639\u062D\u063A\u062E]/.test(nx)) return t; return t.replace(/[\u064B-\u064D]/g, (c) => ({ '\u064B': '\u08F0', '\u064C': '\u08F1', '\u064D': '\u08F2' })[c]); };
+const hNx = (toks, j) => { for (let x = j + 1; x < toks.length; x++) if (!MARK.test(toks[x])) return toks[x]; return ''; };
 function mTok(tk, w, key, hidden) {
       tk = fixDag(tk);
       const ss = M.ws[w];
@@ -696,7 +699,7 @@ function pageHafsLines(p, L) {
       if (seen++ < skip) { w++; return; }
       const hid = hidA && !(st.part && st.part.key === key && seen - 1 - skip < st.part.n);
       let h;
-      const td = fixDag(HFIX[w] || tk);
+      const td = fixDag(hTan(HFIX[w] || tk, hNx(toks, j)));
       if (hid) h = markedWord(td);
       else if (RWV.plain) h = plainFarsh(td, w, key);
       else { const ss = B.wordSites[w], uu = B.wordUsul[w], mm = B.im[w], body = dots(td, mm), tq = mm && mm[2] & 2 ? ' tq' : '';
