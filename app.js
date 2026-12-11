@@ -814,12 +814,12 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W)));
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.06 : 1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
       const lw = t.parentNode.clientWidth, nat = nw * fs / 30; if (!lw || !nat) continue;
-      const sc = Math.max(0.88, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
+      const sc = Math.max(0.84, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
       t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
     }
   });
