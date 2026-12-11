@@ -1643,6 +1643,7 @@ function vMatch(heard, final) {
     if (i === 0) for (const sk of V_SKIP) { if (exp[0] === sk[0]) continue; let m = 0; while (m < sk.length && heard[j + m] && vEq(heard[j + m], sk[m])) m++; if (m === sk.length || (m >= 2 && j + m >= heard.length)) j += m; }
     while (i < hi && j < heard.length) {
       if (vEq(heard[j], exp[i])) { i++; j++; continue; }
+      if (!final && j === heard.length - 1 && heard[j].length >= 3 && vLoose(exp[i]).startsWith(vLoose(heard[j]).slice(0, 3)) && exp[i].length - heard[j].length <= 4) { i++; j++; continue; } // الكلمة ما زالت تُنطق: تظهر فورًا
       if (heard[j + 1] && vEq(heard[j] + heard[j + 1], exp[i])) { i++; j += 2; continue; }
       if (exp[i + 1] && vEq(heard[j], exp[i] + exp[i + 1])) { i += 2; j++; continue; }
       // A fresh exact phrase after an unrecognized word can resume the same ayah.
@@ -1657,15 +1658,18 @@ function vMatch(heard, final) {
       if (bq !== null && bq >= 0) { vRewind(bq); VZ.pos = j; VZ.skip = null; jumped = true; break; }
       const bk = bq === -1 ? -1 : 0;
       if (final && j >= n - 2 && vSim(heard[j], exp[i])) { i++; j++; continue; } // آخر الكلام وكلمته قريبة: لا نوقف على الشك
-      if (bk === 0 && final && j >= heard.length - 2) { VZ.skip = { key: VZ.key, i }; vPart(VZ.key, i); vSay('لم أتبيّن «' + heard.slice(j).join(' ') + '» — تابع القراءة أو أعد الكلمة'); return; }
+      if (bk === 0 && final && j >= heard.length - 3) { VZ.skip = { key: VZ.key, i }; vPart(VZ.key, i); vSay('لم أتبيّن «' + heard.slice(j).join(' ') + '» — تابع القراءة أو أعد الكلمة'); return; }
       // نسبة الصحة ٨٠٪: يُتجاوز ما لا يزيد على خُمس كلمات الآية مما لم يتبيّنه المتعرّف (سقط أو بُدّل أو زِيد)، وتُعلَّم الآية «تردد» لا خطأ
       if (bk === 0 && (final || j <= n - 3)) {
-        const tol = Math.max(1, Math.floor(exp.length * 0.2)), ok2 = (d) => !!heard[j + 1] && !!exp[i + d + 1] && vEq(heard[j + 1], exp[i + d + 1]); // لا يُتقدَّم إلا بكلمتين مسموعتين تؤكدان الموضع
+        const tol = Math.max(2, Math.floor(exp.length * 0.4)), ok2 = (d) => !!heard[j + 1] && !!exp[i + d + 1] && vEq(heard[j + 1], exp[i + d + 1]); // لا يُتقدَّم إلا بكلمتين مسموعتين تؤكدان الموضع
         let la = 0; for (let d = 1; d <= 3 && i + d < hi; d++) if (vEq(heard[j], exp[i + d]) && ok2(d)) { la = d; break; }
         const hes = () => { if (st.marks.get(VZ.key) !== 'mistake') st.marks.set(VZ.key, 'hesitation'); };
         if (la && ms + la <= tol) { ms += la; hes(); i += la; continue; }                                   // سقطت كلمات من السماع
         if (heard[j + 2] && exp[i + 1] && vEq(heard[j + 1], exp[i]) && vEq(heard[j + 2], exp[i + 1]) && ms + 1 <= tol) { ms++; hes(); j++; continue; }   // كلمة زائدة سُمعت
         if (heard[j + 2] && exp[i + 2] && vEq(heard[j + 1], exp[i + 1]) && vEq(heard[j + 2], exp[i + 2]) && ms + 1 <= tol) { ms++; hes(); i++; j++; continue; } // كلمة سُمعت بغير لفظها
+        // إعادة المزامنة: كلمتان متتاليتان مسموعتان (من الثلاث التالية) تطابقان موضعًا قريبًا في الآية — خطأ سماع لا خطأ قراءة
+        { let rs = null; for (let k = 0; k <= 2 && !rs; k++) for (let d = 0; d <= 4 && !rs; d++) { const ii = i + d; if (ii + 1 >= hi + 1 || !heard[j + k + 1] || !exp[ii]) continue; if (vEq(heard[j + k], exp[ii]) && (exp[ii + 1] ? vEq(heard[j + k + 1], exp[ii + 1]) : true) && (k || d)) rs = [k, d]; }
+          if (rs && ms + Math.max(rs[0], rs[1]) <= tol) { ms += Math.max(rs[0], rs[1]); hes(); j += rs[0]; i += rs[1]; continue; } }
         // لا نعلن خطأً اعتمادًا على نتيجة صوتية مؤقتة قابلة للتعديل.
         if (!final) { vPart(VZ.key, i); vSay('أستمع… تابع القراءة'); return; }
         st.marks.set(VZ.key, 'mistake'); VZ.base = i; st.part = i ? { key: VZ.key, n: i } : null; render(); vScroll();
