@@ -254,6 +254,29 @@ function kcLegend() {
 function kcUI() { const b = $('bCol'); if (!b) return; b.setAttribute('aria-pressed', SET.col); b.querySelector('span').textContent = 'ألوان الأحكام: ' + (SET.col ? 'مفعّلة' : 'مخفاة'); b.setAttribute('aria-label', 'ألوان الأحكام ' + (SET.col ? 'مفعّلة، اضغط للإخفاء' : 'مخفاة، اضغط للتفعيل')); try { uiTr($('bot')); } catch (e) {} }
 // مفاتيح الشواهد بالعدّ الكوفي؛ وفي المصاحف التي تعدّ بغيره تُترجم آية المصحف إلى ما يقابلها (SHD.loc)
 let SHWON = LS.get('shw', true);
+// ===== شواهد «الإرشادات الجلية» (محيسن): مصدر مستقل تمامًا عن شواهد الشاطبية والدرة أعلاه، يُفعَّل ويُطفأ من لوحة الإدارة (shawahid_mohaisen) =====
+const MHS = { ayat: null, p: null };
+const mhsLoad = () => MHS.p || (MHS.p = getJSON('data/mohaisen/shawahid.json').then((d) => { MHS.ayat = d.ayat || {}; try { render(); } catch (e) {} return true; }).catch(() => { MHS.p = null; return false; }));
+const mhsOf = (k) => {
+  if (!featureOn('shawahid_mohaisen') || !QIR) return null;
+  if (!MHS.ayat) { mhsLoad(); return null; }
+  const m = (typeof sourceScript === 'function' && sourceScript(RWV.id) ? M.hafsMap : (SHD.loc || {})[RWV.mushaf]), ks = m && k in m ? m[k] : [k];
+  const L = ks.flatMap((x) => MHS.ayat[x] || []); return L.length ? L : null;
+};
+function mhsHTML(k) {
+  const L = mhsOf(k); if (!L) return '';
+  let h = '<div class="grp mhs"><h3>' + ic(IC.mhs) + 'الإرشادات الجلية — د. محمد سالم محيسن</h3>';
+  for (const e of L) {
+    h += '<div class="shi"><div class="shw-w">﴿' + esc(e.w) + '﴾</div>' + (e.ref ? '<div class="mt mhr">' + esc(e.ref) + '</div>' : '');
+    for (const x of e.x) {
+      if (x[0] === 'p') h += '<p class="mhp">' + esc(x[1]) + '</p>';
+      else if (x[0] === 'h') h += '<div class="mhh">' + esc(x[1]) + '</div>';
+      else h += '<div class="shb"><div class="sht"><span>' + x[1] + '</span><span class="shs">*</span><span>' + x[2] + '</span></div>' + (x[3] && x[3].length ? '<div class="mt">' + esc(x[4]) + ' · ' + (x[3].length > 1 ? 'البيتان ' : 'البيت ') + x[3].map(ar).join('، ') + '</div>' : '') + '</div>';
+    }
+    h += '<div class="mt mhr">الصفحة ' + ar(e.printed) + ' من الكتاب</div></div>';
+  }
+  return h + '<p class="note" style="padding:0 14px">نسخة رقمية قيد المراجعة العلمية.</p></div>';
+}
 const shwOf = (k, kufi = false) => {
   if (!featureOn('shawahid') || !SHWON || !QIR) return null;
   const m = (sourceScript(RWV.id) ? M.hafsMap : SHD.loc[RWV.mushaf]), ks = !kufi && m && k in m ? m[k] : [k];
@@ -286,7 +309,7 @@ function shwWord(k, text, kufi = false) {
   const hit = L.filter((x) => String(x.w).split(/[\s،,()….]+/).some((q) => ws.has(skel(q))));
   return hit.length ? shwItems(hit) : '<p class="note">لا شاهد على هذه الكلمة نفسها؛ هذه شواهد الآية:</p>' + shwItems(L);
 }
-const nSp = (s, a, g) => { const id = stopAt(s + ':' + a); return '<span class="n' + (g ? ' qn' : '') + (id ? ' stp' : '') + (shwOf(s + ':' + a) ? ' shw' : '') + '"' + (id ? ' style="background:' + sCol(id) + '"' : '') + ' data-stop="' + s + ':' + a + '">' + (g ? esc(g) : ayn(a)) + '</span>'; };
+const nSp = (s, a, g) => { const id = stopAt(s + ':' + a); return '<span class="n' + (g ? ' qn' : '') + (id ? ' stp' : '') + (shwOf(s + ':' + a) ? ' shw' : '') + (mhsOf(s + ':' + a) ? ' mhs' : '') + '"' + (id ? ' style="background:' + sCol(id) + '"' : '') + ' data-stop="' + s + ':' + a + '">' + (g ? esc(g) : ayn(a)) + '</span>'; };
 const stopLabel = (x) => { const [s, a] = x.k.split(':').map(Number); return 'سورة ' + B.suras[s - 1].name + ' · الآية ' + ar(a) + ' · ' + esc((RWS.get(x.rw) || {}).n || ''); };
 function goStop(id) { const x = STOPS[id]; if (!x) return; closeSheet(); hideToast(); st.page = x.p; if (x.rw !== RWV.id && RWS.get(x.rw)) openRw(x.rw); else go(x.p); }
 // ===== الاستماع لحفص (خليفة الطنيجي، ملف لكل آية من everyayah.com): شريط أسفل الصفحة — السورة، من آية إلى آية، عدد التكرار، تشغيل/إيقاف =====
@@ -418,9 +441,9 @@ function audInit() {
 }
 // نافذة رقم الآية: الشواهد إن وُجدت (مع زر «حفظ موقف هنا»)، وإلا الاستماع والمواقف
 function ayahSheet(k, stopsOnly) {
-  const [s, a] = k.split(':').map(Number); const cur = stopAt(k), shw = !stopsOnly && shwOf(k);
-  sheetBack = stopsOnly && shwOf(k) ? () => ayahSheet(k, false) : null;
-  let h = head((shw ? 'سورة ' : 'موقف عند سورة ') + B.suras[s - 1].name + ' · الآية ' + ar(a)) + (shw ? shwHTML(k) : '') + (audOn() ? '<div class="grp"><h3>الاستماع (' + esc(qariName()) + '، رواية ' + esc(RWV.n) + ')</h3><button class="opt" data-play="' + k + '"><span>▶ استمع من هذه الآية</span></button>' + (AUD.k ? '<button class="opt" data-play="stop"><span>■ إيقاف التلاوة</span></button>' : '') + '</div>' : '');
+  const [s, a] = k.split(':').map(Number); const cur = stopAt(k), shw = !stopsOnly && (shwOf(k) || mhsOf(k));
+  sheetBack = stopsOnly && (shwOf(k) || mhsOf(k)) ? () => ayahSheet(k, false) : null;
+  let h = head((shw ? 'سورة ' : 'موقف عند سورة ') + B.suras[s - 1].name + ' · الآية ' + ar(a)) + (shw ? (shwOf(k) ? shwHTML(k) : '') + mhsHTML(k) : '') + (audOn() ? '<div class="grp"><h3>الاستماع (' + esc(qariName()) + '، رواية ' + esc(RWV.n) + ')</h3><button class="opt" data-play="' + k + '"><span>▶ استمع من هذه الآية</span></button>' + (AUD.k ? '<button class="opt" data-play="stop"><span>■ إيقاف التلاوة</span></button>' : '') + '</div>' : '');
   if (shw) { return openSheet(h + '<button class="btn stpbtn" data-stopsheet="' + k + '">' + (cur ? 'موقف «' + esc(sName(cur)) + '» هنا · تعديل' : 'حفظ موقف هنا') + '</button>'); }
   h += '<div class="grp"><h3>اختر نوع الموقف</h3>';
   for (const [id, nm] of SKINDS) h += '<button class="opt" data-setstop="' + id + '|' + k + '"><span><i class="sdot" style="background:' + sCol(id) + '"></i>' + nm + '</span><span class="mt">' + (STOPS[id] ? (cur === id ? 'هنا' : 'يُنقل إلى هنا') : '') + '</span></button>';
@@ -1837,6 +1860,7 @@ const head = (t) => '<div class="sh">' + (sheetBack ? '<button class="x bk" data
 // أيقونات الواجهة
 const ic = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 const IC = {
+  mhs: '<path d="M4 4.5h11a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/><path d="M8.5 8h6M8.5 10.8h4"/>',
   book: '<path d="M3 5.5c3-1.6 6-1.6 9 0v13.5c-3-1.6-6-1.6-9 0z"/><path d="M21 5.5c-3-1.6-6-1.6-9 0v13.5c3-1.6 6-1.6 9 0z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" class="f"/><circle cx="4.5" cy="12" r="1.3" class="f"/><circle cx="4.5" cy="18" r="1.3" class="f"/>',
