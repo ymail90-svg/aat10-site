@@ -1975,7 +1975,7 @@ function sheetMenu() { sheetBack = null;
   h += '<button class="acch solo" data-fb="menu"><span>أرسل ملاحظة</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="start"><span>شاشة البداية</span>' + ic(IC.chL) + '</button>';
   h += '<button class="acch solo" data-act="news"><span>ما الجديد</span>' + ic(IC.chL) + '</button>';
-  h += '<button class="acch solo" data-admin-entry><span>دخول الأدمن</span>' + ic(IC.chL) + '</button>';
+  if (!window.Q10_STORE) h += '<button class="acch solo" data-admin-entry><span>دخول الأدمن</span>' + ic(IC.chL) + '</button>';   // نسخة المتجر: لا دخول للإدارة
   openSheet(h + '</div>');
 }
 $('sheet').addEventListener('click', (e) => {
