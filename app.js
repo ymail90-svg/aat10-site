@@ -1412,6 +1412,16 @@ function tjPaint() {
 function tajweedLegendHTML(){return tjOn() ? '<div class="tajweed-legend" aria-label="مفتاح ألوان التجويد — قيد المراجعة">'+TAJWEED_LEGEND.map(([c,n])=>'<span><i style="--tj-color:'+c+'"></i>'+n+'</span>').join('')+'</div>' : '';}
 function tajweedLegendUI(){const b=$('bTajweed');if(!b)return;b.hidden=!(RWV.id==='hafs'&&RWV.plain);b.setAttribute('aria-pressed',String(LS.get('tajweedLegend',false)));}
 $('bTajweed').onclick=()=>{if(!(RWV.id==='hafs'&&RWV.plain))return;const on=!LS.get('tajweedLegend',false);LS.set('tajweedLegend',on);tajweedLegendUI();if(on&&qcfOn())toast('ألوان التجويد لا تظهر مع خط صفحات المجمع؛ اختر أميري أو الخط العثماني',4000);else if(on&&!(typeof CSS!=='undefined'&&CSS.highlights))toast('متصفحك لا يدعم تلوين الحروف',3500);else if(on)toast('ألوان التجويد قيد المراجعة العلمية',3000);render();};
+// إطار الصفحة يمتد إلى أسفل الشاشة (لا فراغ أبيض تحته)، وما تحت الصفحة (أصول الصفحة والمرجع) داخل الإطار؛ والصفحة القصيرة (الفاتحة وأول البقرة) في وسطه
+function fitFrame() {
+  const g = document.querySelector('#pages > .pg'), BL = $('below');
+  if (!g || CONT()) return;
+  if (BL && BL.innerHTML.trim()) g.append(BL);
+  g.style.minHeight = ''; g.classList.remove('short');
+  const want = Math.floor(innerHeight - (g.getBoundingClientRect().top + scrollY) - 4);
+  if (want > 200 && g.offsetHeight < want) { g.style.minHeight = want + 'px'; g.classList.add('short'); }
+}
+addEventListener('resize', () => { if (st.mode !== 'tj') fitFrame(); });
 function render() {
   tajweedLegendUI();
   document.body.dataset.reader = RWV.id;
@@ -1419,6 +1429,7 @@ function render() {
   document.body.classList.toggle('hafs-v22', SET.font === 'HafsV22' || (/^QCF/.test(SET.font) && !qcfOn()));
   closePop();
   updatePairMargin();
+  { const BL = $('below'); if (BL && BL.closest('#pages')) $('readingLayout').after(BL); }   // يعود إلى مكانه قبل إعادة بناء الصفحة
   if (st.mode === 'tj') return renderTj();
   if (CONT()) renderCont(); else { $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); } if (qcfOn()) qcfWait(st.page); markSampleDifferences();
   placeCover(); try { tjPaint(); } catch (e) {}
@@ -1437,6 +1448,7 @@ function render() {
     $('below').insertAdjacentHTML('afterbegin', toggle);
     $('togglePrint').onclick = () => { useMarginView = !useMarginView; render(); };
   }
+  fitFrame();
   LS.set('page', st.page); track(); markUI(); pushRecent(); decoratePage(); { const j = B.juzByPage[st.page - 1]; loadShw(j); if (j < 30) loadShw(j + 1); if (j > 1) loadShw(j - 1); } if (!$('aud')) audInit(); audRw(); audSync(); audMark();
 }
 function go(p) { if (p < 1 || p > 604) return; CONTKEEP = false; if (typeof VZ !== 'undefined' && VZ.on) vStop(''); st.page = p; st.last = null; st.revealed.clear(); st.part = null; render(); scrollTo(0, 0); }
