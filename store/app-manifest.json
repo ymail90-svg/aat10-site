@@ -1,0 +1,392 @@
+{
+"files": {
+"E6EBE853-4F87-403B-B277-9FC58E7227E7.png": [
+"c8c228819101",
+307358
+],
+"admin/admin.js": [
+"e7db3deffbb9",
+7167
+],
+"admin/index.html": [
+"07edd21e6b17",
+3958
+],
+"app.css": [
+"013209daa93b",
+102640
+],
+"app.js": [
+"b8d0e94bc9a1",
+427792
+],
+"apple-touch-icon.png": [
+"87d7faa85b87",
+41182
+],
+"data/audio/warsh-kufi.json": [
+"24849a8581ed",
+36176
+],
+"data/farsh-index.json": [
+"4f6a1d6f4e05",
+317691
+],
+"data/farsh-pairs.json": [
+"550db293226d",
+425998
+],
+"data/hfix.json": [
+"3278c5ab0f9d",
+8907
+],
+"data/m/base.json": [
+"e1f94b83d30d",
+3454666
+],
+"data/m/bazzi.json": [
+"0ba2ad51d4a4",
+1523343
+],
+"data/m/duri.json": [
+"a29fe219b6a6",
+2407971
+],
+"data/m/hisham.json": [
+"56e53340b98c",
+1770929
+],
+"data/m/khalaf.json": [
+"1d725c5950d4",
+3113272
+],
+"data/m/khalaf10.json": [
+"714dcf1caf3d",
+1892967
+],
+"data/m/kisai.json": [
+"bd1269c46821",
+2032578
+],
+"data/m/qunbul.json": [
+"704395e5c7f4",
+1516921
+],
+"data/m/shuba.json": [
+"9acb95577c75",
+1522194
+],
+"data/m/sila.json": [
+"1d7b6bd4052f",
+1784228
+],
+"data/m/susi.json": [
+"da51ac8807ef",
+1541986
+],
+"data/m/warsh.json": [
+"8af80c274c4f",
+4182545
+],
+"data/m/yaqub.json": [
+"90bf6df4736d",
+1966646
+],
+"data/mohaisen/shawahid.json": [
+"3ff3a18c6e08",
+360068
+],
+"data/mutun.json": [
+"1f3bdb50ea44",
+247208
+],
+"data/qcfp1.json": [
+"88103efd4d0b",
+1150807
+],
+"data/qcfp2.json": [
+"eaac42d8f747",
+1150689
+],
+"data/qiraat-index.json": [
+"a02b2596f19b",
+1449144
+],
+"data/riwayat.json": [
+"0a78cd977d29",
+5834
+],
+"data/shawahid/index.json": [
+"f834582f380a",
+379
+],
+"data/shawahid/j01.json": [
+"ac3041e0b089",
+308100
+],
+"data/shawahid/j02.json": [
+"d0efe0255fe2",
+266825
+],
+"data/shawahid/j03.json": [
+"e8fcfa460873",
+294887
+],
+"data/shawahid/j04.json": [
+"7da62c62e25a",
+285543
+],
+"data/shawahid/j05.json": [
+"6024111d8dfd",
+249375
+],
+"data/shawahid/j06.json": [
+"1f654f68de90",
+274206
+],
+"data/shawahid/j07.json": [
+"94a4644bec93",
+333306
+],
+"data/shawahid/j08.json": [
+"407493db8660",
+323051
+],
+"data/shawahid/j09.json": [
+"5af0195d6ebe",
+317765
+],
+"data/shawahid/j10.json": [
+"595e22c44e67",
+260120
+],
+"data/shawahid/j11.json": [
+"b5839890943f",
+318876
+],
+"data/shawahid/j12.json": [
+"caeb0ce63ca7",
+348390
+],
+"data/shawahid/j13.json": [
+"d352092dcf94",
+315299
+],
+"data/shawahid/j14.json": [
+"d754468631db",
+302431
+],
+"data/shawahid/j15.json": [
+"e926284ec35a",
+355600
+],
+"data/shawahid/j16.json": [
+"9fc5518fd00f",
+415923
+],
+"data/shawahid/j17.json": [
+"78443e544744",
+294283
+],
+"data/shawahid/j18.json": [
+"211246f5034d",
+336035
+],
+"data/shawahid/j19.json": [
+"480657f894d0",
+365800
+],
+"data/shawahid/j20.json": [
+"5b29adbe1671",
+340137
+],
+"data/shawahid/j21.json": [
+"88ec77221371",
+313772
+],
+"data/shawahid/j22.json": [
+"e81e51cdf52a",
+302035
+],
+"data/shawahid/j23.json": [
+"f7bab145aa6c",
+352380
+],
+"data/shawahid/j24.json": [
+"833ab46bdeea",
+334850
+],
+"data/shawahid/j25.json": [
+"1dfe1aaa3e89",
+369862
+],
+"data/shawahid/j26.json": [
+"94f92bc9922f",
+303019
+],
+"data/shawahid/j27.json": [
+"02d26b6a7062",
+395636
+],
+"data/shawahid/j28.json": [
+"e353802b2fd0",
+287781
+],
+"data/shawahid/j29.json": [
+"5d090b79dcf3",
+343620
+],
+"data/shawahid/j30.json": [
+"218d5f6f2373",
+363584
+],
+"data/shawahid/rules.json": [
+"a1b5192db561",
+137138
+],
+"data/tafsir/ar.json": [
+"9d5c8f4cf44b",
+2507404
+],
+"data/tafsir/en.json": [
+"324971a7b9b0",
+1115395
+],
+"data/tafsir/ru.json": [
+"8a2f837f2668",
+1424254
+],
+"data/tajweed-hafs.json": [
+"92676116fc6b",
+1314334
+],
+"data/ver.json": [
+"d31197e71406",
+2385
+],
+"encyclopedia/index.html": [
+"707062e7a80a",
+2275
+],
+"encyclopedia/index.json": [
+"19ff4317e2a3",
+4268
+],
+"encyclopedia/page.mjs": [
+"5e8f0eec87bb",
+4261
+],
+"encyclopedia/search.mjs": [
+"3c24b4dd8274",
+810
+],
+"favicon-32.png": [
+"f52ff05743c5",
+2242
+],
+"feature-flags.js": [
+"50fcf2cb4c16",
+2055
+],
+"fonts/Amiri-Regular.ttf": [
+"a5f4fe8279d5",
+431116
+],
+"fonts/AmiriQuran-Regular.ttf": [
+"7fa35fe59f61",
+136920
+],
+"fonts/OFL-Amiri.txt": [
+"b7b61322eb93",
+4389
+],
+"fonts/UthmanicHafs-LICENSE.txt": [
+"0adbc3d56c3f",
+1945
+],
+"fonts/UthmanicHafs_V22.woff2": [
+"acf2778e55a8",
+106856
+],
+"fonts/UthmanicSousi-v3.woff2": [
+"d753299ce74b",
+100196
+],
+"fonts/bazzi.woff2": [
+"eccbb9528c27",
+95984
+],
+"fonts/qunbul.otf": [
+"83bdb20314fd",
+209852
+],
+"fonts/wardan-low-waw-license.txt": [
+"6e2747d40e9f",
+5208
+],
+"fonts/wardan-low-waw.ttf": [
+"7ad6463c48d4",
+5896
+],
+"icon-192.png": [
+"e21013036167",
+45876
+],
+"icon-512.png": [
+"e2a15c284e43",
+261785
+],
+"index.html": [
+"0165f8697e99",
+9235
+],
+"jaafar-sample.js": [
+"9cf254238299",
+391269
+],
+"manifest.webmanifest": [
+"b3f8dd208875",
+533
+],
+"privacy.html": [
+"0a8bbe8ef82d",
+4200
+],
+"studio/index.html": [
+"7f8ac3ed104b",
+7826
+],
+"studio/meta.json": [
+"22ab89d6f22c",
+7130
+],
+"studio/rec-worklet.js": [
+"a085609dcb0b",
+700
+],
+"studio/studio-ai.js": [
+"9753eb5fe405",
+10676
+],
+"studio/studio-dsp.js": [
+"7918b5db6cd4",
+9287
+],
+"studio/studio-edit.js": [
+"e300ec887b5a",
+15679
+],
+"studio/studio.css": [
+"143d4c13c51e",
+3358
+],
+"studio/studio.js": [
+"8afc409c6e40",
+23811
+],
+"studio/sw.js": [
+"62321e8b2224",
+1522
+]
+}
+}

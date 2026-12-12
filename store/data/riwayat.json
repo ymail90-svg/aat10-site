@@ -1,0 +1,264 @@
+{
+ "about": "سجل الروايات: لإضافة رواية ضع ملف مصحفها في data/m/ واجعل status لها ready. plain: مصحف مستقل بلا توجيهات القراءات. extra: مصاحف جامعة (مصحف القراءات العشر).",
+ "home": "hafs",
+ "qurra": [
+  {
+   "q": "نافع",
+   "r": [
+    {
+     "id": "qalun",
+     "n": "قالون",
+     "mushaf": "sila",
+     "focus": null,
+     "title": "رواية قالون عن نافع",
+     "status": "ready"
+    },
+    {
+     "id": "warsh",
+     "n": "ورش",
+     "mushaf": "warsh",
+     "focus": null,
+     "title": "رواية ورش عن نافع",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "q": "ابن كثير",
+   "r": [
+    {
+     "id": "bazzi",
+     "n": "البزي",
+     "mushaf": "bazzi",
+     "focus": null,
+     "title": "رواية البزي عن ابن كثير",
+     "status": "ready"
+    },
+    {
+     "id": "qunbul",
+     "n": "قنبل",
+     "mushaf": "qunbul",
+     "focus": null,
+     "title": "رواية قنبل عن ابن كثير",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "q": "أبو عمرو",
+   "r": [
+    {
+     "id": "duri-abuamr",
+     "n": "الدوري",
+     "status": "ready",
+     "mushaf": "duri",
+     "focus": null,
+     "title": "رواية الدوري عن أبي عمرو"
+    },
+    {
+     "id": "susi",
+     "n": "السوسي",
+     "status": "ready",
+     "mushaf": "susi",
+     "focus": null,
+     "title": "رواية السوسي عن أبي عمرو"
+    }
+   ]
+  },
+  {
+   "q": "ابن عامر",
+   "r": [
+    {
+     "id": "hisham",
+     "n": "هشام",
+     "mushaf": "hisham",
+     "focus": null,
+     "title": "رواية هشام عن ابن عامر",
+     "status": "ready"
+    },
+    {
+     "id": "ibndhakwan",
+     "n": "ابن ذكوان",
+     "tag": "بالهامش",
+     "mushaf": "hisham",
+     "focus": [
+      "ابن ذكوان",
+      "ابن عامر"
+     ],
+     "title": "مصحف ابن عامر · هامش ابن ذكوان",
+     "status": "ready",
+     "baseReader": "هشام"
+    }
+   ]
+  },
+  {
+   "q": "عاصم",
+   "r": [
+    {
+     "id": "shuba",
+     "n": "شعبة",
+     "status": "ready",
+     "mushaf": "shuba",
+     "focus": null,
+     "title": "رواية شعبة عن عاصم"
+    },
+    {
+     "id": "hafs",
+     "n": "حفص",
+     "tag": "الأصل",
+     "mushaf": "base",
+     "title": "رواية حفص عن عاصم",
+     "status": "ready",
+     "plain": true
+    }
+   ]
+  },
+  {
+   "q": "حمزة",
+   "r": [
+    {
+     "id": "khalaf-hamza",
+     "n": "خلف",
+     "status": "ready",
+     "mushaf": "khalaf",
+     "title": "مصحف حمزة · رواية خلف"
+    },
+    {
+     "id": "khallad",
+     "n": "خلاد",
+     "tag": "بالهامش",
+     "status": "ready",
+     "mushaf": "khalaf",
+     "focus": [
+      "خلاد",
+      "حمزة"
+     ],
+     "title": "مصحف حمزة · هامش خلاد",
+     "baseReader": "خلف عن حمزة"
+    }
+   ]
+  },
+  {
+   "q": "الكسائي",
+   "r": [
+    {
+     "id": "abulharith",
+     "n": "أبو الحارث",
+     "status": "ready",
+     "mushaf": "kisai",
+     "title": "مصحف الكسائي · رواية أبي الحارث"
+    },
+    {
+     "id": "duri-kisai",
+     "n": "الدوري",
+     "tag": "بالهامش",
+     "status": "ready",
+     "mushaf": "kisai",
+     "focus": [
+      "الدوري",
+      "الكسائي"
+     ],
+     "title": "مصحف الكسائي · هامش الدوري",
+     "baseReader": "أبي الحارث"
+    }
+   ]
+  },
+  {
+   "q": "أبو جعفر",
+   "r": [
+    {
+     "id": "ibnwardan",
+     "n": "ابن وردان",
+     "mushaf": "sila",
+     "focus": [
+      "ابن وردان",
+      "أبو جعفر"
+     ],
+     "title": "مصحف أصحاب الصلة · هامش ابن وردان",
+     "status": "ready",
+     "baseReader": "قالون"
+    },
+    {
+     "id": "ibnjammaz",
+     "n": "ابن جماز",
+     "mushaf": "sila",
+     "focus": [
+      "ابن جماز",
+      "أبو جعفر"
+     ],
+     "title": "مصحف أصحاب الصلة · هامش ابن جماز",
+     "status": "ready",
+     "baseReader": "قالون"
+    }
+   ]
+  },
+  {
+   "q": "يعقوب",
+   "r": [
+    {
+     "id": "ruways",
+     "n": "رويس",
+     "status": "ready",
+     "mushaf": "yaqub",
+     "focus": [
+      "رويس",
+      "يعقوب"
+     ],
+     "title": "قراءة يعقوب الحضرمي · نص حفص وبالهامش رويس",
+     "baseReader": "حفص"
+    },
+    {
+     "id": "rawh",
+     "n": "روح",
+     "tag": "بالهامش",
+     "status": "ready",
+     "mushaf": "yaqub",
+     "focus": [
+      "روح",
+      "يعقوب"
+     ],
+     "title": "قراءة يعقوب الحضرمي · نص حفص وبالهامش روح",
+     "baseReader": "حفص"
+    }
+   ]
+  },
+  {
+   "q": "خلف العاشر",
+   "r": [
+    {
+     "id": "ishaq",
+     "n": "إسحاق",
+     "status": "ready",
+     "mushaf": "khalaf10",
+     "focus": [
+      "خلف العاشر"
+     ],
+     "title": "قراءة خلف العاشر · نص حفص وبالهامش خلف",
+     "baseReader": "حفص"
+    },
+    {
+     "id": "idris",
+     "n": "إدريس",
+     "tag": "بالهامش",
+     "status": "ready",
+     "mushaf": "khalaf10",
+     "focus": [
+      "خلف العاشر"
+     ],
+     "title": "قراءة خلف العاشر · نص حفص وبالهامش خلف",
+     "baseReader": "حفص"
+    }
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "id": "ashr",
+   "n": "القراءات العشر",
+   "mushaf": "base",
+   "title": "مصحف القراءات العشر (حفص وعليه الخلاف)",
+   "status": "ready",
+   "desc": "نص حفص ومواضع خلاف القراء العشرة ملوّنة، وفي نافذة كل كلمة أوجه القراء."
+  }
+ ]
+}
