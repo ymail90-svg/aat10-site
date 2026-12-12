@@ -17,8 +17,8 @@
 102640
 ],
 "app.js": [
-"b8d0e94bc9a1",
-427792
+"20dc3073077b",
+427872
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -285,8 +285,8 @@
 2242
 ],
 "feature-flags.js": [
-"50fcf2cb4c16",
-2055
+"300413e17eb4",
+2137
 ],
 "fonts/Amiri-Regular.ttf": [
 "a5f4fe8279d5",
@@ -337,7 +337,7 @@
 261785
 ],
 "index.html": [
-"0165f8697e99",
+"140b8acf35a4",
 9235
 ],
 "jaafar-sample.js": [
