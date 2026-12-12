@@ -679,7 +679,8 @@ function pageMLines(p) {
   let k = 0; const done = new Set();
   for (const x of L) {
     if (x[0] === 's') { h += '<div class="sur"><span>سُورَةُ ' + B.suras[x[1] - 1].name + '</span></div>'; done.add(x[1]); continue; }
-    if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; continue; }
+    // البسملة في أول الصفحة وعنوان السورة في آخر الصفحة السابقة (كما في المطبوع): لا يُعاد العنوان والبسملة هنا
+    if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; const nx = lines[k]; if (nx && nx.length) done.add(nx[0].sura); continue; }
     const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
     h += '<div class="ln' + (x[1] || ln.length <= 2 ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
