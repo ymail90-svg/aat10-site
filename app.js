@@ -839,7 +839,9 @@ function mushafRef(box, widest) {
     tmp.remove();
   } catch (e) {}
   all.sort((a, b) => a - b);
-  return (MREF[ck] = all.length >= 40 ? all[Math.floor(all.length * 0.5)] : 0);
+  const r = all.length >= 40 ? all[Math.floor(all.length * 0.5)] : 0;
+  if (document.fonts && document.fonts.status !== 'loaded') return r;   // الخط لم يكتمل تحميله (الآيفون): لا يُحفظ القياس حتى لا يبقى خاطئًا
+  return (MREF[ck] = r);
 }
 function fitLines(root) {
   (root || document).querySelectorAll('.lines').forEach((box) => {
@@ -869,15 +871,19 @@ function fitLines(root) {
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
-      const lw = t.parentNode.clientWidth, nat = nw * fs / 30; if (!lw || !nat) continue;
-      if (lw / nat > 1.16) { t.style.textAlign = t.style.textAlignLast = 'center'; continue; }   // سطر قصير (آخر السورة): كلمات متراصة في وسط السطر بلا فراغات
-      const sc = Math.max(0.74, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
+      t.style.width = 'max-content'; const real = t.offsetWidth; t.style.width = '';   // العرض الفعلي بالخط النهائي (لا تقدير)
+      const lw = t.parentNode.clientWidth, nat = real || nw * fs / 30; if (!lw || !nat) continue;
+      const nx = t.closest('.ln') && t.closest('.ln').nextElementSibling;
+      const endSura = nx ? (!nx.classList.contains('ln') || nx.classList.contains('c')) : (() => { const ns = t.querySelectorAll('[data-stop]'), k = ns.length && ns[ns.length - 1].dataset.stop; if (!k) return false; const [a1, a2] = k.split(':').map(Number); return B.suras[a1 - 1] && a2 === B.suras[a1 - 1].ayahs; })();
+      if (lw / nat > 1.16 && endSura) { t.style.textAlign = t.style.textAlignLast = 'center'; continue; }   // آخر سطر في السورة القصير فقط: متراص في الوسط
+      if (lw / nat < 0.7) t.style.fontSize = 'calc(var(--fs) * ' + (lw / nat / 0.7).toFixed(3) + ')';   // سطر أطول من المعتاد كثيرًا (اختلاف الروايات): يُصغَّر قليلًا بدل أن يخرج عن الإطار   // سطر قصير (آخر السورة): كلمات متراصة في وسط السطر بلا فراغات
+      const sc = Math.max(0.7, Math.min(1.22, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
       t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
     }
   });
 }
 addEventListener('resize', () => fitLines());
-if (document.fonts) { document.fonts.ready.then(() => fitLines()); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => fitLines()); }
+if (document.fonts) { const refit = () => { for (const k in MREF) delete MREF[k]; fitLines(); }; document.fonts.ready.then(refit); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit); }
 const printedEditions = {
   ibnwardan: 'https://www.bhr-q.com/media/attachments/qran/08/ebn-wardan.pdf',
   ibnjammaz: 'https://www.bhr-q.com/media/attachments/qran/08/ebn-jamaz.pdf'
