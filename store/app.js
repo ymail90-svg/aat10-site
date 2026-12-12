@@ -867,7 +867,8 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : 1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
+    let f1 = 1; if (st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : f1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
@@ -1444,7 +1445,7 @@ function render() {
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
   $('tRw').textContent = RWV.n;
-  $('pnum').value = ar(st.page); if (window.__stopTab) { const T = window.__stopTab, pn = document.querySelector('#page .pnum'); T.hidden = st.mode !== 'show'; if (pn) { pn.classList.add('withStop'); pn.append(T); T.classList.add('inPn'); } else { document.body.append(T); T.classList.remove('inPn'); } }
+  $('pnum').value = ar(st.page); if (window.__stopTab) { const T = window.__stopTab, bg = $('bBg'); T.hidden = st.mode !== 'show'; if (bg) { if (T.previousElementSibling !== bg) bg.after(T); T.classList.add('inBar'); T.classList.remove('inPn'); } else { document.body.append(T); T.classList.remove('inBar'); } }   // علامة الموقف ثابتة في الشريط بجوار تغيير الألوان
   const usul = RWV.plain ? '' : RWV.mushaf === 'base' ? (B.usul[st.page] ? '<button class="usb" id="usb">أصول الصفحة</button>' : '') : (M.usul && M.usul.length ? '<button class="usb" id="qusb">' + esc(M.usulTitle || 'تعريف المصحف') + '</button>' : '');
   const foot = RWV.plain ? 'المرجع: مشروع تنزيل' : RWV.mushaf === 'base' ? 'المرجع: مشروع تنزيل ومصحف الراجح' : M.foot || '';
   $('below').innerHTML = usul + '<div class="ft"><span>' + esc(foot) + '</span><span class="dr">مسودة — تحتاج اعتماد المراجع</span></div>';
