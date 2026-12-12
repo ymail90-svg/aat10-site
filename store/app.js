@@ -847,7 +847,7 @@ function fitLines(root) {
     box.style.setProperty('--fs', '30px'); box.classList.add('measure');
     const widest = (b) => { let m = 0; b.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { m = Math.max(m, t.offsetWidth); });
       if (!m) b.querySelectorAll('.lt').forEach((t) => { m = Math.max(m, t.offsetWidth); }); return m; };
-    box.querySelectorAll('.lt').forEach((t) => { t.style.fontSize = ''; t.style.width = ''; t.style.transform = ''; });
+    box.querySelectorAll('.lt').forEach((t) => { t.style.fontSize = ''; t.style.width = ''; t.style.transform = ''; t.style.textAlignLast = ''; t.style.textAlign = ''; });
     let mx = widest(box);
     const ws = []; box.querySelectorAll('.ln:not(.c) .lt').forEach((t) => ws.push([t, t.offsetWidth]));
     box.classList.remove('measure');
@@ -870,6 +870,7 @@ function fitLines(root) {
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
       const lw = t.parentNode.clientWidth, nat = nw * fs / 30; if (!lw || !nat) continue;
+      if (lw / nat > 1.16) { t.style.textAlign = t.style.textAlignLast = 'center'; continue; }   // سطر قصير (آخر السورة): كلمات متراصة في وسط السطر بلا فراغات
       const sc = Math.max(0.74, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
       t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
     }
