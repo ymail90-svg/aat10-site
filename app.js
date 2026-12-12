@@ -1445,7 +1445,7 @@ function render() {
   $('tSura').textContent = 'سورة ' + B.suras[s - 1].name; $('hSura').textContent = B.suras[s - 1].name + ' ▾';
   $('tSub').textContent = 'صفحة ' + ar(st.page) + ' · الجزء ' + ar(B.juzByPage[st.page - 1]);
   $('tRw').textContent = RWV.n;
-  $('pnum').value = ar(st.page); if (window.__stopTab) { const T = window.__stopTab, pn = document.querySelector('#page .pnum'); T.hidden = st.mode !== 'show'; if (pn) { pn.classList.add('withStop'); pn.append(T); T.classList.add('inPn'); } else { document.body.append(T); T.classList.remove('inPn'); } }
+  $('pnum').value = ar(st.page); if (window.__stopTab) { const T = window.__stopTab, bg = $('bBg'); T.hidden = st.mode !== 'show'; if (bg) { if (T.previousElementSibling !== bg) bg.after(T); T.classList.add('inBar'); T.classList.remove('inPn'); } else { document.body.append(T); T.classList.remove('inBar'); } }   // علامة الموقف ثابتة في الشريط بجوار تغيير الألوان
   const usul = RWV.plain ? '' : RWV.mushaf === 'base' ? (B.usul[st.page] ? '<button class="usb" id="usb">أصول الصفحة</button>' : '') : (M.usul && M.usul.length ? '<button class="usb" id="qusb">' + esc(M.usulTitle || 'تعريف المصحف') + '</button>' : '');
   const foot = RWV.plain ? 'المرجع: مشروع تنزيل' : RWV.mushaf === 'base' ? 'المرجع: مشروع تنزيل ومصحف الراجح' : M.foot || '';
   $('below').innerHTML = usul + '<div class="ft"><span>' + esc(foot) + '</span><span class="dr">مسودة — تحتاج اعتماد المراجع</span></div>';
