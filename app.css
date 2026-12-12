@@ -874,7 +874,8 @@ body.bg-night .grp.mhs h3{color:#e3a1ab}body.bg-night .grp.mhs h3 svg{stroke:#e3
 #pop .grp.mhs{background:#f6f9fb;color:#1b2f38;border-radius:18px;padding:10px 0;margin:10px 0}#pop .grp.mhs .mt{color:#5b6f78}body.bg-night #pop .grp.mhs{background:#1d2a31;color:#e3edf2}
 /* إطار الصفحة يملأ الشاشة، والصفحة القصيرة في وسطه، وما تحت الصفحة داخل الإطار */
 #pages > .pg.short{display:flex;flex-direction:column}
-#pages > .pg.short > #page{flex:1;display:flex;flex-direction:column;justify-content:center}
+#pages > .pg.short > #page{flex:1;display:flex;flex-direction:column}
+#pages > .pg.short > #page > .lines{margin-block:auto}   /* رأس الصفحة في أعلاها، والنص في وسط الإطار، ورقم الصفحة تحته */
 #pages > .pg > #below{margin:4px 0 2px;background:transparent}
 /* علامة الموقف أفقية، ولا تعلو النوافذ المنبثقة */
 #stopTab,#stopTab.inPn{writing-mode:horizontal-tb;text-orientation:initial}
