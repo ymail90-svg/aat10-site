@@ -867,7 +867,8 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : 1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
+    let f1 = 1; if (st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : f1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
