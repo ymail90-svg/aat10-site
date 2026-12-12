@@ -872,3 +872,16 @@ body.zen.m-tj .tjc{display:none}body.zen.m-tj .pg{min-height:0}body.zen.m-tj #pa
 body.bg-night .grp.mhs h3{color:#e3a1ab}body.bg-night .grp.mhs h3 svg{stroke:#e3a1ab}body.bg-night .grp.mhs .rmz{color:#ff6b6b!important}
 .grp.mhs .mhr{margin:2px 14px 6px}
 #pop .grp.mhs{background:#f6f9fb;color:#1b2f38;border-radius:18px;padding:10px 0;margin:10px 0}#pop .grp.mhs .mt{color:#5b6f78}body.bg-night #pop .grp.mhs{background:#1d2a31;color:#e3edf2}
+/* إطار الصفحة يملأ الشاشة، والصفحة القصيرة في وسطه، وما تحت الصفحة داخل الإطار */
+#pages > .pg.short{display:flex;flex-direction:column}
+#pages > .pg.short > #page{flex:1;display:flex;flex-direction:column}
+#pages > .pg.short > #page > .lines{margin-block:auto}   /* رأس الصفحة في أعلاها، والنص في وسط الإطار، ورقم الصفحة تحته */
+#pages > .pg > #below{margin:4px 0 2px;background:transparent}
+/* علامة الموقف أفقية، ولا تعلو النوافذ المنبثقة */
+#stopTab,#stopTab.inPn{writing-mode:horizontal-tb;text-orientation:initial}
+#stopTab.inPn{padding:4px 12px;min-width:0;border-radius:10px}
+#stopTab:not(.inPn){z-index:18;padding:8px 12px;border-radius:0 12px 12px 0}
+#pages > .pg{margin-bottom:0}
+/* علامة الموقف تبقى في الصفحة ولا تظهر فوق النوافذ المنبثقة */
+#stopTab.inPn{position:relative;z-index:0}
+body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show) #stopTab{visibility:hidden}
