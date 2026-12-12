@@ -17,8 +17,8 @@
 102640
 ],
 "app.js": [
-"cbeb870086a1",
-426478
+"b8d0e94bc9a1",
+427792
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -261,7 +261,7 @@
 1314334
 ],
 "data/ver.json": [
-"17ede41ad007",
+"d31197e71406",
 2385
 ],
 "encyclopedia/index.html": [
@@ -337,7 +337,7 @@
 261785
 ],
 "index.html": [
-"b746865b7f0e",
+"0165f8697e99",
 9235
 ],
 "jaafar-sample.js": [
@@ -347,6 +347,10 @@
 "manifest.webmanifest": [
 "b3f8dd208875",
 533
+],
+"privacy.html": [
+"0a8bbe8ef82d",
+4200
 ],
 "studio/index.html": [
 "7f8ac3ed104b",

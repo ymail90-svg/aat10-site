@@ -821,6 +821,26 @@ function pageHafsLines(p, L) {
 }
 // وزن الصفحة كالمطبوع: حجم واحد للخط يجعل أطول سطر يملأ عرض الصفحة، و١٥ سطرًا متساوية الارتفاع
 const FIT_REF = {};
+// مرجع ثابت لعرض السطر (بخط ٣٠px) لكل مصحف وخط وتخطيط: يُقاس مرة واحدة من صفحة كاملة (٣) ثم يُستعمل لكل الصفحات
+const MREF = {};
+function mushafRef(box, widest) {
+  if (!box.closest('#page, #pages')) return 0;
+  const ck = (RWV.mushaf || RWV.id) + '|' + SET.font + '|' + SET.layout;
+  if (ck in MREF) return MREF[ck];
+  const all = [];
+  try {
+    const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
+    box.parentNode.appendChild(tmp);
+    for (const pn of [3, 77, 151, 249, 333, 418, 502, 577]) {   // عيّنة من أنحاء المصحف
+      tmp.innerHTML = pageHTML(pn); const b2 = tmp.querySelector('.lines'); if (!b2) continue;
+      b2.style.setProperty('--fs', '30px'); b2.classList.add('measure');
+      b2.querySelectorAll('.ln:not(.c) .lt').forEach((t) => { if (t.offsetWidth) all.push(t.offsetWidth); });
+    }
+    tmp.remove();
+  } catch (e) {}
+  all.sort((a, b) => a - b);
+  return (MREF[ck] = all.length >= 40 ? all[Math.floor(all.length * 0.5)] : 0);
+}
 function fitLines(root) {
   (root || document).querySelectorAll('.lines').forEach((box) => {
     const W = box.clientWidth; if (!W) return;
@@ -834,7 +854,7 @@ function fitLines(root) {
     // الكلمات المتباعدة: يُحسب الخط من أكثر الأسطر (لا من أطولها وحده)، ثم يُكبَّر السطر القصير قليلًا ويُصغَّر الطويل قليلًا ليملأ العرض
     if (ws.length >= 4 && !box.classList.contains('open2') && !box.classList.contains('sampleText') && !box.classList.contains('qcf')) { // خط المجمع: أسطره مصممة لتملأ العرض
       const sw = ws.map((x) => x[1]).filter(Boolean).sort((a, b) => a - b), base = Math.max(sw[Math.floor(sw.length * 0.8)] || mx, mx * 0.9);
-      if (st.page !== 1) mx = base;
+      if (st.page !== 1) mx = mushafRef(box, widest) || base;   // حجم خط واحد للمصحف كله: الأسطر في مواضعها نفسها في كل صفحة
       box._tight = ws;   // يُضبط عرض كل سطر بعد تحديد الخط (تحت)
     } else box._tight = null;
     // صفحة الفاتحة بحجم خط صفحة البقرة الأولى نفسه (لا تُكبَّر لقصر أسطرها)
@@ -850,7 +870,7 @@ function fitLines(root) {
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
       const lw = t.parentNode.clientWidth, nat = nw * fs / 30; if (!lw || !nat) continue;
-      const sc = Math.max(0.8, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
+      const sc = Math.max(0.74, Math.min(1.16, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
       t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
     }
   });
