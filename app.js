@@ -460,7 +460,9 @@ function ayahSheet(k, stopsOnly) {
 // زر «موقف» ظاهر دائمًا أسفل الصفحة: يُلمس ثم تُلمس الآية (أي كلمة منها أو رقمها) فيُختار نوع الموقف
 let STOPPICK = false;
 const stopTab = document.createElement('button'); stopTab.id = 'stopTab'; stopTab.type = 'button'; stopTab.setAttribute('aria-label', 'حفظ موقف: المس الزر ثم الآية'); stopTab.textContent = 'موقف'; document.body.append(stopTab); window.__stopTab = stopTab; // يُحتفظ بالمرجع لأن الزر يُنقل داخل الصفحة وتُعاد كتابتها
-stopTab.onclick = (e) => { e.stopPropagation(); STOPPICK = !STOPPICK; document.body.classList.toggle('stopPick', STOPPICK); stopTab.textContent = STOPPICK ? 'المس الآية' : 'موقف'; if (STOPPICK) toast('المس الآية التي تريد الموقف عندها', 2500); };
+function stopPickSet(on) { STOPPICK = on; document.body.classList.toggle('stopPick', on); stopTab.textContent = on ? 'المس الآية' : 'موقف'; if (on) toast('المس الآية التي تريد الموقف عندها', 2500); }
+// الزر الأحمر: قائمة المواقف المحفوظة للرجوع إليها، ومنها «حفظ موقف جديد»
+stopTab.onclick = (e) => { e.stopPropagation(); if (STOPPICK) return stopPickSet(false); openSheet(head('المواقف') + stopsHTML() + '<button class="btn stpbtn" data-newstop>حفظ موقف جديد</button>'); };
 function ayahAtPoint(e) {
   const el = e.target.closest && e.target.closest('#page [data-stop], #page [data-k]'); if (el) return el.dataset.stop || el.dataset.k;
   if (!e.target.closest || !e.target.closest('#page')) return null;
@@ -485,6 +487,7 @@ $('sheet').addEventListener('click', (e) => {
   const ss = t.closest('[data-setstop]'); if (ss) { const [id, k] = ss.dataset.setstop.split('|'); STOPS[id] = { k, rw: RWV.id, p: st.page, t: Date.now() }; LS.set('stops', STOPS); closeSheet(); toast('حُفظ موقف «' + sName(id) + '»'); return render(); }
   const ds = t.closest('[data-delstop]'); if (ds) { delete STOPS[ds.dataset.delstop]; LS.set('stops', STOPS); closeSheet(); toast('أُزيل الموقف'); return render(); }
   const gs = t.closest('[data-gostop]'); if (gs) return goStop(gs.dataset.gostop);
+  if (t.closest('[data-newstop]')) { closeSheet(); return stopPickSet(true); }
 });
 // حذف الموقف بسحبه إلى اليسار في قائمة المواقف
 (() => { let row = null, x0 = 0, y0 = 0, dx = 0, lock = 0;
