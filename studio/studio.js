@@ -30,7 +30,7 @@ async function req(path, opt = {}) {
 async function signIn(body, grant) {
   session = null;
   const s = await req('/auth/v1/token?grant_type=' + grant, { method: 'POST', body: JSON.stringify(body) });
-  session = s; try { sessionStorage.setItem('q10.studio.rt', s.refresh_token); } catch {}
+  session = s; try { sessionStorage.setItem('q10.studio.rt', s.refresh_token); if (localStorage.getItem('q10.admin.session.v1')) localStorage.setItem('q10.admin.session.v1', JSON.stringify({ refresh_token: s.refresh_token })); } catch {}
   setTimeout(() => signIn({ refresh_token: session.refresh_token }, 'refresh_token').catch(() => {}), Math.max(60, (s.expires_in || 3600) - 120) * 1000);
 }
 const rpc = (fn, args) => req('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) });
@@ -47,7 +47,7 @@ async function enter() {
   $('login').hidden = true; $('app').hidden = false;
   await setup();
 }
-$('signin').onclick = async () => {
+if ($('signin')) $('signin').onclick = async () => {
   $('loginMsg').textContent = '…';
   try { await signIn({ email: $('email').value.trim(), password: $('password').value }, 'password'); await enter(); }
   catch (e) { if (!navigator.onLine || /fetch/i.test(e.message)) { try { if (await offlineEnter()) return; } catch {} } $('loginMsg').textContent = 'تعذّر الدخول: ' + e.message; }
@@ -61,7 +61,7 @@ async function offlineEnter() {
   $('login').hidden = true; $('app').hidden = false; await setup(); return true;
 }
 (async () => {
-  try { const rt = sessionStorage.getItem('q10.studio.rt'); if (rt) { await signIn({ refresh_token: rt }, 'refresh_token'); await enter(); return; } } catch { session = null; }
+  try { let rt = sessionStorage.getItem('q10.studio.rt'); if (!rt) { try { rt = JSON.parse(localStorage.getItem('q10.admin.session.v1') || 'null')?.refresh_token || null; } catch {} } if (rt) { await signIn({ refresh_token: rt }, 'refresh_token'); await enter(); return; } } catch { session = null; }
   if (!navigator.onLine) try { await offlineEnter(); } catch {}
 })();
 
