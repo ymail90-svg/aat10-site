@@ -898,3 +898,83 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 #pop :not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg,.grp)):not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg,.grp) *),#sheet .pv :not(:is(.vj,.shr.me,.shb,.btn,button,.tag)):not(:is(.vj,.shr.me,.shb,.btn,button,.tag) *){color:#f6ecd2}
 
 #pop .grp.mhs{color:#1b1b1b}#pop .grp.mhs :not(.shb):not(.shb *):not(svg):not(svg *){color:#1b1b1b}
+
+.stRw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-4px 0 4px}
+.stR{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid rgba(160,215,245,.3);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font:600 16px system-ui,Tahoma,sans-serif}
+.stR small,.stRw>small{font-size:12px;color:#e6f4f9;font-weight:500}
+.stR[aria-checked=true]{border-color:#9fe6ff;background:rgba(255,255,255,.14)}
+.stR[aria-disabled=true]{opacity:.6}
+.stO[data-q=ten]{opacity:.8}
+html.q10-off-gw_hafs #start .stO[data-q=hafs],html.q10-off-gw_solo #start .stO[data-q=solo],html.q10-off-gw_jam #start .stO[data-q=ashr],html.q10-off-gw_ten #start .stO[data-q=ten]{display:none}
+body.solo.unrev::after{content:'مسودة: قيد التحقق، غير معتمد';position:fixed;bottom:calc(env(safe-area-inset-bottom) + 70px);left:10px;z-index:50;padding:4px 10px;border-radius:10px;background:#7a2b1d;color:#fff;font:600 12px system-ui,Tahoma,sans-serif;pointer-events:none}
+.stRw[hidden]{display:none}
+.stI{grid-column:1/-1;margin:8px 4px 0;font:700 14px system-ui,Tahoma,sans-serif;color:#efd18b}
+
+/* Q10-GATEWAY-CAROUSEL v1 — start screen only */
+#start{overflow-x:hidden;align-items:safe center;isolation:isolate}
+#start .stIn{width:min(440px,92vw);box-sizing:border-box;gap:0;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 16px)}
+#start .stBook{width:min(155px,42vw)}
+#start h1{margin:5px 0 15px;font-size:clamp(23px,6.6vw,32px)}
+#start .stL{margin:0 4px 7px;color:#efd18b}
+#start .stSel{margin-bottom:14px;border-radius:20px}
+#start .stSel select{min-height:44px}
+#start .stOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+#start .stO{min-width:0;min-height:66px;justify-content:center;text-align:center;font-size:clamp(14px,4vw,18px);padding:12px 8px;position:relative;border-radius:16px;background:linear-gradient(155deg,#83c9f32b,#ffffff08)}
+#start .stO[data-q=hafs]{grid-column:1/-1;min-height:59px}
+#start .stO::after{position:absolute;inset-inline-end:7px;top:7px;width:16px;height:16px;border-width:1px;opacity:.65}
+#start .stO[aria-checked=true],#start .stR[aria-checked=true]{border-color:#efd18b;box-shadow:0 0 0 1px #efd18b55,0 0 12px #8edfff33;background:linear-gradient(145deg,#398abb70,#174b76aa)}
+#start .stRw{display:block;grid-column:1/-1;min-width:0;margin:0;padding:10px 0;border:1px solid #80cde85c;border-radius:18px;background:linear-gradient(150deg,#6dbbdf21,#082c5655);overflow:hidden}
+#start .stRw[hidden],html.q10-off-gw_solo #start .stRw{display:none!important}
+#start .stRwTitle{text-align:center;font-weight:750;font-size:17px;color:#efd18b;margin:0 0 8px}
+#start .stRailWrap{position:relative;min-width:0}
+#start .stRail{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:3px 22% 8px;scroll-padding-inline:22%;direction:rtl}
+#start .stRail::-webkit-scrollbar{display:none}
+#start .stR{flex:0 0 72%;min-width:0;box-sizing:border-box;scroll-snap-align:center;min-height:99px;align-items:center;justify-content:center;text-align:center;border-radius:16px;background:linear-gradient(145deg,#3d83ab75,#123c68b0);padding:9px 7px;gap:4px}
+#start .stR b{font-size:clamp(24px,7vw,34px);line-height:1.2}
+#start .stR .stImam{color:#efd18b;font-size:13px}
+#start .stR[aria-disabled=true]{opacity:.68}
+#start .stR:focus-visible,#start button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#start .stNav{display:flex;align-items:center;justify-content:center;gap:14px;padding:1px 9px}
+#start .stNav button{border:1px solid #a0d7f54d;background:#ffffff12;color:#fff;border-radius:12px;min-width:44px;min-height:36px;font-size:22px}
+#start .stHint{font:500 12px system-ui,Tahoma,sans-serif;color:#d8f0fa;text-align:center}
+#start .stGo{min-height:54px;border-radius:17px;background:linear-gradient(160deg,#b8ebfb,#82d6f5)}
+@media(max-height:740px){#start .stBook{width:105px}#start h1{margin:2px 0 9px}#start .stIn{padding-top:8px}#start .stR{min-height:82px}#start .stO{min-height:55px}#start .stSel{margin-bottom:9px}}
+@media(prefers-reduced-motion:reduce){#start *{scroll-behavior:auto!important;transition:none!important}}
+#start .stRail{padding-inline:14%;scroll-padding-inline:14%}
+#start .stRail{padding-inline:0;scroll-padding-inline:0}
+#start .stRail::before,#start .stRail::after{content:'';flex:0 0 max(0px,calc(14% - 9px));pointer-events:none}
+
+/* Q10-HAFS-METEOR v3 — only the Hafs card, no layout changes. */
+@property --q10-hafs-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes q10-hafs-meteor { to { --q10-hafs-angle: 360deg; } }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  #start .stO[data-q=hafs]::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 2px;
+    pointer-events: none;
+    background: conic-gradient(from var(--q10-hafs-angle, 0deg),
+      transparent 0deg 282deg, #c9a24a18 300deg,
+      #c9a24a88 325deg, #ffe6a8 348deg, #fff9e8 357deg,
+      transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: q10-hafs-meteor 5s linear infinite;
+  }
+  #start[hidden] .stO[data-q=hafs]::before,
+  #start.out .stO[data-q=hafs]::before { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    #start .stO[data-q=hafs]::before { animation: none; background: #c9a24a; }
+  }
+}
+
+/* خط مصحف البزي لكل الروايات ذات خط حفص (طلب المالك 2026-12-13) */
+body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #pages,body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #sheet .res,body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #pop h2{--qf:bazzi,HafsV22,AM,serif}

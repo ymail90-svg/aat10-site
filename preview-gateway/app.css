@@ -975,3 +975,6 @@ body.solo.unrev::after{content:'مسودة: قيد التحقق، غير معت�
     #start .stO[data-q=hafs]::before { animation: none; background: #c9a24a; }
   }
 }
+
+/* خط مصحف البزي لكل الروايات ذات خط حفص (طلب المالك 2026-12-13) */
+body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #pages,body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #sheet .res,body:not([data-reader=hafs]):not([data-reader=ashr]):not([data-reader=qunbul]):not([data-reader=susi]) #pop h2{--qf:bazzi,HafsV22,AM,serif}
