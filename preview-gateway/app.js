@@ -2522,13 +2522,14 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
 })();
 function setQir(on) {
   if (SOLO) { SOLO = null; LS.set('solo', null); soloUI(); }
-  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'القراءات'; try { uiTr($('modes')); } catch (e) {} $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'الدخول إلى مصحف القراءات العشر');
+  QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'البوابة'; try { uiTr($('modes')); } catch (e) {} $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'العودة إلى بوابة المصاحف');
   if (!on && RWV && RWV.id !== 'hafs') return openRw('hafs');
   if (B) render();
   if (on) toast('مصحف القراءات العشر: اختر الرواية من الأعلى');
 }
 document.body.classList.toggle('hafsOnly', !QIR);
-$('bQir').onclick = () => (SOLO ? stShow() : setQir(!QIR));
+$('bQir').onclick = () => (SOLO || !QIR ? stShow() : setQir(false)); // حفص مستقل: الزر يعود إلى البوابة
+if (!QIR && !SOLO) { $('bQir').textContent = 'البوابة'; $('bQir').setAttribute('aria-label', 'العودة إلى بوابة المصاحف'); }
 if (QIR) { $('bQir').textContent = 'حفص'; $('bQir').setAttribute('aria-label', 'العودة إلى مصحف حفص فقط'); }
 window.__app = { st, go, setMode, openRw };
 
