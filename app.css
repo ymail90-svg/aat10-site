@@ -890,3 +890,6 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 #modes #stopTab.inBar,#stopTab.inBar{background:linear-gradient(180deg,#d64535,#a8281b)!important;color:#fff!important;border:0!important;font-weight:700}
 /* أوجه القراءة على خلفية المذكرة الزرقاء: كتابة بيضاء فضية لامعة (البطاقة البيضاء «روايتك» كما هي) */
 #sheet .shr:not(.me),#sheet .shr:not(.me) b,#pop .shr:not(.me),#pop .shr:not(.me) b{color:#fff}
+/* النصوص الخافتة على خلفية المذكرة الزرقاء: فاتحة واضحة، وتبقى داكنة داخل البطاقات الفاتحة */
+#pop{--mu:#e3eff6}#pop .note{color:#e3eff6}
+#pop :is(.vj,.vc,.shr.me,.btn,.pfoot span,.mhs){--mu:#5b6b77}
