@@ -8,7 +8,9 @@ const ar = (n) => String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MARK = /^[ۖ-ۜ۞۩]+$/u, QM = /^[ۖ-ۭ۞۩]+$/u;
 const sourceScript = id => ['susi', 'bazzi', 'qunbul'].includes(id);
-const qd = (t) => { if (sourceScript(RWV?.id)) return t; t = t.replace(/ے/g, 'ى').replace(/ٞ/g, 'ࣱ').replace(/ٗ(?=[\u06D6-\u06ED]*$)/g, 'ࣰ').replace(/ٖ(?=[\u06D6-\u06ED]*$)/g, 'ࣲ'); return (typeof SET !== 'undefined' && SET.openTan && SET.font !== 'sys') ? v22T(t) : t.replace(/ࣰ/g, 'ً').replace(/ࣱ/g, 'ٌ').replace(/ࣲ/g, 'ٍ'); };
+// خطوط الرواة (البزي، قنبل، السوسي): التنوين المفتوح بالرموز القديمة نفسها في الخط؛ رموز U+08F0–08F2 تكسر الاتصال وتراكب الحركات على iOS
+const srcTan = (t) => t.replace(/\u08F0/g, '\u0657').replace(/\u08F1/g, '\u065E').replace(/\u08F2/g, '\u0656');
+const qd = (t) => { if (sourceScript(RWV?.id)) return srcTan(t); t = t.replace(/ے/g, 'ى').replace(/ٞ/g, 'ࣱ').replace(/ٗ(?=[\u06D6-\u06ED]*$)/g, 'ࣰ').replace(/ٖ(?=[\u06D6-\u06ED]*$)/g, 'ࣲ'); return (typeof SET !== 'undefined' && SET.openTan && SET.font !== 'sys') ? v22T(t) : t.replace(/ࣰ/g, 'ً').replace(/ࣱ/g, 'ٌ').replace(/ࣲ/g, 'ٍ'); };
 // خط المجمع V22 يرمّز التنوين المتتابع بـ ٗ ٞ ٖ (لا يدعم U+08F0-08F2 فيختفي التنوين)
 const v22T = (t) => (typeof SET !== 'undefined' && (SET.font === 'HafsV22' || (/^QCF/.test(SET.font) && !qcfOn())) ? t.replace(/\u08F0/g, '\u0657').replace(/\u08F1/g, '\u065E').replace(/\u08F2/g, '\u0656').replace(/\u06E3/g, '\u06DC') : t);   // السين الصغيرة تحت الصاد (ٱلْمُصَۣيْطِرُونَ): رمزها في خط المجمع V22 هو U+06DC
 const ayn = (a) => '<span class="nb">' + ar(a) + '</span>';
@@ -609,7 +611,7 @@ function mTok(tk, w, key, hidden) {
       tk = fixDag(tk);
       const ss = soloWs(M.ws[w]);
       const mm = !hidden && RWV.id === 'qalun' && M.im ? M.im[w] : null;
-      const body = hideWaslDot(sourceScript(RWV.id) ? esc(tk) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
+      const body = hideWaslDot(sourceScript(RWV.id) ? esc(srcTan(tk)) : dots(qd(QSILA.has(w) ? tk.replace(/مْ?([ۖ-ۜ]*)$/u, 'مُۥ$1') : tk), mm));
       const skW = (w, body) => (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w))) ? '<span class="skw">' + '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' + body + '</span>' : body;
       let html = (!hidden && ss ? '<span class="v' + (M.cls && M.cls[w] ? ' h' + M.cls[w] : '') + (isFocus(ss) ? '' : ' dim') + (approvedAll(M, ss) ? ' ok' : '') + '" data-q="1" data-w="' + w + '" data-k="' + key + '">' + (M.sk && M.sk[w] != null && !(RWV.id === 'khallad' && skL.has(w)) ? '<i class="sk' + (skL.has(w) ? ' skb' : '') + '" style="right:calc(' + M.sk[w] + '% - .25em)">س</i>' : '') + body + '</span>'
         : mm && mm[2] & 2 ? '<span class="tqc">' + body + '</span>' : !hidden && !STUDIO && QCOL.has(w) ? '<span class="qr" data-k="' + key + '">' + body + '</span>' : skW(w, body));
