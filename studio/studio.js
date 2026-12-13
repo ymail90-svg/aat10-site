@@ -16,7 +16,7 @@ const MUSHAFS = [
   ['yaqub', 'يعقوب', [['ruways', 'رويس'], ['rawh', 'روح']]],
   ['khalaf_al_ashir', 'خلف العاشر', [['ishaq', 'إسحاق'], ['idris', 'إدريس']]],
 ];
-let session = null, staff = null, owner = false, META = null, view = 0, dirHandle = null;
+let session = null, staff = null, owner = false, META = null, view = 0, dirHandle = null, PHONE = false;
 
 // ===== Supabase =====
 async function req(path, opt = {}) {
@@ -84,6 +84,8 @@ async function setup() {
   $('scope').onchange = refresh;
   $('showR1').onclick = () => { view = 0; refresh(); }; $('showR2').onclick = () => { view = 1; refresh(); };
   dirHandle = await idbGet('dir').catch(() => null);
+  // الجوال: لا يدعم اختيار مجلد، فتُحفظ التسجيلات في ذاكرة المتصفح الدائمة على الجهاز بالترتيب نفسه (المصحف/الرواية)، مع نسخة في التنزيلات
+  if (!dirHandle && !window.showDirectoryPicker && navigator.storage?.getDirectory && window.FileSystemFileHandle?.prototype.createWritable) { try { dirHandle = await navigator.storage.getDirectory(); PHONE = true; navigator.storage.persist?.().catch(() => {}); } catch { dirHandle = null; } }
   try { const ps = await req('/rest/v1/audio_presets?select=name,params&reciter_id=eq.' + session.user.id); if (ps.length) { const m = JSON.parse(localStorage.getItem('q10.studio.presets') || '{}'); for (const x of ps) m[x.name] = x.params; localStorage.setItem('q10.studio.presets', JSON.stringify(m)); } } catch {}
   refresh(); loadProgress(); checkDraft();
 }
@@ -225,11 +227,12 @@ $('save').onclick = async () => {
       sha256: hash, recorded_at: new Date().toISOString(), status: 'saved', ...EDIT.meta(),
     };
     let where;
-    if (dirHandle && (await dirHandle.requestPermission({ mode: 'readwrite' })) === 'granted') {
+    if (dirHandle && (PHONE || (await dirHandle.requestPermission({ mode: 'readwrite' })) === 'granted')) {
       await writeFile(await subdir(dirHandle, [...rel, 'original']), base + '.wav', data);
       await writeFile(await subdir(dirHandle, [...rel, 'metadata']), base + '.json', JSON.stringify(meta, null, 1));
       await EDIT.writeExtra((parts) => subdir(dirHandle, [...rel, ...parts]), base, writeFile);
-      where = dirHandle.name + '/' + rel.join('/') + '/original/' + base + '.wav';
+      where = (PHONE ? 'ذاكرة الجوال' : dirHandle.name) + '/' + rel.join('/') + '/original/' + base + '.wav';
+      if (PHONE) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'audio/wav' })); a.download = base + '.wav'; a.click(); const b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([JSON.stringify(meta, null, 1)], { type: 'application/json' })); b.download = base + '.json'; b.click(); where += ' + نسخة في التنزيلات'; }
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'audio/wav' })); a.download = base + '.wav'; a.click();
       const b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([JSON.stringify(meta, null, 1)], { type: 'application/json' })); b.download = base + '.json'; b.click(); EDIT.downloadExtra(base);
