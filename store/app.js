@@ -526,7 +526,7 @@ const isFocus = (ids) => { const f = RWV.focus; return !f || ids.some((i) => f.s
 function markedWord(tk, html = esc(tk)) {
   if (QGW != null) return esc(QGW);
   if (!/[آ۟۠ۥۦࣰࣱࣲ۬]/u.test(tk)) return html;
-  return '<span class="quran-marks">' + html + '</span>';
+  return '<span class="quran-marks' + (/\u06EC/.test(tk) ? ' qm-dot' : '') + '">' + html + '</span>';   // ۬ يرسمه خط حفص دائرة سوداء كبيرة
 }
 function dots(tk, mm) {
   if (QGW != null) return esc(QGW);
