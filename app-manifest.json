@@ -5,11 +5,11 @@
 307358
 ],
 "admin/admin.js": [
-"6881039fd5c4",
-10756
+"e22545196cc4",
+11048
 ],
 "admin/index.html": [
-"ec3c60da9619",
+"e92d8d1f43db",
 5028
 ],
 "app.css": [
@@ -285,8 +285,8 @@
 2242
 ],
 "feature-flags.js": [
-"e0663cfb8c1d",
-2479
+"3fa42f477829",
+2634
 ],
 "fonts/Amiri-Regular.ttf": [
 "a5f4fe8279d5",
@@ -337,7 +337,7 @@
 261785
 ],
 "index.html": [
-"a1a700d5abd7",
+"09f8b064e680",
 9853
 ],
 "jaafar-sample.js": [
@@ -353,8 +353,8 @@
 4295
 ],
 "studio/index.html": [
-"7f8ac3ed104b",
-7826
+"031abc8dab5d",
+7773
 ],
 "studio/meta.json": [
 "22ab89d6f22c",
@@ -381,11 +381,11 @@
 3358
 ],
 "studio/studio.js": [
-"8afc409c6e40",
-23811
+"ae92ba12b41f",
+24100
 ],
 "studio/sw.js": [
-"62321e8b2224",
+"0129cae262d4",
 1522
 ]
 }
