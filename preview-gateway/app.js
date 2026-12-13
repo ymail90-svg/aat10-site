@@ -25,14 +25,14 @@ let QIR = LS.get('qir', false); // false: مصحف حفص فقط، true: مصح�
 // المصحف المنفرد: رواية واحدة بنصها وخطها وحدها، بلا قراءات أخرى ولا أدوات مقارنة
 let SOLO = LS.get('solo', null);
 const soloX = () => !!SOLO && SOLO !== 'hafs';
-// المصاحف المنفردة: نافع بروايتين منفصلتين، وابن كثير مصحفان كاملان منفصلان، وبقية الأئمة مصحف واحد يجمع الراويين بفرشهما
-// [المعرّف، الاسم، الإمام، رواية النص، أسماء الرواة الذين يظهر فرشهم]؛ null: لا نص مستقل بعد
-const SOLOS = [['qalun', 'قالون', 'نافع', 'qalun', ['قالون']], ['warsh', 'ورش', 'نافع', 'warsh', ['ورش']], ['bazzi', 'البزي', 'ابن كثير', 'bazzi', ['البزي']], ['qunbul', 'قنبل', 'ابن كثير', 'qunbul', ['قنبل']], ['abuamr', 'الدوري والسوسي', 'أبو عمرو', 'duri-abuamr', ['الدوري', 'السوسي', 'أبو عمرو']], ['ibnamir', 'هشام وابن ذكوان', 'ابن عامر', 'hisham', ['هشام', 'ابن ذكوان', 'ابن عامر']], ['asim', 'شعبة', 'عاصم', 'shuba', ['شعبة']], ['hamza', 'خلف وخلاد', 'حمزة', 'khalaf-hamza', ['خلف', 'خلاد', 'حمزة']], ['kisai', 'أبو الحارث والدوري', 'الكسائي', 'abulharith', ['أبو الحارث', 'الدوري', 'الكسائي']], ['abujaafar', 'ابن وردان وابن جماز', 'أبو جعفر', null, []], ['yaqub', 'رويس وروح', 'يعقوب', null, []], ['khalaf10', 'إسحاق وإدريس', 'خلف العاشر', null, []]];
-const soloE = (id) => SOLOS.find((e) => e[0] === id);
-const soloRid = () => { const e = soloE(SOLO); return e ? e[3] : SOLO; };
-const soloWs = (ss) => { const e = SOLO && soloE(SOLO); if (!ss || !e) return ss; const f = ss.filter((i) => e[4].some((n) => (M.sites[i].r || '').includes(n))); return f.length ? f : undefined; };
-const soloOk = (e) => { const r = e && e[3] && RWS.get(e[3]); return !!r && r.status === 'ready' && (r.solo === true || !!window.Q10_PREVIEW); };
-function soloUI() { const r = SOLO && RWS.get(soloRid()); document.body.classList.toggle('solo', !!SOLO); document.body.classList.toggle('unrev', !!r && r.solo !== true); if (SOLO) { $('bQir').textContent = 'البوابة'; $('bQir').setAttribute('aria-label', 'العودة إلى بوابة المصاحف'); } }
+// المصاحف المنفردة: لكل راوٍ مصحفه بنصه، ومن لا نص مستقلًا له يُفتح على نص إمامه بفرشه هو؛ والإتاحة من لوحة الإدارة (rw_<id>)
+const SOLO_NOTEXT = (r) => (r.mushaf === 'sila' && r.id !== 'qalun') || r.mushaf === 'yaqub' || r.mushaf === 'khalaf10';
+const soloE = (id) => { const r = id && RWS.get(id); return r && r.q ? r : null; };
+const soloRid = () => SOLO;
+const soloWs = (ss) => { const r = SOLO && soloE(SOLO); if (!ss || !r) return ss; const n = r.focus || [r.n]; const f = ss.filter((i) => n.some((x) => (M.sites[i].r || '').includes(x))); return f.length ? f : undefined; };
+const rwOn = (id) => !!(window.Q10Features && window.Q10Features.on && window.Q10Features.on('rw_' + id));
+const soloOk = (r) => !!r && r.status === 'ready' && !SOLO_NOTEXT(r) && (r.solo === true || rwOn(r.id) || !!window.Q10_PREVIEW);
+function soloUI() { const r = soloE(SOLO); document.body.classList.toggle('solo', !!SOLO); document.body.classList.toggle('unrev', !!r && r.solo !== true && !rwOn(r.id)); if (SOLO) { $('bQir').textContent = 'البوابة'; $('bQir').setAttribute('aria-label', 'العودة إلى بوابة المصاحف'); } }
 function openSolo(id) { SOLO = id; LS.set('solo', id); QIR = false; LS.set('qir', false); document.body.classList.add('hafsOnly'); soloUI(); return openRw(soloRid()); }
 let skL = new Set(); let REG, B, M = null, RWV = null; // السجل، بيانات حفص، المصحف الحالي، الرواية الحالية
 const RWS = new Map(); // id -> {q, ...}
@@ -1892,10 +1892,10 @@ let STQ = 'hafs';
 function stText() { const l = $('stLang').value, i = l === 'en' ? 1 : l === 'ru' ? 2 : 0; document.querySelectorAll('#start [data-st]').forEach((e) => { e.textContent = STT[e.dataset.st][i]; }); $('start').querySelector('.stIn').dir = i ? 'ltr' : 'rtl'; }
 function stLi() { const l = $('stLang').value; return l === 'en' ? 1 : l === 'ru' ? 2 : 0; }
 // قائمة الروايات: لا تُفتح رواية منفردة إلا إذا اعتُمدت (solo: true في سجل الروايات بعد التحقق من رسمها وضبطها)
-function stRwList() { const i = stLi(); let h = ''; for (const e of SOLOS) { const r = e[3] && RWS.get(e[3]), ok = soloOk(e), tag = !e[3] ? STT.own[i] : r && r.solo === true ? '' : STT.rev[i]; h += '<button class="stR" data-rw="' + e[0] + '"' + (ok ? '' : ' aria-disabled="true"') + '><b>' + esc(e[1]) + '</b><small>' + esc(e[2]) + (tag ? ' · ' + tag : '') + '</small></button>'; } $('stRw').innerHTML = h || '<small>' + STT.soon[i] + '</small>'; }
+function stRwList() { const i = stLi(); let h = '', q0 = null; for (const r of RWS.values()) { if (!r.q) continue; if (r.q !== q0) { q0 = r.q; h += '<div class="stI">' + esc(r.q) + '</div>'; } const ok = soloOk(r), tag = SOLO_NOTEXT(r) ? STT.own[i] : ok && !window.Q10_PREVIEW ? '' : STT.rev[i]; h += '<button class="stR" data-rw="' + esc(r.id) + '"' + (ok ? '' : ' aria-disabled="true"') + (r.id === STRW ? ' aria-checked="true"' : '') + '><b>' + esc(r.n) + '</b>' + (tag ? '<small>' + tag + '</small>' : '') + '</button>'; } $('stRw').innerHTML = h || '<small>' + STT.soon[i] + '</small>'; }
 function stPick(q) { if (q === 'solo' && STQ === 'solo' && !$('stRw').hidden) { $('stRw').hidden = true; return; } STQ = q; document.querySelectorAll('#start .stO').forEach((b) => b.setAttribute('aria-checked', b.dataset.q === q)); const w = $('stRw'); w.hidden = q !== 'solo'; if (q === 'solo') stRwList(); }
 $('start').addEventListener('click', (e) => { const w = $('stRw'); if (!w.hidden && !e.target.closest('.stR,.stO,#stGo,.stSel')) w.hidden = true; });
-$('stRw').onclick = (e) => { const b = e.target.closest('.stR'); if (!b) return; if (b.getAttribute('aria-disabled')) return toast(b.querySelector('small').textContent); STRW = b.dataset.rw; $('stRw').querySelectorAll('.stR').forEach((x) => x.setAttribute('aria-checked', x === b)); $('stGo').click(); };
+$('stRw').onclick = (e) => { const b = e.target.closest('.stR'); if (!b) return; if (b.getAttribute('aria-disabled')) return toast(b.querySelector('small').textContent); STRW = b.dataset.rw; $('stRw').querySelectorAll('.stR').forEach((x) => x.setAttribute('aria-checked', x === b)); $('stGo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 let STRW = null;
 function stShow() { const el = $('start'); $('stLang').value = SET.tlang || 'ar'; stPick(SOLO ? 'solo' : QIR && RWV && RWV.id !== 'hafs' ? 'ashr' : 'hafs'); stText(); el.hidden = false; el.classList.remove('out'); }
 $('stLang').onchange = stText;
@@ -2501,7 +2501,7 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     const hp = location.hash.match(/page=(\d+)/); if (hp) st.page = +hp[1];
     if (!(st.page >= 1 && st.page <= 604)) st.page = 1;
     const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { if (hr[1] !== 'hafs' && !QIR) { QIR = true; document.body.classList.remove('hafsOnly'); $('bQir').textContent = 'حفص'; } await openRw(hr[1]); return; }
-    if (SOLO && !QIR) { if (soloOk(soloE(SOLO))) { soloUI(); await openRw(soloRid()); return; } SOLO = null; LS.set('solo', null); }
+    if (SOLO && !QIR) { if (soloOk(soloE(SOLO))) { soloUI(); await openRw(SOLO); return; } SOLO = null; LS.set('solo', null); }
     render(); wake(); autoTheme(); dailyTip();
     { const last = Object.keys(STOPS).filter((id) => STOPS[id]).sort((x, y) => STOPS[y].t - STOPS[x].t)[0];
       if (last) { const e = $('toast'); e.innerHTML = 'موقف «' + sName(last) + '»: ' + stopLabel(STOPS[last]) + ' <button id="stopGo" class="stpgo">انتقل إليه</button>'; e.classList.add('show'); setTimeout(hideToast, 7000); $('stopGo').onclick = () => goStop(last); } }
