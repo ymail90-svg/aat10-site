@@ -893,3 +893,4 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 /* النصوص الخافتة على خلفية المذكرة الزرقاء: فاتحة واضحة، وتبقى داكنة داخل البطاقات الفاتحة */
 #pop{--mu:#e3eff6}#pop .note{color:#e3eff6}
 #pop :is(.vj,.vc,.shr.me,.btn,.pfoot span,.mhs){--mu:#5b6b77}
+#pop .pv .shw-w,#sheet .pv .shw-w{color:#f6ecd2}
