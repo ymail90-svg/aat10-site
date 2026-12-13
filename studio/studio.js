@@ -164,10 +164,11 @@ function drawWave() {
   if (audioEl || playPos) { g.fillStyle = '#b3261e'; g.fillRect(((audioEl ? audioEl.currentTime : playPos) * SR / 480) / per, 0, 2, H); }
 }
 $('wave').onclick = (e) => { if (!total) return; const r = e.target.getBoundingClientRect(), x = (r.right - e.clientX) / r.width; playPos = Math.max(0, Math.min(1, 1 - x)) * total / SR; if (audioEl) audioEl.currentTime = playPos; drawWave(); };
+window.addEventListener('error', (e) => status('خطأ: ' + e.message)); window.addEventListener('unhandledrejection', (e) => status('خطأ: ' + (e.reason?.message || e.reason)));
 $('rec').onclick = async () => {
   try {
     status('…');
-    if (!ctx) ctx = new AudioContext({ sampleRate: SR }); if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!node) await startMic();
+    if (!ctx) ctx = new AudioContext({ sampleRate: SR }); if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!node) await Promise.race([startMic(), new Promise((_, no) => setTimeout(() => no(new Error('لم يستجب الميكروفون خلال ١٠ ثوانٍ — افتح الاستوديو من Safari مباشرة واسمح بالميكروفون')), 10000))]);
     stopPlay(); if (total > 0 && !(recording && !paused)) marks.push(total);
     recording = true; paused = false; node.port.postMessage('on'); status('التسجيل جارٍ — ' + META.suras[cur().s - 1][0] + ' من الآية ' + ar(cur().a)); btns();
   } catch (e) { status('تعذّر فتح الميكروفون: ' + e.message); }
