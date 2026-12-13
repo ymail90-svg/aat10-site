@@ -1,0 +1,7 @@
+.stRw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-4px 0 4px}
+.stR{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid rgba(160,215,245,.3);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font:600 16px system-ui,Tahoma,sans-serif}
+.stR small,.stRw>small{font-size:12px;color:#e6f4f9;font-weight:500}
+.stR[aria-checked=true]{border-color:#9fe6ff;background:rgba(255,255,255,.14)}
+.stR[aria-disabled=true]{opacity:.6}
+.stO[data-q=ten]{opacity:.8}
+html.q10-off-gw_hafs #start .stO[data-q=hafs],html.q10-off-gw_solo #start .stO[data-q=solo],html.q10-off-gw_jam #start .stO[data-q=ashr],html.q10-off-gw_ten #start .stO[data-q=ten]{display:none}
