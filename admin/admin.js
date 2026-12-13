@@ -18,9 +18,9 @@ $('forgot').disabled=true;status('جارٍ إرسال رابط الاستعاد�
 try{await request('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});status('إن كان البريد مسجلًا فستصلك رسالة فيها رابط تعيين كلمة مرور جديدة. افتح الرابط من هذا الجهاز.')}
 catch(e){status(/rate|429/i.test(e.message)?'طلبات كثيرة؛ انتظر قليلًا ثم أعد المحاولة.':e.message)}finally{setTimeout(()=>{$('forgot').disabled=false},30000)}};
 var recoveryToken;
-function recoveryInit(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('access_token')&&!p.has('error'))return false;
+function recoveryInit(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('access_token')&&!p.has('error')&&!p.has('error_code'))return false;
 history.replaceState(null,'',location.pathname+location.search);
-if(p.has('error')){status('رابط الاستعادة غير صالح أو انتهت مدته؛ اطلب رابطًا جديدًا.');return false}
+if(p.has('error')||p.has('error_code')){status('رابط الاستعادة غير صالح أو انتهت مدته أو استُخدم من قبل. اطلب رابطًا جديدًا وافتح أحدث رسالة فقط، مرة واحدة.');return false}
 if(p.get('type')!=='recovery')return false;
 recoveryToken=p.get('access_token');$('login').hidden=true;$('reset').hidden=false;status('اكتب كلمة المرور الجديدة');return true}
 $('reset').onsubmit=async e=>{e.preventDefault();if(!recoveryToken)return;$('resetSave').disabled=true;
