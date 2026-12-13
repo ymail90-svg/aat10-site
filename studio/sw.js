@@ -1,5 +1,5 @@
 // الاستوديو يعمل دون اتصال بعد أول فتح: ملفاته ومكتبة التعرّف تُحفظ هنا، والنموذج تحفظه المكتبة نفسها في المتصفح
-const C = 'q10-studio-v4';
+const C = 'q10-studio-v5';
 const F = ['./', 'index.html', 'studio.css', 'studio.js', 'studio-dsp.js', 'studio-edit.js', 'studio-ai.js', 'rec-worklet.js', 'meta.json', '../data/m/base.json'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('q10-studio-') && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

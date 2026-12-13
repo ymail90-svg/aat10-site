@@ -130,7 +130,7 @@ function btns() {
 }
 async function startMic() {
   stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: SR } });
-  ctx = new AudioContext({ sampleRate: SR });
+  if (!ctx) ctx = new AudioContext({ sampleRate: SR });
   await ctx.audioWorklet.addModule('rec-worklet.js');
   const src = ctx.createMediaStreamSource(stream);
   node = new AudioWorkletNode(ctx, 'rec-tap', { channelCount: 1, channelCountMode: 'explicit' });
@@ -166,7 +166,8 @@ function drawWave() {
 $('wave').onclick = (e) => { if (!total) return; const r = e.target.getBoundingClientRect(), x = (r.right - e.clientX) / r.width; playPos = Math.max(0, Math.min(1, 1 - x)) * total / SR; if (audioEl) audioEl.currentTime = playPos; drawWave(); };
 $('rec').onclick = async () => {
   try {
-    if (!ctx) await startMic(); if (ctx.state === 'suspended') await ctx.resume();
+    status('…');
+    if (!ctx) ctx = new AudioContext({ sampleRate: SR }); if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (!node) await startMic();
     stopPlay(); if (total > 0 && !(recording && !paused)) marks.push(total);
     recording = true; paused = false; node.port.postMessage('on'); status('التسجيل جارٍ — ' + META.suras[cur().s - 1][0] + ' من الآية ' + ar(cur().a)); btns();
   } catch (e) { status('تعذّر فتح الميكروفون: ' + e.message); }
