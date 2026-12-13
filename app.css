@@ -977,9 +977,6 @@ body.solo.unrev::after{content:'مسودة: قيد التحقق، غير معت�
 }
 
 
-/* روايات خط حفص: الكلمات ذات علامات الإمالة والصلة بخط حفص نفسه لا بخط أميري (كان يشوّش الكلمة) */
-body.hafs-v22:not([data-reader=hafs]):not([data-reader=ashr]) #pages .quran-marks{font-family:HafsV22,AmiriQuran,AM,serif}
 /* شارة المسودة: شريط ثابت أسفل الشاشة لا يغطي النص */
 body.solo.unrev{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center;padding:5px 10px calc(5px + env(safe-area-inset-bottom));z-index:40}
-body.hafs-v22:not([data-reader=hafs]):not([data-reader=ashr]) #pages .quran-marks.qm-dot{font-family:AmiriQuran,AM,serif}
