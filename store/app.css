@@ -895,4 +895,6 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 #pop :is(.vj,.vc,.shr.me,.btn,.pfoot span,.mhs){--mu:#5b6b77}
 #pop .pv .shw-w,#sheet .pv .shw-w{color:#f6ecd2}
 /* كل نص على الخلفية الزرقاء داخل المذكرة: عاجي فاتح (البطاقات الفاتحة والأزرار تبقى كما هي) */
-#pop :not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg)):not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg) *),#sheet .pv :not(:is(.vj,.shr.me,.shb,.btn,button,.tag)):not(:is(.vj,.shr.me,.shb,.btn,button,.tag) *){color:#f6ecd2}
+#pop :not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg,.grp)):not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg,.grp) *),#sheet .pv :not(:is(.vj,.shr.me,.shb,.btn,button,.tag)):not(:is(.vj,.shr.me,.shb,.btn,button,.tag) *){color:#f6ecd2}
+
+#pop .grp.mhs{color:#1b1b1b}#pop .grp.mhs :not(.shb):not(.shb *):not(svg):not(svg *){color:#1b1b1b}
