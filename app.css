@@ -889,4 +889,4 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 #stopTab.inBar{position:static;writing-mode:horizontal-tb;padding:6px 14px;min-width:0;border-radius:14px;font-size:15px;box-shadow:0 2px 6px #0003;z-index:auto;visibility:visible!important;align-self:center}
 #modes #stopTab.inBar,#stopTab.inBar{background:linear-gradient(180deg,#d64535,#a8281b)!important;color:#fff!important;border:0!important;font-weight:700}
 /* أوجه القراءة على خلفية المذكرة الزرقاء: كتابة بيضاء فضية لامعة (البطاقة البيضاء «روايتك» كما هي) */
-#sheet .shr:not(.me),#sheet .shr:not(.me) b,#pop .shr:not(.me),#pop .shr:not(.me) b{background:linear-gradient(180deg,#fff 0%,#dfe6ee 45%,#fff 70%,#c9d3de 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 6px rgba(255,255,255,.25)}
+#sheet .shr:not(.me),#sheet .shr:not(.me) b,#pop .shr:not(.me),#pop .shr:not(.me) b{color:#fff}
