@@ -22,6 +22,12 @@ const dvSet = (url) => { if (DV && DV[url] && DVS[url] !== DV[url]) { DVS[url] =
 try { caches.keys().then((ks) => ks.forEach((k) => { if (k.startsWith('q10-data-') && k !== CACHE) caches.delete(k); })); } catch (e) {}
 
 let QIR = LS.get('qir', false); // false: مصحف حفص فقط، true: مصحف القراءات العشر
+// المصحف المنفرد: رواية واحدة بنصها وخطها وحدها، بلا قراءات أخرى ولا أدوات مقارنة
+let SOLO = LS.get('solo', null);
+const soloX = () => !!SOLO && SOLO !== 'hafs';
+const soloOk = (r) => !!r && r.status === 'ready' && !r.focus && (r.solo === true || !!window.Q10_PREVIEW);
+function soloUI() { const r = SOLO && RWS.get(SOLO); document.body.classList.toggle('solo', !!SOLO); document.body.classList.toggle('unrev', !!r && r.solo !== true); if (SOLO) { $('bQir').textContent = 'البوابة'; $('bQir').setAttribute('aria-label', 'العودة إلى بوابة المصاحف'); } }
+function openSolo(id) { SOLO = id; LS.set('solo', id); QIR = false; LS.set('qir', false); document.body.classList.add('hafsOnly'); soloUI(); return openRw(id); }
 let skL = new Set(); let REG, B, M = null, RWV = null; // السجل، بيانات حفص، المصحف الحالي، الرواية الحالية
 const RWS = new Map(); // id -> {q, ...}
 const st = { page: LS.get('page', 1), mode: 'show', revealed: new Set(), marks: new Map(), last: null, showAll: false, part: null };
@@ -1290,7 +1296,7 @@ function mtFind(words, self) {
 }
 function mtShow(words, self, label) {
   if (!featureOn('similarities')) { return toast('هذه الميزة غير متاحة حاليًا'); }
-  if (QIR) { toast('المتشابه متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
+  if (QIR || soloX()) { toast('المتشابه متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
   const R = mtFind(words, self), qs = new Set(words.map(vLoose));
   if (!R.length) { toast('لم أجد آيات متشابهة لـ«' + label + '»', 3000); return; }
   const row = ([i]) => { const [s, a, t] = B.ayahs[i]; let tk = t.split(' '); if (a === 1 && s !== 1 && s !== 9) tk = tk.slice(4);
@@ -1301,7 +1307,7 @@ $('sheet').addEventListener('click', (e) => { const b = e.target.closest('[data-
 // ===== البحث بالموضوع (آيات الحج، أحكام الصيام…): فهرس مواضيع QUL — data/topics.json عند إضافته =====
 let TPD = null;
 function tpShow(q) {
-  if (QIR) { toast('البحث بالموضوع متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
+  if (QIR || soloX()) { toast('البحث بالموضوع متاح في مصحف حفص: اختر «حفص» من الأعلى ثم أعد الأمر', 3500); return; }
   (TPD || (TPD = getJSON('data/topics.json').catch(() => { TPD = null; return null; }))).then((D) => {
     if (!D) { closePop(); sheetSearch(q); toast('فهرس المواضيع لم يُضف بعد: هذه نتائج البحث عن الكلمة «' + q + '»', 4000); return; } // إلى أن يُضاف الفهرس: بحث نصي
     const k = vcN(q).replace(/^(في |عن )/, ''), hit = D.topics.filter((x) => (x.k || []).some((w) => k.includes(w) || w.includes(k)));
@@ -1875,16 +1881,16 @@ function uiTr(root) {
   sh.querySelectorAll('[title]').forEach((e) => { if (e.closest(UISKIP)) return; if (e.__art === undefined) e.__art = e.title; e.title = uiStr(e.__art, l); });
 }
 // ===== شاشة البداية: لغة التطبيق (هي لغة التفسير والعناوين) واختيار المصحف، أول فتح فقط =====
-const STT = { lang: ['لغة التطبيق', 'App language', 'Язык приложения'], pick: ['اختر المصحف', 'Choose the Mushaf', 'Выберите мусхаф'], hafs: ['مصحف رواية حفص', 'Mushaf of Hafs', 'Мусхаф Хафса'], solo: ['اختر الرواية', 'Choose a riwayah', 'Выберите риваят'], ashr: ['الجمع بين الروايات', 'Combined riwayat', 'Сравнение риваятов'], ten: ['مصحف القراءات العشر', 'Mushaf of the Ten Qira’at', 'Мусхаф десяти чтений'], soon: ['قريبًا', 'Coming soon', 'Скоро'], rev: ['قيد التحقق', 'Under review', 'На проверке'], go: ['دخول المصحف', 'Enter the Mushaf', 'Открыть мусхаф'] };
+const STT = { lang: ['لغة التطبيق', 'App language', 'Язык приложения'], pick: ['اختر المصحف', 'Choose the Mushaf', 'Выберите мусхаф'], hafs: ['مصحف رواية حفص', 'Mushaf of Hafs', 'Мусхаф Хафса'], solo: ['اختر الرواية', 'Choose a riwayah', 'Выберите риваят'], ashr: ['الجمع بين الروايات', 'Combined riwayat', 'Сравнение риваятов'], ten: ['مصحف القراءات العشر', 'Mushaf of the Ten Qira’at', 'Мусхаф десяти чтений'], soon: ['قريبًا', 'Coming soon', 'Скоро'], rev: ['قيد التحقق', 'Under review', 'На проверке'], own: ['يحتاج نصًا مستقلًا', 'Needs its own text', 'Нужен отдельный текст'], go: ['دخول المصحف', 'Enter the Mushaf', 'Открыть мусхаф'] };
 let STQ = 'hafs';
 function stText() { const l = $('stLang').value, i = l === 'en' ? 1 : l === 'ru' ? 2 : 0; document.querySelectorAll('#start [data-st]').forEach((e) => { e.textContent = STT[e.dataset.st][i]; }); $('start').querySelector('.stIn').dir = i ? 'ltr' : 'rtl'; }
 function stLi() { const l = $('stLang').value; return l === 'en' ? 1 : l === 'ru' ? 2 : 0; }
 // قائمة الروايات: لا تُفتح رواية منفردة إلا إذا اعتُمدت (solo: true في سجل الروايات بعد التحقق من رسمها وضبطها)
-function stRwList() { const i = stLi(); let h = ''; for (const r of RWS.values()) { if (!r.q || r.status !== 'ready') continue; const ok = r.solo === true; h += '<button class="stR" data-rw="' + esc(r.id) + '"' + (ok ? '' : ' aria-disabled="true"') + '><b>' + esc(r.n) + '</b><small>' + esc(r.q) + (ok ? '' : ' · ' + STT.rev[i]) + '</small></button>'; } $('stRw').innerHTML = h || '<small>' + STT.soon[i] + '</small>'; }
+function stRwList() { const i = stLi(); let h = ''; for (const r of RWS.values()) { if (!r.q || r.status !== 'ready') continue; const ok = soloOk(r), tag = r.focus ? STT.own[i] : r.solo === true ? '' : STT.rev[i]; h += '<button class="stR" data-rw="' + esc(r.id) + '"' + (ok ? '' : ' aria-disabled="true"') + '><b>' + esc(r.n) + '</b><small>' + esc(r.q) + (tag ? ' · ' + tag : '') + '</small></button>'; } $('stRw').innerHTML = h || '<small>' + STT.soon[i] + '</small>'; }
 function stPick(q) { STQ = q; document.querySelectorAll('#start .stO').forEach((b) => b.setAttribute('aria-checked', b.dataset.q === q)); const w = $('stRw'); w.hidden = q !== 'solo'; if (q === 'solo') stRwList(); }
-$('stRw').onclick = (e) => { const b = e.target.closest('.stR'); if (!b) return; if (b.getAttribute('aria-disabled')) return toast(STT.rev[stLi()]); STRW = b.dataset.rw; $('stRw').querySelectorAll('.stR').forEach((x) => x.setAttribute('aria-checked', x === b)); };
+$('stRw').onclick = (e) => { const b = e.target.closest('.stR'); if (!b) return; if (b.getAttribute('aria-disabled')) return toast(b.querySelector('small').textContent); STRW = b.dataset.rw; $('stRw').querySelectorAll('.stR').forEach((x) => x.setAttribute('aria-checked', x === b)); };
 let STRW = null;
-function stShow() { const el = $('start'); $('stLang').value = SET.tlang || 'ar'; stPick(QIR && RWV && RWV.id !== 'hafs' ? 'ashr' : 'hafs'); stText(); el.hidden = false; el.classList.remove('out'); }
+function stShow() { const el = $('start'); $('stLang').value = SET.tlang || 'ar'; stPick(SOLO ? 'solo' : QIR && RWV && RWV.id !== 'hafs' ? 'ashr' : 'hafs'); stText(); el.hidden = false; el.classList.remove('out'); }
 $('stLang').onchange = stText;
 document.querySelectorAll('#start .stO').forEach((b) => { b.onclick = () => stPick(b.dataset.q); });
 $('stGo').onclick = () => {
@@ -1893,7 +1899,7 @@ $('stGo').onclick = () => {
   SET.tlang = $('stLang').value; LS.set('tlang', SET.tlang); tfUI(); tfLoad(SET.tlang).catch(() => {}); LS.set('started', true);
   if (/start/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   const el = $('start'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 380);
-  if (STQ === 'solo') { if (!QIR) setQir(true); openRw(STRW); return; }
+  if (STQ === 'solo') { openSolo(STRW); return; }
   if (STQ === 'ashr') { if (!QIR) setQir(true); if (RWS.get('ashr') && RWV.id !== 'ashr') openRw('ashr'); }
   else if (QIR || RWV.id !== 'hafs') setQir(false);
 };
@@ -2230,7 +2236,7 @@ document.addEventListener('click', (ev) => {
   }
   const qr = t.closest('.qr'); if (qr) { closePop(); qr.classList.add('sel'); wordSheet(qr.dataset.k, qr.textContent, vCard(0, '<div class="w">﴿' + esc(qr.textContent) + '﴾</div><div class="who">' + esc(RWV.n) + '</div><div class="nt">الكلمة ملوّنة في المصحف المطبوع لمخالفتها رواية حفص، وليس عليها ملاحظة في الهامش.</div>'), 'مسودة لم يعتمدها المراجع العلمي بعد.'); return; }
   const w = t.closest('.v,.u'); if (w) { if (SET.tap === 'one') openWord(w); return; }
-  const kw = t.closest('.kcw'); if (kw) { const hk = kw.dataset.hk || kw.dataset.k, hw = +(kw.dataset.hw || kw.dataset.w), i = ayahIdx.get(hk), p = hw - ayahStart[i], L = (SHD.ayat[hk] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length && !QIR) { // مصحف حفص وحده: اسم الحكم ووجه حفص فقط، بلا شواهد ولا ذكر لغيره من القراء
+  const kw = !soloX() && t.closest('.kcw'); if (kw) { const hk = kw.dataset.hk || kw.dataset.k, hw = +(kw.dataset.hw || kw.dataset.w), i = ayahIdx.get(hk), p = hw - ayahStart[i], L = (SHD.ayat[hk] || []).filter((e) => e.p === p).map((e) => (e.rule && SHD.rules && SHD.rules[e.rule] ? Object.assign({}, SHD.rules[e.rule], e) : e)); if (L.length && !QIR) { // مصحف حفص وحده: اسم الحكم ووجه حفص فقط، بلا شواهد ولا ذكر لغيره من القراء
     const F = [...new Set(L.map((e) => { const f = (e.r || []).find((x) => x[1].includes('hafs')); return f ? f[0] : ''; }).filter(Boolean))];
     closePop(); openSheet(head('حكم الكلمة') + '<div class="kcn">' + (kcCats(hw) || []).map((c) => '<span><i style="background:var(--k-' + c + ')"></i>' + esc(KCN[c]) + '</span>').join('') + '</div>' + (F.length ? '<p class="note" style="padding:0 14px 12px">حفص: ' + esc(F.join('، ')) + '</p>' : ''));
     return; }
@@ -2488,19 +2494,21 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     const hp = location.hash.match(/page=(\d+)/); if (hp) st.page = +hp[1];
     if (!(st.page >= 1 && st.page <= 604)) st.page = 1;
     const hr = location.hash.match(/rw=([\w-]+)/); if (hr && RWS.get(hr[1])?.status === 'ready') { if (hr[1] !== 'hafs' && !QIR) { QIR = true; document.body.classList.remove('hafsOnly'); $('bQir').textContent = 'حفص'; } await openRw(hr[1]); return; }
+    if (SOLO && !QIR) { if (soloOk(RWS.get(SOLO))) { soloUI(); await openRw(SOLO); return; } SOLO = null; LS.set('solo', null); }
     render(); wake(); autoTheme(); dailyTip();
     { const last = Object.keys(STOPS).filter((id) => STOPS[id]).sort((x, y) => STOPS[y].t - STOPS[x].t)[0];
       if (last) { const e = $('toast'); e.innerHTML = 'موقف «' + sName(last) + '»: ' + stopLabel(STOPS[last]) + ' <button id="stopGo" class="stpgo">انتقل إليه</button>'; e.classList.add('show'); setTimeout(hideToast, 7000); $('stopGo').onclick = () => goStop(last); } }
   } catch (e) { $('pages').innerHTML = '<div class="pg"><div class="in"><p class="ld">تعذّر تحميل المصحف. تحقق من الاتصال ثم أعد فتح الصفحة.</p></div></div>'; }
 })();
 function setQir(on) {
+  if (SOLO) { SOLO = null; LS.set('solo', null); soloUI(); }
   QIR = on; LS.set('qir', on); document.body.classList.toggle('hafsOnly', !on); $('bQir').textContent = on ? 'حفص' : 'القراءات'; try { uiTr($('modes')); } catch (e) {} $('bQir').setAttribute('aria-label', on ? 'العودة إلى مصحف حفص فقط' : 'الدخول إلى مصحف القراءات العشر');
   if (!on && RWV && RWV.id !== 'hafs') return openRw('hafs');
   if (B) render();
   if (on) toast('مصحف القراءات العشر: اختر الرواية من الأعلى');
 }
 document.body.classList.toggle('hafsOnly', !QIR);
-$('bQir').onclick = () => setQir(!QIR);
+$('bQir').onclick = () => (SOLO ? stShow() : setQir(!QIR));
 if (QIR) { $('bQir').textContent = 'حفص'; $('bQir').setAttribute('aria-label', 'العودة إلى مصحف حفص فقط'); }
 window.__app = { st, go, setMode, openRw };
 
@@ -2570,7 +2578,7 @@ const hzD = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1)
 const hzAdd = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return hzD(d); };
 const hzDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
 const hzProf = (rid) => (HZ.prof[rid] ||= { plans: [], seg: [], log: [], days: {} });
-const hzRids = () => [...RWS.values()].filter((r) => r.status === 'ready' && r.id !== 'ashr' && (QIR || r.id === 'hafs'));
+const hzRids = () => [...RWS.values()].filter((r) => r.status === 'ready' && r.id !== 'ashr' && (QIR || r.id === (SOLO || 'hafs')));
 const hzName = (rid) => (RWS.get(rid) || {}).n || rid;
 
 // هندسة مصحف الرواية: الآيات وصفحاتها وبدايات الأرباع والأجزاء (من مواضعها بالسورة والآية)
