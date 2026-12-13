@@ -144,3 +144,26 @@ window.EDIT = (() => {
   setTimeout(() => fillPresets(), 0);
   return { get raw() { return raw; }, meta, writeExtra, downloadExtra, dbExtra, reset, setSegs(l) { segs = l; table(); drawWave(); ui(); }, select(a, b) { sel = { a, b }; drawWave(); ui(); }, t2x };
 })();
+
+// ---- الاستماع لمدى من الآيات (من آية – إلى آية) بعد التقطيع ----
+(() => {
+  const anchor = $('segClear'); if (!anchor) return;
+  const box = document.createElement('span'); box.style.cssText = 'display:inline-flex;gap:6px;align-items:center;margin-inline-start:8px';
+  const inp = (ph) => { const el = document.createElement('input'); el.type = 'number'; el.min = 1; el.placeholder = ph; el.style.width = '70px'; return el; };
+  const from = inp('من آية'), to = inp('إلى آية'), btn = document.createElement('button'); btn.textContent = '▶ استمع للمدى';
+  box.append(from, to, btn); anchor.after(box);
+  let el = null, url = null;
+  const stop = () => { if (el) { el.pause(); el = null; } if (url) { URL.revokeObjectURL(url); url = null; } btn.textContent = '▶ استمع للمدى'; };
+  btn.onclick = () => {
+    if (el) return stop();
+    const sg = EDIT.meta().segments, a = +from.value || 0, b = +to.value || a;
+    if (!sg.length) return status('قطّع التسجيل أولًا («تقطيع آلي بالمحاذاة» أو «اقتراح من الصمت»).');
+    const hit = sg.filter((s) => s.ayah_to >= a && s.ayah_from <= b);
+    if (!a || !hit.length) return status('لا مقاطع لهذه الآيات في التقطيع الحالي.');
+    const s0 = Math.min(...hit.map((s) => s.start)), e0 = Math.max(...hit.map((s) => s.end));
+    if (typeof stopPlay === 'function') stopPlay();
+    url = URL.createObjectURL(new Blob([wav(flat(), 16)], { type: 'audio/wav' })); el = new Audio(url); el.currentTime = s0; el.play(); btn.textContent = '■ إيقاف';
+    status('الاستماع من الآية ' + ar(a) + ' إلى ' + ar(b) + '.');
+    const tick = () => { if (!el) return; if (el.ended || el.currentTime >= e0) return stop(); requestAnimationFrame(tick); }; tick();
+  };
+})();
