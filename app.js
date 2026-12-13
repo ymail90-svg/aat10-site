@@ -1915,11 +1915,10 @@ let stEntering=false;
 $('stGo').onclick=async()=>{
  if(stEntering)return;
  const i=stLi();if(!stFlag(STQ))return toast(STT.blocked[i]);if(!RWV||!B)return toast(STT.loading[i]);
- if(STQ==='ten')return toast(STT.ten[i]+': '+STT.soon[i]);
  if(STQ==='solo'&&!soloOk(soloE(STRW)))return toast(STT.blocked[i]);
  SET.tlang=$('stLang').value;LS.set('tlang',SET.tlang);tfUI();tfLoad(SET.tlang).catch(()=>{});
  const button=$('stGo');stEntering=true;button.disabled=true;
- try{if(STQ==='solo')await openSolo(STRW);else if(STQ==='ashr'){if(!QIR||SOLO)await setQir(true);if(RWS.get('ashr')&&RWV.id!=='ashr')await openRw('ashr');}else if(QIR||SOLO||RWV.id!=='hafs')await setQir(false);
+ try{if(STQ==='solo')await openSolo(STRW);else if(STQ==='ashr'||STQ==='ten'){if(!QIR||SOLO)await setQir(true);if(RWS.get('ashr')&&RWV.id!=='ashr')await openRw('ashr');}else if(QIR||SOLO||RWV.id!=='hafs')await setQir(false);
  LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true;},380);
  }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
