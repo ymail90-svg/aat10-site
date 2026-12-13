@@ -1887,31 +1887,43 @@ function uiTr(root) {
   sh.querySelectorAll('[title]').forEach((e) => { if (e.closest(UISKIP)) return; if (e.__art === undefined) e.__art = e.title; e.title = uiStr(e.__art, l); });
 }
 // ===== شاشة البداية: لغة التطبيق (هي لغة التفسير والعناوين) واختيار المصحف، أول فتح فقط =====
-const STT = { lang: ['لغة التطبيق', 'App language', 'Язык приложения'], pick: ['اختر المصحف', 'Choose the Mushaf', 'Выберите мусхаф'], hafs: ['مصحف رواية حفص', 'Mushaf of Hafs', 'Мусхаф Хафса'], solo: ['اختر الرواية', 'Choose a riwayah', 'Выберите риваят'], ashr: ['الجمع بين الروايات', 'Combined riwayat', 'Сравнение риваятов'], ten: ['مصحف القراءات العشر', 'Mushaf of the Ten Qira’at', 'Мусхаф десяти чтений'], soon: ['قريبًا', 'Coming soon', 'Скоро'], rev: ['قيد التحقق', 'Under review', 'На проверке'], own: ['يحتاج نصًا مستقلًا', 'Needs its own text', 'Нужен отдельный текст'], go: ['دخول المصحف', 'Enter the Mushaf', 'Открыть мусхаф'] };
-let STQ = 'hafs';
-function stText() { const l = $('stLang').value, i = l === 'en' ? 1 : l === 'ru' ? 2 : 0; document.querySelectorAll('#start [data-st]').forEach((e) => { e.textContent = STT[e.dataset.st][i]; }); $('start').querySelector('.stIn').dir = i ? 'ltr' : 'rtl'; }
-function stLi() { const l = $('stLang').value; return l === 'en' ? 1 : l === 'ru' ? 2 : 0; }
-// قائمة الروايات: لا تُفتح رواية منفردة إلا إذا اعتُمدت (solo: true في سجل الروايات بعد التحقق من رسمها وضبطها)
-function stRwList() { const i = stLi(); let h = '', q0 = null; for (const r of RWS.values()) { if (!r.q) continue; if (r.q !== q0) { q0 = r.q; h += '<div class="stI">' + esc(r.q) + '</div>'; } const ok = soloOk(r), tag = SOLO_NOTEXT(r) ? STT.own[i] : ok && !window.Q10_PREVIEW ? '' : STT.rev[i]; h += '<button class="stR" data-rw="' + esc(r.id) + '"' + (ok ? '' : ' aria-disabled="true"') + (r.id === STRW ? ' aria-checked="true"' : '') + '><b>' + esc(r.n) + '</b>' + (tag ? '<small>' + tag + '</small>' : '') + '</button>'; } $('stRw').innerHTML = h || '<small>' + STT.soon[i] + '</small>'; }
-function stPick(q) { if (q === 'solo' && STQ === 'solo' && !$('stRw').hidden) { $('stRw').hidden = true; return; } STQ = q; document.querySelectorAll('#start .stO').forEach((b) => b.setAttribute('aria-checked', b.dataset.q === q)); const w = $('stRw'); w.hidden = q !== 'solo'; if (q === 'solo') stRwList(); }
-$('start').addEventListener('click', (e) => { const w = $('stRw'); if (!w.hidden && !e.target.closest('.stR,.stO,#stGo,.stSel')) w.hidden = true; });
-$('stRw').onclick = (e) => { const b = e.target.closest('.stR'); if (!b) return; if (b.getAttribute('aria-disabled')) return toast(b.querySelector('small').textContent); STRW = b.dataset.rw; $('stRw').querySelectorAll('.stR').forEach((x) => x.setAttribute('aria-checked', x === b)); $('stGo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-let STRW = null;
-function stShow() { const el = $('start'); $('stLang').value = SET.tlang || 'ar'; stPick(SOLO ? 'solo' : QIR && RWV && RWV.id !== 'hafs' ? 'ashr' : 'hafs'); stText(); el.hidden = false; el.classList.remove('out'); }
-$('stLang').onchange = stText;
-document.querySelectorAll('#start .stO').forEach((b) => { b.onclick = () => stPick(b.dataset.q); });
-$('stGo').onclick = () => {
-  if (STQ === 'ten') return toast(STT.ten[stLi()] + ': ' + STT.soon[stLi()]);
-  if (STQ === 'solo' && !STRW) return toast(STT.solo[stLi()]);
-  SET.tlang = $('stLang').value; LS.set('tlang', SET.tlang); tfUI(); tfLoad(SET.tlang).catch(() => {}); LS.set('started', true);
-  if (/start/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-  const el = $('start'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 380);
-  if (STQ === 'solo') { openSolo(STRW); return; }
-  if (STQ === 'ashr') { if (!QIR) setQir(true); if (RWS.get('ashr') && RWV.id !== 'ashr') openRw('ashr'); }
-  else if (QIR || RWV.id !== 'hafs') setQir(false);
+// Q10-GATEWAY-CAROUSEL v1 — replaces only the old start-screen handlers.
+const STT = { lang:['لغة التطبيق','App language','Язык приложения'],pick:['اختر المصحف','Choose the Mushaf','Выберите мусхаф'],hafs:['مصحف رواية حفص','Mushaf of Hafs','Мусхаф Хафса'],solo:['اختر الراوي','Choose the narrator','Выберите передатчика'],ashr:['الجمع بين الروايات','Combined riwayat','Сравнение риваятов'],ten:['مصحف القراءات العشر','Mushaf of the Ten Qira’at','Мусхаф десяти чтений'],soon:['قريبًا','Coming soon','Скоро'],rev:['قيد التحقق','Under review','На проверке'],own:['يحتاج نصًا مستقلًا','Needs its own text','Нужен отдельный текст'],go:['دخول المصحف','Enter the Mushaf','Открыть мусхаф'],swipe:['اسحب يمينًا ويسارًا','Swipe left or right','Листайте влево и вправо'],loading:['جارٍ تحميل الروايات','Loading riwayat','Загрузка риваятов'],blocked:['هذه الرواية غير متاحة الآن','This riwayah is not available','Этот риваят недоступен'] };
+let STQ = 'hafs', STRW = null, stFocus = null;
+function stLi(){const l=$('stLang').value;return l==='en'?1:l==='ru'?2:0;}
+function stText(){const i=stLi();document.querySelectorAll('#start [data-st]').forEach(e=>{if(STT[e.dataset.st])e.textContent=STT[e.dataset.st][i];});$('start').querySelector('.stIn').dir=i?'ltr':'rtl';stRwList();}
+function stFlag(q){const key={hafs:'gw_hafs',solo:'gw_solo',ashr:'gw_jam',ten:'gw_ten'}[q];return !!key&&!document.documentElement.classList.contains('q10-off-'+key);}
+function stRwList(){
+ const w=$('stRw'),i=stLi(); if(!w)return;
+ const rs=[...RWS.values()].filter(r=>r.q), previous=stFocus||STRW||rs[0]?.id;
+ w.innerHTML='<div class="stRwTitle">'+STT.solo[i]+'</div><div class="stRailWrap"><div class="stRail" role="group" aria-label="'+STT.solo[i]+'">'+rs.map(r=>{const ok=soloOk(r),tag=SOLO_NOTEXT(r)?STT.own[i]:!ok||window.Q10_PREVIEW&&r.solo!==true&&!rwOn(r.id)?STT.rev[i]:'';return '<button type="button" class="stR" data-rw="'+esc(r.id)+'" aria-disabled="'+(!ok)+'" aria-pressed="'+(STQ==='solo'&&STRW===r.id)+'" aria-checked="'+(STQ==='solo'&&STRW===r.id)+'"'+ '><span class="stImam">'+esc(r.q)+'</span><b>'+esc(r.n)+'</b>'+(tag?'<small>'+tag+'</small>':'')+'</button>';}).join('')+'</div></div><div class="stNav"><button type="button" data-step="-1" aria-label="Previous">›</button><span class="stHint">'+(rs.length?STT.swipe[i]:STT.loading[i])+'</span><button type="button" data-step="1" aria-label="Next">‹</button></div>';
+ const rail=w.querySelector('.stRail'); if(!rs.length)return;
+ const cards=[...rail.querySelectorAll('.stR')];
+ const center=(b,smooth=false)=>{if(!b)return;const rr=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({left:br.left+br.width/2-rr.left-rr.width/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});};
+ const nearest=()=>{const rect=rail.getBoundingClientRect(),x=rect.left+rect.width/2;return cards.reduce((a,b)=>Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-x)<Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-x)?b:a,cards[0]);};
+ requestAnimationFrame(()=>center(cards.find(b=>b.dataset.rw===previous)||cards[0]));
+ let timer;rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{stFocus=nearest().dataset.rw;},100);},{passive:true});
+ w.onclick=e=>{const step=e.target.closest('[data-step]');if(step){const n=cards.indexOf(nearest());const b=cards[Math.max(0,Math.min(cards.length-1,n+Number(step.dataset.step)))];center(b,true);return;}const b=e.target.closest('.stR');if(!b)return;stFocus=b.dataset.rw;center(b,true);if(!stFlag('solo')||!soloOk(soloE(stFocus)))return toast(b.querySelector('small')?.textContent||STT.blocked[i]);STRW=stFocus;stPick('solo');};
+}
+function stPick(q){if(!stFlag(q))return;STQ=q;document.querySelectorAll('#start .stO').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.q===q)));$('stRw').querySelectorAll('.stR').forEach(b=>{const v=String(q==='solo'&&b.dataset.rw===STRW);b.setAttribute('aria-checked',v);b.setAttribute('aria-pressed',v);});}
+function stShow(){const el=$('start');$('stLang').value=SET.tlang||'ar';el.hidden=false;el.classList.remove('out');STRW=SOLO||null;stFocus=STRW||stFocus;stText();const q=SOLO&&soloOk(soloE(SOLO))?'solo':QIR?'ashr':'hafs';if(stFlag(q))stPick(q);else{const next=['hafs','ashr','ten'].find(stFlag);if(next)stPick(next);else STQ=null;}}
+$('stLang').onchange=stText;
+document.querySelectorAll('#start .stO').forEach(b=>{b.onclick=()=>{if(stEntering||!stFlag(b.dataset.q))return;stPick(b.dataset.q);if(b.dataset.q==='hafs')return $('stGo').onclick();};});
+let stEntering=false;
+$('stGo').onclick=async()=>{
+ if(stEntering)return;
+ const i=stLi();if(!stFlag(STQ))return toast(STT.blocked[i]);if(!RWV||!B)return toast(STT.loading[i]);
+ if(STQ==='ten')return toast(STT.ten[i]+': '+STT.soon[i]);
+ if(STQ==='solo'&&!soloOk(soloE(STRW)))return toast(STT.blocked[i]);
+ SET.tlang=$('stLang').value;LS.set('tlang',SET.tlang);tfUI();tfLoad(SET.tlang).catch(()=>{});
+ const button=$('stGo');stEntering=true;button.disabled=true;
+ try{if(STQ==='solo')await openSolo(STRW);else if(STQ==='ashr'){if(!QIR||SOLO)await setQir(true);if(RWS.get('ashr')&&RWV.id!=='ashr')await openRw('ashr');}else if(QIR||SOLO||RWV.id!=='hafs')await setQir(false);
+ LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true;},380);
+ }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
-// تُستدعى بعد اكتمال تعريف الإعدادات (SET تُعرَّف لاحقًا في الملف)
-setTimeout(() => { try { if (/start/.test(location.hash) || (!LS.get('started', false) && !/(rw|page)=/.test(location.hash))) stShow(); } catch (e) {} }, 0);
+// Refresh after the existing asynchronous registry finishes; no new network calls.
+setTimeout(()=>{try{if(/start/.test(location.hash)||(!LS.get('started',false)&&!/(rw|page)=/.test(location.hash)))stShow();}catch(e){}},0);
+
 // ===== الرسائل =====
 let toastT;
 // ما يُضاف إلى النافذة بعد فتحها (نتائج البحث، المحتوى المحمّل لاحقًا) يُترجم أيضًا
@@ -2495,6 +2507,7 @@ function jumpJuz() { let h = '<div class="jz">'; for (let k = 1; k <= 30; k++) {
     REG = await getJSON('data/riwayat.json');
     REG.qurra.forEach((q) => q.r.forEach((r) => RWS.set(r.id, { ...r, q: q.q })));
     (REG.extra || []).forEach((r) => RWS.set(r.id, { ...r, q: '' }));
+    if (!$('start').hidden) stRwList();
     B = await getJSON('data/m/base.json'); indexBase();
     if (PAIR) pairData().then((d) => { pairBuild(d); render(); }).catch(() => {});
     RWV = RWS.get(REG.home || 'hafs');
