@@ -894,3 +894,5 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 #pop{--mu:#e3eff6}#pop .note{color:#e3eff6}
 #pop :is(.vj,.vc,.shr.me,.btn,.pfoot span,.mhs){--mu:#5b6b77}
 #pop .pv .shw-w,#sheet .pv .shw-w{color:#f6ecd2}
+/* كل نص على الخلفية الزرقاء داخل المذكرة: عاجي فاتح (البطاقات الفاتحة والأزرار تبقى كما هي) */
+#pop :not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg)):not(:is(.psh,.seg,.pfoot,.vj,.shr.me,.shb,.btn,button,.tag,svg) *),#sheet .pv :not(:is(.vj,.shr.me,.shb,.btn,button,.tag)):not(:is(.vj,.shr.me,.shb,.btn,button,.tag) *){color:#f6ecd2}
