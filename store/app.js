@@ -551,7 +551,7 @@ function pageHafs(p) {
 // علامة الوصل النقطية في المتن المستورد. تبقى علامات تسهيل الهمز في النص المعروض.
 function hideWaslDot(text) {
   if (RWV.mushaf === 'sila' || RWV.id === 'susi') {
-    return text.replace(/(ا[َُِ]|[ࡱࡲࡵ])۬/gu, '$1');
+    return text.replace(/(ا[َُِ]|[ࡱࡲࡵ])۬/gu, '$1').replace(/ا\u0657/g, '\u0657ا');   // تنوين الفتح المكتوب بعد الألف: يُقدَّم على الألف ليظهر فوق الحرف لا تحت الألف (للعرض فقط)
   }
   return text;
 }
