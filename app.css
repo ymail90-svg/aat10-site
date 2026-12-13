@@ -907,3 +907,4 @@ body:has(#sheet.show) #stopTab,body:has(#pop.show) #stopTab,body:has(#scrim.show
 .stO[data-q=ten]{opacity:.8}
 html.q10-off-gw_hafs #start .stO[data-q=hafs],html.q10-off-gw_solo #start .stO[data-q=solo],html.q10-off-gw_jam #start .stO[data-q=ashr],html.q10-off-gw_ten #start .stO[data-q=ten]{display:none}
 body.solo.unrev::after{content:'مسودة: قيد التحقق، غير معتمد';position:fixed;bottom:calc(env(safe-area-inset-bottom) + 70px);left:10px;z-index:50;padding:4px 10px;border-radius:10px;background:#7a2b1d;color:#fff;font:600 12px system-ui,Tahoma,sans-serif;pointer-events:none}
+.stRw[hidden]{display:none}
