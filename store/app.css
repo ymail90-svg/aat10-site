@@ -1034,3 +1034,10 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 #start .stO[data-q=hafs]{min-height:76px;font-size:clamp(20px,6vw,26px);box-shadow:inset 0 0 0 2px #153e65,inset 0 0 14px #061b37,0 0 16px #ffc85a66,0 0 30px #ffb84a33}
 #start .stNav button{color:#efd18b;font-size:22px;font-weight:700}
 #start{box-shadow:inset 0 0 0 2px #c9a24a66,inset 0 0 0 6px #06274a,inset 0 0 0 7px #c9a24a44}
+
+/* تقليب الرواة عموديًا (14/12/2026) */
+#start .stRail{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;height:150px;padding:0 6%;scroll-padding-inline:0}
+#start .stRail::before,#start .stRail::after{flex:0 0 24px}
+#start .stR{flex:0 0 84px;scroll-snap-align:center}
+#start .stRailWrap [data-step]{display:inline-block;transform:rotate(-90deg)}
+#start{overflow:hidden;overscroll-behavior:none}
