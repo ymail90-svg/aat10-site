@@ -1923,7 +1923,7 @@ $('stGo').onclick=async()=>{
  }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
 // Refresh after the existing asynchronous registry finishes; no new network calls.
-setTimeout(()=>{try{if(/start/.test(location.hash)||(!LS.get('started',false)&&!/(rw|page)=/.test(location.hash)))stShow();}catch(e){}},0);
+setTimeout(()=>{try{if(/start/.test(location.hash)||!/(rw|page)=/.test(location.hash))stShow();/* الشاشة الرئيسية عند كل دخول للرابط، إلا الروابط المباشرة لصفحة أو رواية */}catch(e){}},0);
 
 // ===== الرسائل =====
 let toastT;
