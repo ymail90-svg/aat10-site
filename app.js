@@ -691,6 +691,23 @@ function pageMLines(p) {
   const used = new Set(W.map((x) => x.li));
   if (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
   const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
+  // Use ordered flow whenever the Hafs layout cannot match the riwayah's surah boundaries.
+  let checkLine = 0;
+  const planned = new Map();
+  for (const x of L) {
+    if (x[0] === 's') { planned.set(checkLine, x[1]); continue; }
+    if (typeof x[0] === 'number') checkLine++;
+  }
+  for (let j = 0; j < lines.length; j++) {
+    const starts = lines[j].map((w, i) => ({ s: w.sura, i })).filter(w => w.s);
+    if (starts.some(w => w.i !== 0) || starts.length > 1) return null;
+    if (planned.has(j) && (!starts.length || starts[0].s !== planned.get(j))) return null;
+    if (starts.length && !planned.has(j)) return null;
+  }
+  if (planned.has(lines.length)) return null;
+  const lineWeight = ln => ln.reduce((n, w) => n + w.len + 1, 0);
+  const weights = lines.slice(0, -1).map(lineWeight).filter(Boolean).sort((a,b) => a-b);
+  const shortLast = weights.length > 0 && lineWeight(lines[nl - 1]) < weights[Math.floor(weights.length / 2)] * 0.8;
   const sa = M.ayahs[a0][0], hdr = (s) => '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>' + (s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
   let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines">';
   let k = 0; const done = new Set();
@@ -699,7 +716,7 @@ function pageMLines(p) {
     // البسملة في أول الصفحة وعنوان السورة في آخر الصفحة السابقة (كما في المطبوع): لا يُعاد العنوان والبسملة هنا
     if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; const nx = lines[k]; if (nx && nx.length) done.add(nx[0].sura); continue; }
     const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
-    h += '<div class="ln' + (x[1] || ln.length <= 2 ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
+    h += '<div class="ln' + (x[1] || ln.length <= 2 || (k === nl && shortLast) ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
