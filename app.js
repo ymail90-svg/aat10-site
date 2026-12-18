@@ -661,7 +661,9 @@ const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class
 // أول كلمة مربوطة بمتن حفص في الصفحة (مرجع تقدير مواضع ما قبلها)
 function mFirstMap(a0, from, to) { for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) { const [s, a, t] = M.ayahs[i], key = s + ':' + a; let w = qStart[i]; for (const tk of t.split(' ')) { if (!tk || QM.test(tk)) continue; if (w >= from && w < to) { const hm = kcHW(key, w); if (hm) return { w, h: hm.w }; } w++; } } return null; }
 function pageMLines(p) {
-  const L = B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
+  const duriPrinted = RWV.mushaf === 'duri' && (p === 567 || p === 568);
+  const duriStarts = p === 567 ? [73136,73144,73154,73163,73172,73180,73189,73199,73209,73218,73227,73239,73249,73259,73269] : [73279,73291,73302,73312,73321,73330,73338,73346,73353,73361,73370,73379,73387];
+  const L = duriPrinted ? duriStarts.flatMap(w => w === 73353 ? [['s',70],['b'],[w]] : [[w]]) : B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
   const hs = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]), nl = hs.length; if (!nl) return null;
   const W = [], tail = (h) => { if (W.length) W[W.length - 1].h += ' ' + h; };
   let mapped = 0, prev = 0, LM = null, outside = 0; const nxL = p < 604 && B.lines[SET.layout][p] && B.lines[SET.layout][p].find((x) => typeof x[0] === 'number'), endW = nxL ? nxL[0] : Infinity;
@@ -681,6 +683,7 @@ function pageMLines(p) {
       if (LM) { const est = LM.h + (w - LM.w); if (!hm || Math.abs(hm.w - est) > 8) hm = { w: est }; else LM = { w, h: hm.w }; }
       if (hm && (hm.w < hs[0] || hm.w >= endW)) outside++;
       if (hm) { mapped++; li = 0; while (li + 1 < nl && hs[li + 1] <= hm.w) li++; li = Math.max(prev, li); }
+      if (duriPrinted) { li = 0; while (li + 1 < nl && hs[li + 1] <= w) li++; }
       prev = li;
       const h = hzW(key, w, mTok(tk, w, key, hidden), tk);
       W.push({ h: hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h, li, sura: a === 1 && first ? s : 0, len: tk.length }); first = false; w++;
@@ -689,7 +692,7 @@ function pageMLines(p) {
   }
   if (!W.length) return null;
   const used = new Set(W.map((x) => x.li));
-  if (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
+  if (!duriPrinted && (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2)) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
   const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
   // Use ordered flow whenever the Hafs layout cannot match the riwayah's surah boundaries.
   let checkLine = 0;
@@ -716,7 +719,7 @@ function pageMLines(p) {
     // البسملة في أول الصفحة وعنوان السورة في آخر الصفحة السابقة (كما في المطبوع): لا يُعاد العنوان والبسملة هنا
     if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; const nx = lines[k]; if (nx && nx.length) done.add(nx[0].sura); continue; }
     const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
-    h += '<div class="ln' + (x[1] || ln.length <= 2 || (k === nl && shortLast) ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
+    h += '<div class="ln' + (x[1] || ln.length <= 2 || (!duriPrinted && k === nl && shortLast) ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
