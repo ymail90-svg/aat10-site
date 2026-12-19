@@ -526,6 +526,7 @@ const isFocus = (ids) => { const f = RWV.focus; return !f || ids.some((i) => f.s
 function markedWord(tk, html = esc(tk)) {
   if (QGW != null) return esc(QGW);
   if (!/[آ۟۠ۥۦࣰࣱࣲ۬]/u.test(tk)) return html;
+  if (RWV && RWV.mushaf === 'duri') html = html.replace(/\u0657/g, '\u08F0').replace(/\u065E/g, '\u08F1').replace(/\u0656/g, '\u08F2');   // مصحف الدوري: هذه الكلمة تُرسم بخط أميري، وتنوينه المتتابع U+08F0–08F2 (رموز V22 ٗ ٞ ٖ تظهر فيه ألفًا صغيرة تحت الحرف كما في ا۬مْرِئٍ)
   return '<span class="quran-marks' + (/\u06EC/.test(tk) ? ' qm-dot' : '') + '">' + html + '</span>';   // ۬ يرسمه خط حفص دائرة سوداء كبيرة
 }
 function dots(tk, mm) {
