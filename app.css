@@ -1041,3 +1041,5 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 #start .stR{flex:0 0 84px;scroll-snap-align:center}
 #start .stRailWrap [data-step]{display:inline-block;transform:rotate(-90deg)}
 #start{overflow:hidden;overscroll-behavior:none}
+#start .stO,#start .stR{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#start.pinO .stO:not(.pin),#start.pinO #stRw,#start.pinR .stOpts,#start.pinR .stR:not(.pin),#start.pinR .stNav{display:none!important}

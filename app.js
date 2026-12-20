@@ -1926,14 +1926,14 @@ function stRwList(){
  const nearest=()=>{const rect=rail.getBoundingClientRect(),x=rect.top+rect.height/2;return cards.reduce((a,b)=>Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-x)<Math.abs(a.getBoundingClientRect().top+a.offsetHeight/2-x)?b:a,cards[0]);};
  requestAnimationFrame(()=>center(cards.find(b=>b.dataset.rw===previous)||cards[0]));
  let timer;rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{stFocus=nearest().dataset.rw;},100);},{passive:true});
- w.onclick=e=>{const step=e.target.closest('[data-step]');if(step){const n=cards.indexOf(nearest());const b=cards[Math.max(0,Math.min(cards.length-1,n+Number(step.dataset.step)))];center(b,true);return;}const b=e.target.closest('.stR');if(!b)return;stFocus=b.dataset.rw;center(b,true);if(!stFlag('solo')||!soloOk(soloE(stFocus)))return toast(b.querySelector('small')?.textContent||STT.blocked[i]);STRW=stFocus;stPick('solo');};
+ w.onclick=e=>{const step=e.target.closest('[data-step]');if(step){const n=cards.indexOf(nearest());const b=cards[Math.max(0,Math.min(cards.length-1,n+Number(step.dataset.step)))];center(b,true);return;}const b=e.target.closest('.stR');if(!b)return;stFocus=b.dataset.rw;center(b,true);if(!stFlag('solo')||!soloOk(soloE(stFocus)))return toast(b.querySelector('small')?.textContent||STT.blocked[i]);STRW=stFocus;stPick('solo');stEnter();};
 }
 function stPick(q){if(!stFlag(q))return;STQ=q;document.querySelectorAll('#start .stO').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.q===q)));$('stRw').querySelectorAll('.stR').forEach(b=>{const v=String(q==='solo'&&b.dataset.rw===STRW);b.setAttribute('aria-checked',v);b.setAttribute('aria-pressed',v);});}
 function stShow(){const el=$('start');$('stLang').value=SET.tlang||'ar';el.hidden=false;el.classList.remove('out');STRW=SOLO||null;stFocus=STRW||stFocus;stText();const q=SOLO&&soloOk(soloE(SOLO))?'solo':QIR?'ashr':'hafs';if(stFlag(q))stPick(q);else{const next=['hafs','ashr','ten'].find(stFlag);if(next)stPick(next);else STQ=null;}}
 $('stLang').onchange=stText;
-document.querySelectorAll('#start .stO').forEach(b=>{b.onclick=()=>{if(stEntering||!stFlag(b.dataset.q))return;stPick(b.dataset.q);if(b.dataset.q==='hafs')return $('stGo').onclick();};});
+document.querySelectorAll('#start .stO').forEach(b=>{b.onclick=()=>{if(stEntering||!stFlag(b.dataset.q))return;stPick(b.dataset.q);return stEnter();};});
 let stEntering=false;
-$('stGo').onclick=async()=>{
+const stEnter=async()=>{
  if(stEntering)return;
  const i=stLi();if(!stFlag(STQ))return toast(STT.blocked[i]);if(!RWV||!B)return toast(STT.loading[i]);
  if(STQ==='solo'&&!soloOk(soloE(STRW)))return toast(STT.blocked[i]);
@@ -1943,6 +1943,18 @@ $('stGo').onclick=async()=>{
  LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true;},380);
  }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
+// Q10-PIN: لمسة تدخل المصحف؛ ضغط مطوّل ٣ ثوانٍ يثبّته فلا يظهر في الشاشة الرئيسية غيره؛ والزر الأصفر يصير «العودة إلى المصاحف»
+STT.back=['العودة إلى المصاحف','Back to all Mushafs','Ко всем мусхафам'];
+let PIN=LS.get('pin',null),stLP=false;
+function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=(p?STT.back:STT.go)[stLi()];}
+{const _rl=stRwList;stRwList=function(){_rl();stPinView();};}
+$('stGo').onclick=()=>{if(PIN){PIN=null;LS.set('pin',null);stPinView();return;}return stEnter();};
+(function(){const s=$('start');let t=null,x0=0,y0=0;const end=()=>{clearTimeout(t);t=null;};
+ s.addEventListener('pointerdown',e=>{const b=e.target.closest('.stO,.stR');if(!b||b.getAttribute('aria-disabled')==='true')return;x0=e.clientX;y0=e.clientY;end();t=setTimeout(()=>{t=null;const k=b.classList.contains('stR')?'solo:'+b.dataset.rw:b.dataset.q;if(!stFlag(k.startsWith('solo:')?'solo':k))return;stLP=true;PIN=k;LS.set('pin',k);stPinView();toast('ثُبِّت هذا المصحف، فيظهر وحده في كل مرة. وللعودة اضغط «العودة إلى المصاحف».',4000);try{navigator.vibrate&&navigator.vibrate(40);}catch(x){}},3000);});
+ s.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)end();});
+ ['pointerup','pointercancel'].forEach(n=>s.addEventListener(n,end));
+ s.addEventListener('click',e=>{if(stLP){stLP=false;e.stopPropagation();e.preventDefault();}},true);
+ s.addEventListener('contextmenu',e=>{if(e.target.closest('.stO,.stR'))e.preventDefault();});})();
 // Refresh after the existing asynchronous registry finishes; no new network calls.
 setTimeout(()=>{try{if(/start/.test(location.hash)||!/(rw|page)=/.test(location.hash))stShow();/* الشاشة الرئيسية عند كل دخول للرابط، إلا الروابط المباشرة لصفحة أو رواية */}catch(e){}},0);
 
