@@ -1044,3 +1044,4 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 #start .stO,#start .stR{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #start.pinO .stO:not(.pin),#start.pinO #stRw,#start.pinR .stOpts,#start.pinR .stR:not(.pin),#start.pinR .stNav{display:none!important}
 #start,#start .stO,#start .stR,#start .stGo,#start .stRail{transition-duration:.06s!important;scroll-behavior:auto!important}
+#start:not(.pinO):not(.pinR) .stGo{cursor:default}#start:not(.pinO):not(.pinR) .stGo svg{visibility:hidden}
