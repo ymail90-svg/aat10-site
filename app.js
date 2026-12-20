@@ -1922,7 +1922,7 @@ function stRwList(){
  w.innerHTML='<div class="stRwTitle">'+STT.solo[i]+'</div><div class="stRailWrap"><div class="stRail" role="group" aria-label="'+STT.solo[i]+'">'+rs.map(r=>{const ok=soloOk(r),tag=SOLO_NOTEXT(r)?STT.own[i]:!ok||window.Q10_PREVIEW&&r.solo!==true&&!rwOn(r.id)?STT.rev[i]:'';return '<button type="button" class="stR" data-rw="'+esc(r.id)+'" aria-disabled="'+(!ok)+'" aria-pressed="'+(STQ==='solo'&&STRW===r.id)+'" aria-checked="'+(STQ==='solo'&&STRW===r.id)+'"'+ '><span class="stImam">'+esc(r.q)+'</span><b>'+esc(r.n)+'</b>'+(tag?'<small>'+tag+'</small>':'')+'</button>';}).join('')+'</div></div><div class="stNav"><button type="button" data-step="-1" aria-label="Previous">›</button><span class="stHint">'+(rs.length?STT.swipe[i]:STT.loading[i])+'</span><button type="button" data-step="1" aria-label="Next">‹</button></div>';
  const rail=w.querySelector('.stRail'); if(!rs.length)return;
  const cards=[...rail.querySelectorAll('.stR')];
- const center=(b,smooth=false)=>{if(!b)return;const rr=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({top:br.top+br.height/2-rr.top-rr.height/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});};
+ const center=(b,smooth=false)=>{if(!b)return;const rr=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({top:br.top+br.height/2-rr.top-rr.height/2,behavior:'instant'});};
  const nearest=()=>{const rect=rail.getBoundingClientRect(),x=rect.top+rect.height/2;return cards.reduce((a,b)=>Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-x)<Math.abs(a.getBoundingClientRect().top+a.offsetHeight/2-x)?b:a,cards[0]);};
  requestAnimationFrame(()=>center(cards.find(b=>b.dataset.rw===previous)||cards[0]));
  let timer;rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{stFocus=nearest().dataset.rw;},100);},{passive:true});
@@ -1940,7 +1940,7 @@ const stEnter=async()=>{
  SET.tlang=$('stLang').value;LS.set('tlang',SET.tlang);tfUI();tfLoad(SET.tlang).catch(()=>{});
  const button=$('stGo');stEntering=true;button.disabled=true;
  try{if(STQ==='solo')await openSolo(STRW);else if(STQ==='ashr'||STQ==='ten'){if(!QIR||SOLO)await setQir(true);if(RWS.get('ashr')&&RWV.id!=='ashr')await openRw('ashr');}else if(QIR||SOLO||RWV.id!=='hafs')await setQir(false);
- LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true;},380);
+ LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');el.hidden=true;
  }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
 // Q10-PIN: لمسة تدخل المصحف؛ ضغط مطوّل ٣ ثوانٍ يثبّته فلا يظهر في الشاشة الرئيسية غيره؛ والزر الأصفر يصير «العودة إلى المصاحف»
