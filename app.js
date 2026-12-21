@@ -3530,6 +3530,8 @@ addEventListener('resize', () => { const o = $('guide'); if (o && !o.hidden) gui
 // ===== أرسل ملاحظة (واتساب، بلا خادم) v246 =====
 const FB_WA = '966555151590';
 Object.assign(UIT, {
+  'أصول الرواية': { en: 'Recitation rules', ru: 'Правила чтения' },
+  'أصول رواية': { en: 'Recitation rules:', ru: 'Правила чтения:' },
   'أرسل ملاحظة': { en: 'Send feedback', ru: 'Отправить замечание' },
   'أرسل ملاحظة على هذا الموضع': { en: 'Send a note about this place', ru: 'Замечание об этом месте' },
   'اكتب ملاحظتك هنا': { en: 'Write your note here', ru: 'Напишите замечание' },
@@ -3601,3 +3603,34 @@ addEventListener('q10-features-changed',()=>{if(!featureOn('recitation')&&VZ.on)
 (() => { const st = document.getElementById('start'); if (!st) return; const inn = st.querySelector('.stIn'); if (!inn) return;
   const fit = () => { if (st.hidden) return; inn.style.zoom = 1; const h = inn.scrollHeight, H = st.clientHeight || innerHeight; inn.style.zoom = h > H ? (H / h).toFixed(3) : 1; };
   addEventListener('resize', fit); [0, 300, 1200, 2500].forEach((t) => setTimeout(fit, t)); })();
+
+// أصول الرواية — معاينة داخلية غير منشورة (بيانات مستخرجة غير محققة): تظهر على الجهاز بفتح الرابط مع ?usul=preview وتُخفى بـ ?usul=off
+// لا تُطبَّق أي قاعدة على النص، ولا يُعرض فرش الأمثلة هنا
+const USUL_MAP = { qalun: 'qalun', warsh: 'warsh', bazzi: 'bazzi', qunbul: 'qunbul', 'duri-abuamr': 'duri_amr', susi: 'susi', hisham: 'hisham', ibndhakwan: 'ibn_dhakwan', shuba: 'shuba', hafs: 'hafs', 'khalaf-hamza': 'khalaf_hamza', khallad: 'khallad', abulharith: 'abul_harith', 'duri-kisai': 'duri_kisai', ibnwardan: 'ibn_wardan', ibnjammaz: 'ibn_jammaz', ruways: 'ruways', rawh: 'rawh', ishaq: 'ishaq', idris: 'idris' };
+function usulFor(D, rid) {
+  const nid = USUL_MAP[rid]; if (!nid || !D) return null;
+  for (const r of D.readers) { const n = r.narrators.find((x) => x.id === nid); if (!n) continue;
+    const ids = new Set(n.usul_ids), ord = D.chapter_order_ar, ix = (c) => { const i = ord.indexOf(c); return i < 0 ? ord.length : i; };
+    const recs = r.usul.map((u, i) => [u, i]).filter(([u]) => ids.has(u.id)).sort((a, b) => ix(a[0].chapter_ar) - ix(b[0].chapter_ar) || a[1] - b[1]).map(([u]) => u);
+    return { imam: r, nar: n, recs }; }
+  return null;
+}
+let USUL_D = null;
+(function usulInit() {
+  try { const q = new URLSearchParams(location.search).get('usul'); if (q === 'preview') LS.set('usulPv', true); else if (q === 'off') LS.set('usulPv', false); } catch (e) {}
+  if (LS.get('usulPv', false) !== true) return;
+  document.body.classList.add('usulpv');
+  const b = document.createElement('button'); b.id = 'bUsul'; b.textContent = 'أصول الرواية'; b.setAttribute('aria-label', 'أصول الرواية');
+  const t = $('bTools'); if (t) t.after(b); else return;
+  b.addEventListener('click', async () => {
+    try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
+    const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
+    const nm = x ? x.nar.name_ar : (RWV && RWV.n) || '';
+    let h = head('أصول رواية ' + esc(nm)) + '<div class="usulp" dir="rtl" data-notr><p class="usw">مستخرج من مختصر الأصول، يحتاج مراجعة علمية قبل الاعتماد</p>';
+    if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
+    if (!x || !x.recs.length) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
+    else { let last = null; for (const u of x.recs) { if (u.chapter_ar !== last) { h += '<h4>' + esc(u.chapter_ar) + '</h4>'; last = u.chapter_ar; }
+      h += '<div class="usr"><p>' + esc(u.summary_ar) + '</p><small>' + esc(u.type_ar) + ' · ' + (u.scope === 'imam_heading' ? 'منسوب للإمام ' + esc(x.imam.name_ar) + ' إجمالًا' : 'مخصوص بالراوي في المصدر') + ' · ص ' + ar(u.source_ref.pdf_page) + '، بند ' + esc(String(u.source_ref.item)) + '</small></div>'; } }
+    openSheet(h + '</div>');
+  });
+})();

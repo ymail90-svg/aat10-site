@@ -1,0 +1,2797 @@
+{
+  "schema_version": "1.0-draft",
+  "source": {
+    "title": "مختصر أصول القراءات العشر الصغرى",
+    "author": "عبد العزيز بن صالح الأبوعلي (أبو حكيم)",
+    "date_hijri": "1439-05-28",
+    "pdf_pages": 13,
+    "content_pages": [
+      3,
+      13
+    ],
+    "method": "تلخيص وإعادة ترتيب من الملف المرفق فقط، مع فصل النطاق والملاحظات. لا يمثل استقصاء الشاطبية والدرة ولا تحرير طرقهما."
+  },
+  "status": "extracted_unverified",
+  "statistics": {
+    "readers": 10,
+    "narrators": 20,
+    "usul_records": 110,
+    "farsh_and_notes_records": 19,
+    "total_records": 129
+  },
+  "chapter_order_ar": [
+    "البسملة",
+    "المد",
+    "ميم الجمع",
+    "هاء الكناية",
+    "هاء الضمير",
+    "الهمز المفرد",
+    "الهمزتان من كلمة",
+    "الهمزتان من كلمتين",
+    "الوقف على الهمز",
+    "السكت",
+    "الإدغام",
+    "الإدغام الكبير",
+    "النون الساكنة والتنوين",
+    "الفتح والإمالة والتقليل",
+    "الراءات",
+    "اللامات",
+    "الوقف على مرسوم الخط",
+    "هاء السكت",
+    "ياءات الإضافة",
+    "ياءات الزوائد",
+    "الفرش"
+  ],
+  "record_type_legend_ar": {
+    "أصل": "قاعدة عامة كما وردت",
+    "تفصيل": "أصل يحتاج تحرير شروطه وأوجهه",
+    "ناقص": "أصل غير مستقصى في المصدر",
+    "موضعي": "أداء أو أصل مرتبط بألفاظ معينة",
+    "فرش": "فرش أو أداء موضعي خارج قائمة الأصول",
+    "ملاحظة": "ملاحظة مصدرية لا تصلح قاعدة"
+  },
+  "integration_notes_ar": [
+    "الملف نفسه يصف المادة بأنها نماذج من مناهج القراء، لا استقصاء لجميع الأصول. عدم ذكر قاعدة لا يعني عدم وجودها عند القارئ.",
+    "كل السجلات في حالة extracted_unverified؛ لا تنشر على أنها محققة، ولا تستعمل لتوليد أو تصحيح نص المصحف أو ضبطه آليا، إلا بعد مراجعة مختص ومقابلة الشاطبية والدرة وشروحهما وتحقيق المواضع والأوجه.",
+    "معرفات الرواة مقترحة وليست مستخرجة من مستودع التطبيق. يجب مطابقتها مع معرفات riwayat.json قبل الربط.",
+    "مسند إلى الراويين يعني أن المصدر أورده تحت عنوان الإمام دون تخصيص؛ لا يعني أن جميع جزئياته محررة لكل راو أو طريق على حدة.",
+    "الأوجه الاختيارية والروايات والطرق لا تخلط؛ صفحة 2 تفرق بين الخلاف الواجب والجائز. لا تجمع الأوجه تلقائيا ولا تفترض جواز جميع التركيبات.",
+    "ص3 بند 6: في شرح قالون جملة ملتبسة عن تسهيل الأولى وعدم التخفيف في الثانية؛ أعدنا ترتيب الأحوال بحسب تفصيل المصدر نفسه، وتحتاج مقابلة المرجع.",
+    "ص4: لم يذكر المصدر بندا مستقلا لنقل حركة الهمزة عند ورش ولا حرر طريقه صراحة في هذا الباب، وإن ذكر الأزرق مثالا في ص2. المدود والأوجه مدونة كما وردت وليست مرخّصة للتركيب الحر.",
+    "ص6: لم يذكر مقدار المتصل لأبي عمرو في بند المد؛ لا نضيف قيمة من خارج المصدر.",
+    "ص8: لم يذكر المصدر كل أصول حفص ولا سكتاته؛ لا يعني ذلك انتفاءها.",
+    "ص9: تحرير السكت والوقف على الهمز والإمالة عند حمزة غير مكتمل من جهة الروايتين والطرق.",
+    "ص11 بند 17: لفظ المثال في المصدر لم يفرق بين السورتين؛ يحتاج مقابلة المواضع. ص11 بند 5 يذكر الإبدال بصيغة مطلقة؛ تراجع الاستثناءات.",
+    "ص12: الإدغام وهاء السكت مذكوران تحت عنوان يعقوب إجمالا؛ لا ينسب كل وجه إلى رويس وروح على السواء إلا بعد تحريره. تعريف الاختلاس في بند 6 مقيد بعبارة المصدر ويحتاج تحرير المصطلح.",
+    "ص13: لم يفصل المصدر أصول إسحاق وإدريس. جملة موافقة حمزة والكسائي في الجملة ليست قاعدة لاستيراد نصوصهما أو أصولهما.",
+    "أمثلة القرآن هنا مفاتيح استدلال لا نص مضبوط صالح للعرض مصحفا؛ يجب جلب اللفظ ورقم الآية من النص المعتمد عند الربط."
+  ],
+  "readers": [
+    {
+      "id": "nafi",
+      "name_ar": "نافع",
+      "narrators": [
+        {
+          "id": "qalun",
+          "name_ar": "قالون",
+          "usul_ids": [
+            "nafi-3-01",
+            "nafi-3-02",
+            "nafi-3-04",
+            "nafi-3-05",
+            "nafi-3-06",
+            "nafi-3-03",
+            "nafi-3-07",
+            "nafi-3-08",
+            "nafi-3-09"
+          ],
+          "farsh_examples_ids": []
+        },
+        {
+          "id": "warsh",
+          "name_ar": "ورش",
+          "usul_ids": [
+            "nafi-4-10",
+            "nafi-4-11",
+            "nafi-4-15",
+            "nafi-4-14",
+            "nafi-4-12",
+            "nafi-4-13",
+            "nafi-4-16",
+            "nafi-4-17",
+            "nafi-4-18",
+            "nafi-4-19",
+            "nafi-4-20"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "nafi-3-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "يثبت البسملة بين السور، وبين الأنفال وبراءة القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-10",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "بين السورتين البسملة أو السكت أو الوصل، وبين الأنفال وبراءة القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "المنفصل: القصر حركتان أو التوسط أربع حركات.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-11",
+          "chapter_ar": "المد",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "المتصل والمنفصل ست حركات؛ البدل حركتان أو أربع أو ست؛ اللين المهموز أربع أو ست؛ لا يبين الملف الاستثناءات والتحريرات.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-04",
+          "chapter_ar": "ميم الجمع",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "له إسكان ميم الجمع أو ضمها وصلتها بواو قبل المتحرك (همزة أو غيرها).",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-15",
+          "chapter_ar": "ميم الجمع",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يضم ميم الجمع ويصلها بواو قبل همزة القطع.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-14",
+          "chapter_ar": "الهمز المفرد",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يبدل الهمزة الساكنة الواقعة فاء للكلمة حرف مد إلا المستثنى، ويبدل الهمزة المفتوحة بعد ضم واوا إذا كانت فاء، نحو مؤجلا.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-05",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "يسهل الثانية من الهمزتين مع إدخال ألف بينهما بمقدار حركتين، نحو أأنتم وأئنكم وأؤنبئكم.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-12",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يسهل الثانية بلا إدخال، وله إبدالها ألفا إذا كانت مفتوحة؛ والمكسورة والمضمومة بالتسهيل.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-06",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "المتفقتان: يسقط الأولى إذا كانتا مفتوحتين، ويسهل الأولى إذا كانتا مكسورتين أو مضمومتين، ويحقق الثانية. المختلفتان: يحقق الأولى؛ الثانية بعد المفتوحة تسهل إن كانت مكسورة أو مضمومة؛ وبعد المكسورة تبدل المفتوحة ياء، وبعد المضمومة تبدل المفتوحة واوا، والمكسورة بعد المضمومة فيها الإبدال واوا أو التسهيل.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-13",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "المتفقتان: تسهيل الثانية أو إبدالها حرف مد؛ المختلفتان: تغيير الثانية على أوجه قالون المذكورة في ص3.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-03",
+          "chapter_ar": "الإدغام",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "يدغم الذال في التاء في اتخذتم ونظائرها.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-16",
+          "chapter_ar": "الإدغام",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يدغم دال قد في الضاد والظاء، وتاء التأنيث في الظاء، والذال في التاء في أخذتم ونحوه.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-07",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "له تقليل ألف التوراة بخلف، وإمالة هار في التوبة.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-17",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "تقليل ذوات الياء بخلف، وتقليل ما وقع بعد راء بلا خلف بحسب الملخص، وتقليل الألف قبل راء مكسورة متطرفة؛ يحتاج حصر الاستثناءات.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-18",
+          "chapter_ar": "الراءات",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يرقق الراء المفتوحة والمضمومة وفق شروط لم يحصرها الملف.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-19",
+          "chapter_ar": "اللامات",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يغلظ اللام المفتوحة بعد الصاد أو الطاء أو الظاء المفتوحة أو الساكنة، نحو الصلاة ومطلع وظلم؛ يحتاج تفاصيل المواضع والخلاف.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-08",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "يفتح بعض ياءات الإضافة قبل همزة القطع بأحوالها أو همزة الوصل المقرونة بأل؛ المواضع والاستثناءات غير محصورة في الملف.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-4-20",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "warsh"
+          ],
+          "summary_ar": "يشارك قالون في كثير من ياءات الإضافة فتحا وإسكانا مع مواضع اختلاف لم يحصرها الملف.",
+          "source_ref": {
+            "pdf_page": 4,
+            "item": "11"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "nafi-3-09",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qalun"
+          ],
+          "summary_ar": "يثبت بعض الياءات الزائدة وصلا، نحو يوم يأت في هود وما كنا نبغ في الكهف.",
+          "source_ref": {
+            "pdf_page": 3,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": []
+    },
+    {
+      "id": "ibn_kathir",
+      "name_ar": "ابن كثير",
+      "narrators": [
+        {
+          "id": "bazzi",
+          "name_ar": "البزي",
+          "usul_ids": [
+            "ibn_kathir-5-01",
+            "ibn_kathir-5-04",
+            "ibn_kathir-5-02",
+            "ibn_kathir-5-03",
+            "ibn_kathir-5-05",
+            "ibn_kathir-5-06",
+            "ibn_kathir-5-08",
+            "ibn_kathir-5-11",
+            "ibn_kathir-5-09",
+            "ibn_kathir-5-10"
+          ],
+          "farsh_examples_ids": []
+        },
+        {
+          "id": "qunbul",
+          "name_ar": "قنبل",
+          "usul_ids": [
+            "ibn_kathir-5-01",
+            "ibn_kathir-5-04",
+            "ibn_kathir-5-02",
+            "ibn_kathir-5-03",
+            "ibn_kathir-5-05",
+            "ibn_kathir-5-07",
+            "ibn_kathir-5-08",
+            "ibn_kathir-5-11",
+            "ibn_kathir-5-09",
+            "ibn_kathir-5-10"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "ibn_kathir-5-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يبسمل بين السور إلا الأنفال وبراءة؛ القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-04",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "المنفصل قصر، والمتصل توسط.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-02",
+          "chapter_ar": "ميم الجمع",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يضم ميم الجمع ويصلها بواو قبل المتحرك بلا خلف.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-03",
+          "chapter_ar": "هاء الكناية",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يصل هاء الضمير بواو إن كانت مضمومة أو بياء إن كانت مكسورة إذا سبقت بساكن وتلاها متحرك، نحو منه آيات وفيه هدى.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-05",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يسهل الثانية بلا إدخال.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-06",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "bazzi"
+          ],
+          "summary_ar": "المتفقتان: كقالون؛ إسقاط الأولى عند الفتح وتسهيل الأولى عند الكسر أو الضم.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-07",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "qunbul"
+          ],
+          "summary_ar": "المتفقتان: تسهيل الثانية أو إبدالها حرف مد كورش.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-08",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "المختلفتان: تغيير الثانية كما قالون وورش في ص3–4.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-11",
+          "chapter_ar": "الوقف على مرسوم الخط",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يقف بالهاء على تاءات التأنيث المرسومة مفتوحة، نحو رحمت الله وجنت نعيم؛ يحتاج ضبط نطاق القاعدة.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "غير مرقم"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-09",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يفتح بعض الياءات قبل همزة قطع مفتوحة أو همزة وصل مقرونة بأل أو مجردة منها، على تفصيل.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_kathir-5-10",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "bazzi",
+            "qunbul"
+          ],
+          "summary_ar": "يثبت بعضها وصلا ووقفا؛ لا يحصر الكتاب مواضعها.",
+          "source_ref": {
+            "pdf_page": 5,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": []
+    },
+    {
+      "id": "abu_amr",
+      "name_ar": "أبو عمرو البصري",
+      "narrators": [
+        {
+          "id": "duri_amr",
+          "name_ar": "الدوري عن أبي عمرو",
+          "usul_ids": [
+            "abu_amr-6-01",
+            "abu_amr-6-02",
+            "abu_amr-6-04",
+            "abu_amr-6-06",
+            "abu_amr-6-08",
+            "abu_amr-6-12",
+            "abu_amr-6-13",
+            "abu_amr-6-14",
+            "abu_amr-6-09",
+            "abu_amr-6-10",
+            "abu_amr-6-11"
+          ],
+          "farsh_examples_ids": []
+        },
+        {
+          "id": "susi",
+          "name_ar": "السوسي",
+          "usul_ids": [
+            "abu_amr-6-01",
+            "abu_amr-6-03",
+            "abu_amr-6-07",
+            "abu_amr-6-04",
+            "abu_amr-6-06",
+            "abu_amr-6-08",
+            "abu_amr-6-05",
+            "abu_amr-6-12",
+            "abu_amr-6-13",
+            "abu_amr-6-09",
+            "abu_amr-6-10",
+            "abu_amr-6-11"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "abu_amr-6-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "بين السور البسملة أو السكت أو الوصل؛ الأنفال وبراءة القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "duri_amr"
+          ],
+          "summary_ar": "المنفصل قصر أو توسط.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-03",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "susi"
+          ],
+          "summary_ar": "المنفصل قصر فقط.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-07",
+          "chapter_ar": "الهمز المفرد",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "susi"
+          ],
+          "summary_ar": "يبدل الهمزة الساكنة نحو اطمأننتم والذئب والمؤمنون، إلا مستثنيات أهل الأداء.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-04",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يسهل الثانية مع إدخال ألف بينهما، وفق عبارة الملف العامة؛ يلزم تحرير أحوال الإدخال والخلف.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-06",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يسقط الأولى من المتفقتين، ويغير الثانية من المختلفتين؛ لم يفصل أوجه التغيير في هذه الصفحة.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-08",
+          "chapter_ar": "الإدغام",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يدغم ذال إذ ودال قد وتاء التأنيث في حروف مخصوصة، ولام هل في هل ترى.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-05",
+          "chapter_ar": "الإدغام الكبير",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "susi"
+          ],
+          "summary_ar": "يدغم المتماثلين والمتقاربين والمتجانسين بشروط مخصوصة؛ أمثلة الرحيم ملك، وشهد شاهد، ربكم أعلم بكم.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-12",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يقلل ألفات ذوات الياء على أوزان فَعْلى وفِعْلى وفُعْلى، نحو السلوى وسيماهم والمثلى؛ يحتاج تحرير الأوزان والاستثناءات.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "11"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-13",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يميل ذوات الياء إذا وقعت بعد راء نحو اشترى، والألف قبل راء متطرفة مكسورة نحو ديارهم، والألف بين راءين ثانيتهما متطرفة مكسورة نحو الأبرار والأشرار.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "12"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-14",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "duri_amr"
+          ],
+          "summary_ar": "يميل ألف الناس حال الجر.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "12"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-09",
+          "chapter_ar": "الوقف على مرسوم الخط",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يقف على تاءات التأنيث المرسومة تاء بالهاء، نحو جنت نعيم؛ يحتاج ضبط المواضع.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-10",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يفتح بعض ياءات الإضافة قبل همزة قطع مفتوحة أو مكسورة، أو همزة وصل مع أل أو بدونها؛ على تفصيل.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_amr-6-11",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "duri_amr",
+            "susi"
+          ],
+          "summary_ar": "يثبت بعضها وصلا نحو أجيب دعوة الداع إذا دعان.",
+          "source_ref": {
+            "pdf_page": 6,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": []
+    },
+    {
+      "id": "ibn_amir",
+      "name_ar": "ابن عامر",
+      "narrators": [
+        {
+          "id": "hisham",
+          "name_ar": "هشام",
+          "usul_ids": [
+            "ibn_amir-7-01",
+            "ibn_amir-7-02",
+            "ibn_amir-7-06",
+            "ibn_amir-7-05",
+            "ibn_amir-7-03",
+            "ibn_amir-7-04",
+            "ibn_amir-7-08"
+          ],
+          "farsh_examples_ids": [
+            "ibn_amir-7-09"
+          ]
+        },
+        {
+          "id": "ibn_dhakwan",
+          "name_ar": "ابن ذكوان",
+          "usul_ids": [
+            "ibn_amir-7-01",
+            "ibn_amir-7-02",
+            "ibn_amir-7-07",
+            "ibn_amir-7-04",
+            "ibn_amir-7-10"
+          ],
+          "farsh_examples_ids": [
+            "ibn_amir-7-11"
+          ]
+        }
+      ],
+      "usul": [
+        {
+          "id": "ibn_amir-7-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "hisham",
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "له أوجه أبي عمرو بين السورتين: البسملة أو السكت أو الوصل؛ وبين الأنفال وبراءة بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "hisham",
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "المتصل والمنفصل توسط.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-06",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hisham"
+          ],
+          "summary_ar": "الثانية المفتوحة: التسهيل أو التحقيق مع الإدخال؛ المكسورة أو المضمومة: التحقيق مع الإدخال أو عدمه؛ يلزم تحرير المواضع.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-07",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "يقرأ كحفص في هذه المسألة حسب عبارة الملخص؛ لا تعمم على مواضع الخلاف الفرشي.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-05",
+          "chapter_ar": "الوقف على الهمز",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hisham"
+          ],
+          "summary_ar": "يغير الهمز المتطرف عند الوقف على تفصيل غير محصور.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-03",
+          "chapter_ar": "الإدغام",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hisham"
+          ],
+          "summary_ar": "يدغم ذال إذ في بعض الحروف نحو إذ تبرأ.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-04",
+          "chapter_ar": "الإدغام",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "hisham",
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "يدغم الدال في الثاء نحو ومن يرد ثواب، والثاء في التاء في لبثتم، والذال في التاء نحو اتخذتم.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-08",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hisham"
+          ],
+          "summary_ar": "يميل ألف إناه بالأحزاب ومشارب بيس وعابدون وعابد بالكافرون وآنية بالغاشية.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-10",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "يميل ألف جاء وشاء وزاد حيث وردت حسب الملف، وكذلك المحراب وإكراههن وكمثل الحمار والإكرام وعمران؛ يحتاج تحرير المواضع والخلف.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": [
+        {
+          "id": "ibn_amir-7-09",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hisham"
+          ],
+          "summary_ar": "يقرأ إبراهيم بفتح الهاء وألف بعدها في بعض المواضع؛ القائمة غير محصورة.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "ibn_amir-7-11",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ibn_dhakwan"
+          ],
+          "summary_ar": "وإن إلياس في الصافات: وصل الهمزة.",
+          "source_ref": {
+            "pdf_page": 7,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ]
+    },
+    {
+      "id": "asim",
+      "name_ar": "عاصم",
+      "narrators": [
+        {
+          "id": "shuba",
+          "name_ar": "شعبة",
+          "usul_ids": [
+            "asim-8-01",
+            "asim-8-02",
+            "asim-8-04",
+            "asim-8-06",
+            "asim-8-07"
+          ],
+          "farsh_examples_ids": [
+            "asim-8-03"
+          ]
+        },
+        {
+          "id": "hafs",
+          "name_ar": "حفص",
+          "usul_ids": [
+            "asim-8-01",
+            "asim-8-02",
+            "asim-8-05"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "asim-8-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "shuba",
+            "hafs"
+          ],
+          "summary_ar": "يبسمل بين السور إلا الأنفال وبراءة؛ القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "asim-8-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "shuba",
+            "hafs"
+          ],
+          "summary_ar": "المتصل والمنفصل توسط أربع حركات.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "asim-8-04",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "shuba"
+          ],
+          "summary_ar": "يميل رمى في ولكن الله رمى بالأنفال، وأعمى في ومن كان في هذه أعمى فهو في الآخرة أعمى بالإسراء، ونأى في الإسراء، وران بالمطففين، وهار بالتوبة.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "asim-8-05",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "hafs"
+          ],
+          "summary_ar": "يميل الألف بعد الراء في مجراها بهود.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "asim-8-06",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "shuba"
+          ],
+          "summary_ar": "يفتح ياء من بعدي اسمه أحمد بالصف، ويسكن ياءات وأمي إلهين بالمائدة، وأجري إلا حيث ورد، ووجهي لله بآل عمران والأنعام، وبيتي في ولمن دخل بيتي بنوح، ولي دين بالكافرون.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "asim-8-07",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "shuba"
+          ],
+          "summary_ar": "يحذف الياء الزائدة وصلا ووقفا في فما آتان الله خير بالنمل.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": [
+        {
+          "id": "asim-8-03",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "shuba"
+          ],
+          "summary_ar": "من لدنه بالكهف: إسكان الدال مع الإشمام، وكسر النون والهاء وإشباع حركة الهاء.",
+          "source_ref": {
+            "pdf_page": 8,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ]
+    },
+    {
+      "id": "hamza",
+      "name_ar": "حمزة",
+      "narrators": [
+        {
+          "id": "khalaf_hamza",
+          "name_ar": "خلف عن حمزة",
+          "usul_ids": [
+            "hamza-9-01",
+            "hamza-9-03",
+            "hamza-9-06",
+            "hamza-9-02",
+            "hamza-9-08",
+            "hamza-9-04",
+            "hamza-9-05",
+            "hamza-9-11",
+            "hamza-9-13",
+            "hamza-9-09",
+            "hamza-9-07",
+            "hamza-9-10"
+          ],
+          "farsh_examples_ids": []
+        },
+        {
+          "id": "khallad",
+          "name_ar": "خلاد",
+          "usul_ids": [
+            "hamza-9-01",
+            "hamza-9-03",
+            "hamza-9-06",
+            "hamza-9-02",
+            "hamza-9-08",
+            "hamza-9-04",
+            "hamza-9-12",
+            "hamza-9-13",
+            "hamza-9-09",
+            "hamza-9-07",
+            "hamza-9-10"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "hamza-9-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يصل آخر السورة بأول التالية بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-03",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "المتصل والمنفصل ست حركات.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-06",
+          "chapter_ar": "هاء الكناية",
+          "type_ar": "موضعي",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يسكن الهاء في يؤده إليك ونصله جهنم ونؤته منها وفألقه إليهم.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-02",
+          "chapter_ar": "هاء الضمير",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يضم هاء عليهم وإليهم ولديهم وصلا ووقفا.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-08",
+          "chapter_ar": "الوقف على الهمز",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يغير الهمز المتوسط والمتطرف عند الوقف؛ على تفصيل غير مذكور.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-04",
+          "chapter_ar": "السكت",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "ذكر السكت على أل وشيء؛ لم يحرر الأوجه لكل راو.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-05",
+          "chapter_ar": "السكت",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "khalaf_hamza"
+          ],
+          "summary_ar": "السكت على الساكن المفصول نحو عذاب أليم؛ يحتاج بيان الخلاف والوجه المقروء به.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-11",
+          "chapter_ar": "الإدغام",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "khalaf_hamza"
+          ],
+          "summary_ar": "يدغم ذال إذ في الدال والتاء.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-12",
+          "chapter_ar": "الإدغام",
+          "type_ar": "ناقص",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "khallad"
+          ],
+          "summary_ar": "يدغم ذال إذ في جميع حروف بابها عدا الجيم، ويدغم الباء المجزومة في الفاء نحو وإن تعجب فعجب.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-13",
+          "chapter_ar": "الإدغام",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يدغم دال قد وتاء التأنيث في حروف بابهما، ولام هل في هل ثوب الكفار، ولام بل في السين ببل سولت وفي التاء نحو بل تأتيهم، والذال في التاء في عذت واتخذتم وفنبذتها، والثاء في التاء في أورثتموها ولبثت ونحوه.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-09",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يميل ذوات الياء والألفات المرسومة ياء نحو الهدى واشترى والنصارى، وألف خاب وخافوا وطاب وضاقت وزاغ وشاء وحاق وزاد؛ ويقلل ما بين راءين ثانيتهما متطرفة مكسورة نحو الأبرار والأشرار؛ يلزم حصر التفصيل.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-07",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يسكن ياءات الإضافة نحو قل لعبادي الذين آمنوا بإبراهيم ويا عبادي الذين أسرفوا بالزمر؛ ليست قائمة كاملة.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "hamza-9-10",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "موضعي",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "khalaf_hamza",
+            "khallad"
+          ],
+          "summary_ar": "يثبت الياء الزائدة في أتمدونن بمال بالنمل وربنا وتقبل دعاء بإبراهيم؛ لم يبين الملف هنا حالة الوصل والوقف.",
+          "source_ref": {
+            "pdf_page": 9,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": []
+    },
+    {
+      "id": "kisai",
+      "name_ar": "الكسائي",
+      "narrators": [
+        {
+          "id": "abul_harith",
+          "name_ar": "أبو الحارث",
+          "usul_ids": [
+            "kisai-10-01",
+            "kisai-10-02",
+            "kisai-10-08",
+            "kisai-10-09",
+            "kisai-10-03",
+            "kisai-10-04",
+            "kisai-10-05",
+            "kisai-10-06",
+            "kisai-10-07"
+          ],
+          "farsh_examples_ids": []
+        },
+        {
+          "id": "duri_kisai",
+          "name_ar": "الدوري عن الكسائي",
+          "usul_ids": [
+            "kisai-10-01",
+            "kisai-10-02",
+            "kisai-10-08",
+            "kisai-10-03",
+            "kisai-10-04",
+            "kisai-10-05",
+            "kisai-10-06",
+            "kisai-10-07"
+          ],
+          "farsh_examples_ids": []
+        }
+      ],
+      "usul": [
+        {
+          "id": "kisai-10-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يبسمل بين السور، وبين الأنفال وبراءة القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "المتصل والمنفصل توسط أربع حركات.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-08",
+          "chapter_ar": "الإدغام",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يدغم ذال إذ فيما عدا الجيم، ودال قد وتاء التأنيث ولام هل وبل في حروف أبوابها، والباء المجزومة في الفاء، والفاء المجزومة في الباء في إن نشأ نخسف بهم بسبأ، والذال في التاء في عذت وفنبذتها واتخذتم وأخذتم، والثاء في التاء في أورثتموها ولبثت ولبثتم.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-09",
+          "chapter_ar": "الإدغام",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "abul_harith"
+          ],
+          "summary_ar": "يدغم اللام المجزومة في الذال في يفعل ذلك حيث ورد.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-03",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يميل ما يميله حمزة من الألفات ويزيد ألفاظا أخرى لم يحصرها الملف؛ لا يستورد آليا من حمزة.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-04",
+          "chapter_ar": "الفتح والإمالة والتقليل",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يميل ما قبل هاء التأنيث عند الوقف نحو رحمة والملائكة بشروط مخصوصة لم يفصلها الكتاب.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-05",
+          "chapter_ar": "الوقف على مرسوم الخط",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يقف على تاءات التأنيث المرسومة مفتوحة بالهاء نحو شجرت وبقيت وجنت؛ يحتاج حصر المواضع.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-06",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "موضعي",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يسكن ياء قل لعبادي الذين آمنوا بإبراهيم ويا عبادي الذين بالعنكبوت والزمر حسب الملخص.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "kisai-10-07",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "موضعي",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "abul_harith",
+            "duri_kisai"
+          ],
+          "summary_ar": "يثبت الياء الزائدة وصلا في يوم يأت بهود وما كنا نبغ بالكهف.",
+          "source_ref": {
+            "pdf_page": 10,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": []
+    },
+    {
+      "id": "abu_jafar",
+      "name_ar": "أبو جعفر",
+      "narrators": [
+        {
+          "id": "ibn_wardan",
+          "name_ar": "ابن وردان",
+          "usul_ids": [
+            "abu_jafar-11-01",
+            "abu_jafar-11-02",
+            "abu_jafar-11-07",
+            "abu_jafar-11-06",
+            "abu_jafar-11-05",
+            "abu_jafar-11-23",
+            "abu_jafar-11-03",
+            "abu_jafar-11-04",
+            "abu_jafar-11-14",
+            "abu_jafar-11-09",
+            "abu_jafar-11-10",
+            "abu_jafar-11-11",
+            "abu_jafar-11-12",
+            "abu_jafar-11-13"
+          ],
+          "farsh_examples_ids": [
+            "abu_jafar-11-08",
+            "abu_jafar-11-15",
+            "abu_jafar-11-16",
+            "abu_jafar-11-17",
+            "abu_jafar-11-18",
+            "abu_jafar-11-19",
+            "abu_jafar-11-20",
+            "abu_jafar-11-21",
+            "abu_jafar-11-22"
+          ]
+        },
+        {
+          "id": "ibn_jammaz",
+          "name_ar": "ابن جماز",
+          "usul_ids": [
+            "abu_jafar-11-01",
+            "abu_jafar-11-02",
+            "abu_jafar-11-07",
+            "abu_jafar-11-06",
+            "abu_jafar-11-05",
+            "abu_jafar-11-23",
+            "abu_jafar-11-03",
+            "abu_jafar-11-04",
+            "abu_jafar-11-14",
+            "abu_jafar-11-09",
+            "abu_jafar-11-10",
+            "abu_jafar-11-11",
+            "abu_jafar-11-12",
+            "abu_jafar-11-13"
+          ],
+          "farsh_examples_ids": [
+            "abu_jafar-11-08",
+            "abu_jafar-11-15",
+            "abu_jafar-11-16",
+            "abu_jafar-11-17",
+            "abu_jafar-11-18",
+            "abu_jafar-11-19",
+            "abu_jafar-11-20",
+            "abu_jafar-11-21",
+            "abu_jafar-11-22"
+          ]
+        }
+      ],
+      "usul": [
+        {
+          "id": "abu_jafar-11-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يبسمل بين السور عدا الأنفال وبراءة؛ القطع أو السكت أو الوصل بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "المنفصل قصر والمتصل توسط أربع حركات.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-07",
+          "chapter_ar": "ميم الجمع",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يضم ميم الجمع ويصلها بواو قبل المتحرك همزة أو غيرها.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-06",
+          "chapter_ar": "هاء الكناية",
+          "type_ar": "موضعي",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يسكن هاء يؤده ونوله ونصله ونؤته وفألقه.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-05",
+          "chapter_ar": "الهمز المفرد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "ذكر إبدال الهمز الساكن فاء أو عينا أو لاما؛ لفظ مطلق في المصدر يحتاج مراجعة المستثنيات قبل التعميم.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-23",
+          "chapter_ar": "الهمز المفرد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يبدل الهمزة المتحركة أو يحذفها في ألفاظ نحو قرئ وشانئك ومستهزئون والصابئون ويطون ومتكئين؛ لم يحدد الملف كيفية كل لفظ.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "23"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-03",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يسهل الثانية مع الإدخال في أحوال الفتح والكسر والضم حسب الملخص؛ يحتاج تحرير مواضع الاستثناء.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-04",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يسهل الثانية من المتفقتين ويغير الثانية من المختلفتين كما نافع وابن كثير وأبو عمرو.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-14",
+          "chapter_ar": "السكت",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يسكت سكتة لطيفة بلا تنفس على كل حرف من حروف الهجاء في فواتح السور.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "14"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-09",
+          "chapter_ar": "الإدغام",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يدغم الذال في التاء في أخذتم وعذت، والثاء في التاء في لبثتم ولبثت.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-10",
+          "chapter_ar": "النون الساكنة والتنوين",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يخفي النون الساكنة والتنوين عند الخاء والغين مع الغنة؛ يحتاج بيان الاستثناءات.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-11",
+          "chapter_ar": "الوقف على مرسوم الخط",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يقف على يا أبت بالهاء حيث وردت.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "11"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-12",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يوافق قالون في الفتح والإسكان إلا المستثنى؛ لا توجد قائمة الاستثناءات.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "12"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-13",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يوافق قالون في بعض الياءات الزائدة وصلا، وورشا في بعضها، وينفرد ببعضها، دون حصر.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "13"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": [
+        {
+          "id": "abu_jafar-11-08",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يضم تاء للملائكة اسجدوا في جميع مواضع العبارة؛ يحتاج تحرير الأداء.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-15",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "في ونخرج له يوم القيامة كتابا بالإسراء: ياء مضمومة بدل النون مع فتح الراء.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "15"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-16",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "في ولا يأتل أولو الفضل منكم بالنور: تاء مفتوحة بعد الياء، ثم همزة مفتوحة، واللام مفتوحة مشددة (يتأل).",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "16"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-17",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "في نسقيكم مما في بطونه بالنحل والمؤمنون: تاء مفتوحة بدل النون المضمومة؛ المصدر أورد لفظ بطونه للسورتين؛ يراجع نص كل موضع على حدة.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "17"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-18",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "يسهل همزة إسرائيل.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "18"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-19",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "أصطفى البنات بالصافات: وصل الهمزة، والابتداء بها مكسورة.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "19"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-20",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "بنصب في ص: بضم النون والصاد.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "20"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-21",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "ولتصنع على عيني بطه: إسكان اللام وجزم العين.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "21"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "abu_jafar-11-22",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ibn_wardan",
+            "ibn_jammaz"
+          ],
+          "summary_ar": "تأمنا بيوسف: الإدغام المحض.",
+          "source_ref": {
+            "pdf_page": 11,
+            "item": "22"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ]
+    },
+    {
+      "id": "yaqub",
+      "name_ar": "يعقوب الحضرمي",
+      "narrators": [
+        {
+          "id": "ruways",
+          "name_ar": "رويس",
+          "usul_ids": [
+            "yaqub-12-01",
+            "yaqub-12-03",
+            "yaqub-12-06",
+            "yaqub-12-08",
+            "yaqub-12-09",
+            "yaqub-12-05",
+            "yaqub-12-04",
+            "yaqub-12-07",
+            "yaqub-12-10",
+            "yaqub-12-11",
+            "yaqub-12-12"
+          ],
+          "farsh_examples_ids": [
+            "yaqub-12-02",
+            "yaqub-12-13",
+            "yaqub-12-14",
+            "yaqub-12-15",
+            "yaqub-12-16",
+            "yaqub-12-17"
+          ]
+        },
+        {
+          "id": "rawh",
+          "name_ar": "روح",
+          "usul_ids": [
+            "yaqub-12-01",
+            "yaqub-12-03",
+            "yaqub-12-08",
+            "yaqub-12-07",
+            "yaqub-12-10",
+            "yaqub-12-11",
+            "yaqub-12-12"
+          ],
+          "farsh_examples_ids": [
+            "yaqub-12-13",
+            "yaqub-12-14",
+            "yaqub-12-15",
+            "yaqub-12-16",
+            "yaqub-12-17"
+          ]
+        }
+      ],
+      "usul": [
+        {
+          "id": "yaqub-12-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "له ما لأبي عمرو بين السورتين من البسملة والسكت والوصل؛ الأنفال وبراءة بلا بسملة.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-03",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "المنفصل قصر والمتصل توسط أربع حركات.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-06",
+          "chapter_ar": "هاء الكناية",
+          "type_ar": "موضعي",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ruways"
+          ],
+          "summary_ar": "يقرأ بيده بكسر الهاء دون إشباع بحسب بيان الملخص.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "6"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-08",
+          "chapter_ar": "هاء الضمير",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "يضم هاء ضمائر الجمع المذكر والمؤنث والمثنى بعد الياء الساكنة، نحو فيهم وعليهم وعليهن وفيهن وفيهما.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-09",
+          "chapter_ar": "هاء الضمير",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ruways"
+          ],
+          "summary_ar": "يضم هاء ضمير الجمع بعد ياء ساكنة حذفت لعارض جزم أو بناء نحو أولم يكفهم وفاستفتهم.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "8"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-05",
+          "chapter_ar": "الهمزتان من كلمة",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ruways"
+          ],
+          "summary_ar": "يسهل الثانية بلا إدخال.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "5"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-04",
+          "chapter_ar": "الهمزتان من كلمتين",
+          "type_ar": "تفصيل",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ruways"
+          ],
+          "summary_ar": "يسهل الثانية من المتفقتين، ويغير الثانية من المختلفتين كما أبو عمرو.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "4"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-07",
+          "chapter_ar": "الإدغام الكبير",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "ذكر الإدغام في بعض المتماثلين كالسوسي، نحو والصاحب بالجنب بالنساء ولا قبل لهم بها وأتمدونن بمال بالنمل؛ لم يميز الملف الراوي والأوجه لكل موضع.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "7"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-10",
+          "chapter_ar": "هاء السكت",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "ذكر الوقف بهاء السكت على فيم وعم ومم ولم وبم وهو وهي وعليهن ولدي وإلي ويا أسفى ويا حسرتى وثم؛ يلزم تمييز أوجه رويس وروح وضبط الألفاظ.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "9"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-11",
+          "chapter_ar": "ياءات الإضافة",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "يسكن بعضها ويفتح بعضها؛ لم يحصرها الملف.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "10"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-12",
+          "chapter_ar": "ياءات الزوائد",
+          "type_ar": "ناقص",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "يثبت ياءات زائدة في رؤوس الآي وصلا ووقفا نحو تفضحون وتستعجلون، وغيرها مما لم يكن في رؤوس الآي؛ يحتاج جردا موضعيا.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "11"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": [
+        {
+          "id": "yaqub-12-02",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "narrator_explicit",
+          "narrator_ids": [
+            "ruways"
+          ],
+          "summary_ar": "يقرأ الصراط وصراط بالسين.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-13",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "أن القوة لله جميعا وأن الله شديد العذاب: كسر همزة إن في الموضعين.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "12"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-14",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "نرفع درجات من نشاء: يقرأ بالياء في يرفع ويشاء.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "13"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-15",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "فيسبوا الله عدوا بالأنعام: ضم العين والدال وتشديد الواو المفتوحة.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "14"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-16",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "من قبل أن يقضى إليك وحيه بطه: نون مفتوحة بدل الياء المضمومة وكسر الضاد ونصب الياء في نقضي ونصب وحيه.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "15"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "yaqub-12-17",
+          "chapter_ar": "الفرش",
+          "type_ar": "فرش",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ruways",
+            "rawh"
+          ],
+          "summary_ar": "وكلمة الله هي العليا بالتوبة: نصب تاء كلمة.",
+          "source_ref": {
+            "pdf_page": 12,
+            "item": "16"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ]
+    },
+    {
+      "id": "khalaf10",
+      "name_ar": "خلف العاشر",
+      "narrators": [
+        {
+          "id": "ishaq",
+          "name_ar": "إسحاق",
+          "usul_ids": [
+            "khalaf10-13-01",
+            "khalaf10-13-02",
+            "khalaf10-13-03"
+          ],
+          "farsh_examples_ids": [
+            "khalaf10-13-04"
+          ]
+        },
+        {
+          "id": "idris",
+          "name_ar": "إدريس",
+          "usul_ids": [
+            "khalaf10-13-01",
+            "khalaf10-13-02",
+            "khalaf10-13-03"
+          ],
+          "farsh_examples_ids": [
+            "khalaf10-13-04"
+          ]
+        }
+      ],
+      "usul": [
+        {
+          "id": "khalaf10-13-01",
+          "chapter_ar": "البسملة",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ishaq",
+            "idris"
+          ],
+          "summary_ar": "يصل آخر السورة بأول التالية من غير بسملة كحمزة.",
+          "source_ref": {
+            "pdf_page": 13,
+            "item": "1"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "khalaf10-13-02",
+          "chapter_ar": "المد",
+          "type_ar": "أصل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ishaq",
+            "idris"
+          ],
+          "summary_ar": "المتصل والمنفصل توسط.",
+          "source_ref": {
+            "pdf_page": 13,
+            "item": "2"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        },
+        {
+          "id": "khalaf10-13-03",
+          "chapter_ar": "الهمز المفرد",
+          "type_ar": "تفصيل",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ishaq",
+            "idris"
+          ],
+          "summary_ar": "ينقل حركة الهمزة إلى السين ويحذف الهمزة في فعل الأمر من السؤال إذا سبقت السين بواو أو فاء نحو واسألوا الله من فضله وفاسألوا أهل الذكر.",
+          "source_ref": {
+            "pdf_page": 13,
+            "item": "3"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ],
+      "farsh_examples": [
+        {
+          "id": "khalaf10-13-04",
+          "chapter_ar": "الفرش",
+          "type_ar": "ملاحظة",
+          "scope": "imam_heading",
+          "narrator_ids": [
+            "ishaq",
+            "idris"
+          ],
+          "summary_ar": "يذكر المصدر موافقته حمزة والكسائي في الجملة واستثنى وحرام على قرية بالأنبياء، إذ قرأ وحرام كحفص؛ لا تستخدم المقارنة العامة كقاعدة لتوليد نصه.",
+          "source_ref": {
+            "pdf_page": 13,
+            "item": "خاتمة"
+          },
+          "review_status": "extracted_unverified",
+          "verified": false,
+          "auto_apply": false
+        }
+      ]
+    }
+  ]
+}

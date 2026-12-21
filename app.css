@@ -1045,3 +1045,8 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 #start.pinO .stO:not(.pin),#start.pinO #stRw,#start.pinR .stOpts,#start.pinR .stR:not(.pin),#start.pinR .stNav{display:none!important}
 #start,#start .stO,#start .stR,#start .stGo,#start .stRail{transition-duration:.06s!important;scroll-behavior:auto!important}
 #start:not(.pinO):not(.pinR) .stGo{cursor:default}#start:not(.pinO):not(.pinR) .stGo svg{visibility:hidden}
+/* أصول الرواية (معاينة داخلية) */
+#bUsul{display:none}
+body.usulpv.solo #bUsul,body.usulpv.hafsOnly #bUsul{display:inline-flex}
+.usulp h4{color:#c9a54a;margin:14px 0 4px}.usulp .usr{border-bottom:1px solid rgba(201,165,74,.25);padding:6px 0}.usulp .usr p{margin:0 0 3px}.usulp small{opacity:.8}
+.usulp .usw{background:#7a1f1f;color:#fff;padding:6px 8px;border-radius:6px;font-size:14px}
