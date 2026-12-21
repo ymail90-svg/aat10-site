@@ -651,7 +651,7 @@ function pageMOpen(p) {
     for (let k = 0; k < words.length && starts.length < nl; k++) { acc += len[k]; if (acc >= tot * starts.length / nl && k + 1 < words.length) starts.push(k + 1); }
   }
   const sa = M.ayahs[a0][0];
-  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
+  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2 rwop' + (p === 1 ? ' p1' : '') + '"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
   if (p === 2 && M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>';
   starts.forEach((a, k) => { const b = k + 1 < starts.length ? starts[k + 1] : words.length; h += '<div class="ln c"><span class="lt">' + words.slice(a, b).join(' ') + '</span></div>'; });
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
@@ -861,6 +861,18 @@ function pageHafsLines(p, L) {
 const FIT_REF = {};
 // مرجع ثابت لعرض السطر (بخط ٣٠px) لكل مصحف وخط وتخطيط: يُقاس مرة واحدة من صفحة كاملة (٣) ثم يُستعمل لكل الصفحات
 const MREF = {};
+// عرض أطول سطر في صفحة أول البقرة لمصحف الرواية الحالي (لتوحيد حجم خط الفاتحة معها)
+const OREF = {};
+function openRef(box, widest) {
+  const ck = (RWV.mushaf || RWV.id) + '|' + SET.font + '|' + SET.layout + '|' + box.clientWidth;
+  if (ck in OREF) return OREF[ck];
+  let r = 0;
+  try { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
+    box.parentNode.appendChild(tmp); tmp.innerHTML = pageHTML(2); const b2 = tmp.querySelector('.lines');
+    if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); r = widest(b2); } tmp.remove(); } catch (e) {}
+  if (document.fonts && document.fonts.status !== 'loaded') return r;
+  return (OREF[ck] = r);
+}
 function mushafRef(box, widest) {
   if (!box.closest('#page, #pages')) return 0;
   const ck = (RWV.mushaf || RWV.id) + '|' + SET.font + '|' + SET.layout;
@@ -905,7 +917,9 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    let f1 = 1; if (st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
+    let f1 = 1, o2 = false;
+    if (st.page === 1 && RWV && RWV.mushaf !== 'base' && box.classList.contains('open2') && box.closest('#page')) { const r = openRef(box, widest); if (r) { mx = r; o2 = true; } }   // مصاحف الرواة: الفاتحة بحجم خط أول البقرة نفسه تمامًا (حفص لا يُمسّ)
+    if (!o2 && st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
     const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : f1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)

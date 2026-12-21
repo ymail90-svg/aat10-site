@@ -1048,3 +1048,6 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 /* أصول الرواية (معاينة داخلية) */
 .usulp h4{color:#c9a54a;margin:14px 0 4px}.usulp .usr{border-bottom:1px solid rgba(201,165,74,.25);padding:6px 0}.usulp .usr p{margin:0 0 3px}.usulp small{opacity:.8}
 .usulp .usw{background:#7a1f1f;color:#fff;padding:6px 8px;border-radius:6px;font-size:14px}
+/* مصاحف الرواة: صفحتا الفاتحة وأول البقرة بالتنسيق نفسه (السورة في أعلى الصفحة، والبسملة بهيئة بسملة البقرة) — حفص لا يُمسّ */
+.lines.rwop{margin-block-start:0!important}
+.lines.rwop.p1>.ln:nth-child(2){margin:.2em 0 .4em;height:calc(var(--fs)*2.05)!important}
