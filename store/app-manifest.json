@@ -5,12 +5,12 @@
 307358
 ],
 "app.css": [
-"1b7428c8c33a",
-118654
+"dbfb494e522c",
+119528
 ],
 "app.js": [
-"e8410081da06",
-438764
+"d15b88e5b776",
+445952
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
@@ -41,15 +41,15 @@
 1523343
 ],
 "data/m/duri.json": [
-"a29fe219b6a6",
-2407971
+"7001e61f9c56",
+2406559
 ],
 "data/m/hisham.json": [
 "56e53340b98c",
 1770929
 ],
 "data/m/khalaf.json": [
-"1d725c5950d4",
+"574419a5e673",
 3113272
 ],
 "data/m/khalaf10.json": [
@@ -57,7 +57,7 @@
 1892967
 ],
 "data/m/kisai.json": [
-"bd1269c46821",
+"13b92389ed35",
 2032578
 ],
 "data/m/qunbul.json": [
@@ -252,8 +252,12 @@
 "92676116fc6b",
 1314334
 ],
+"data/usul/Q10-usul.json": [
+"11a00dba66b0",
+95525
+],
 "data/ver.json": [
-"d31197e71406",
+"0c2294156e17",
 2385
 ],
 "encyclopedia/index.html": [
@@ -329,7 +333,7 @@
 261785
 ],
 "index.html": [
-"38fbcfea9218",
+"e7e636867bb6",
 11563
 ],
 "jaafar-sample.js": [

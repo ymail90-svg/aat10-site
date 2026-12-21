@@ -526,6 +526,7 @@ const isFocus = (ids) => { const f = RWV.focus; return !f || ids.some((i) => f.s
 function markedWord(tk, html = esc(tk)) {
   if (QGW != null) return esc(QGW);
   if (!/[آ۟۠ۥۦࣰࣱࣲ۬]/u.test(tk)) return html;
+  if (RWV && RWV.mushaf === 'duri') html = html.replace(/\u0657/g, '\u08F0').replace(/\u065E/g, '\u08F1').replace(/\u0656/g, '\u08F2');   // مصحف الدوري: هذه الكلمة تُرسم بخط أميري، وتنوينه المتتابع U+08F0–08F2 (رموز V22 ٗ ٞ ٖ تظهر فيه ألفًا صغيرة تحت الحرف كما في ا۬مْرِئٍ)
   return '<span class="quran-marks' + (/\u06EC/.test(tk) ? ' qm-dot' : '') + '">' + html + '</span>';   // ۬ يرسمه خط حفص دائرة سوداء كبيرة
 }
 function dots(tk, mm) {
@@ -661,7 +662,9 @@ const mFarshBtn = () => (RWV.id !== 'hafs' && st.mode !== 'mem' ? '<button class
 // أول كلمة مربوطة بمتن حفص في الصفحة (مرجع تقدير مواضع ما قبلها)
 function mFirstMap(a0, from, to) { for (let i = a0; i < M.ayahs.length && qStart[i] < to; i++) { const [s, a, t] = M.ayahs[i], key = s + ':' + a; let w = qStart[i]; for (const tk of t.split(' ')) { if (!tk || QM.test(tk)) continue; if (w >= from && w < to) { const hm = kcHW(key, w); if (hm) return { w, h: hm.w }; } w++; } } return null; }
 function pageMLines(p) {
-  const L = B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
+  const duriPrinted = RWV.mushaf === 'duri' && (p === 567 || p === 568);
+  const duriStarts = p === 567 ? [73136,73144,73154,73163,73172,73180,73189,73199,73209,73218,73227,73239,73249,73259,73269] : [73279,73291,73302,73312,73321,73330,73338,73346,73353,73361,73370,73379,73387];
+  const L = duriPrinted ? duriStarts.flatMap(w => w === 73353 ? [['s',70],['b'],[w]] : [[w]]) : B.lines[SET.layout][p - 1], from = M.pages[p - 1], to = p < 604 ? M.pages[p] : M.total, a0 = qAyahAt(from);
   const hs = L.filter((x) => typeof x[0] === 'number').map((x) => x[0]), nl = hs.length; if (!nl) return null;
   const W = [], tail = (h) => { if (W.length) W[W.length - 1].h += ' ' + h; };
   let mapped = 0, prev = 0, LM = null, outside = 0; const nxL = p < 604 && B.lines[SET.layout][p] && B.lines[SET.layout][p].find((x) => typeof x[0] === 'number'), endW = nxL ? nxL[0] : Infinity;
@@ -681,6 +684,7 @@ function pageMLines(p) {
       if (LM) { const est = LM.h + (w - LM.w); if (!hm || Math.abs(hm.w - est) > 8) hm = { w: est }; else LM = { w, h: hm.w }; }
       if (hm && (hm.w < hs[0] || hm.w >= endW)) outside++;
       if (hm) { mapped++; li = 0; while (li + 1 < nl && hs[li + 1] <= hm.w) li++; li = Math.max(prev, li); }
+      if (duriPrinted) { li = 0; while (li + 1 < nl && hs[li + 1] <= w) li++; }
       prev = li;
       const h = hzW(key, w, mTok(tk, w, key, hidden), tk);
       W.push({ h: hidden ? '<span class="' + cls + '" data-k="' + key + '">' + h + '</span>' : h, li, sura: a === 1 && first ? s : 0, len: tk.length }); first = false; w++;
@@ -689,8 +693,25 @@ function pageMLines(p) {
   }
   if (!W.length) return null;
   const used = new Set(W.map((x) => x.li));
-  if (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
+  if (!duriPrinted && (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2)) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
   const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
+  // Use ordered flow whenever the Hafs layout cannot match the riwayah's surah boundaries.
+  let checkLine = 0;
+  const planned = new Map();
+  for (const x of L) {
+    if (x[0] === 's') { planned.set(checkLine, x[1]); continue; }
+    if (typeof x[0] === 'number') checkLine++;
+  }
+  for (let j = 0; j < lines.length; j++) {
+    const starts = lines[j].map((w, i) => ({ s: w.sura, i })).filter(w => w.s);
+    if (starts.some(w => w.i !== 0) || starts.length > 1) return null;
+    if (planned.has(j) && (!starts.length || starts[0].s !== planned.get(j))) return null;
+    if (starts.length && !planned.has(j)) return null;
+  }
+  if (planned.has(lines.length)) return null;
+  const lineWeight = ln => ln.reduce((n, w) => n + w.len + 1, 0);
+  const weights = lines.slice(0, -1).map(lineWeight).filter(Boolean).sort((a,b) => a-b);
+  const shortLast = weights.length > 0 && lineWeight(lines[nl - 1]) < weights[Math.floor(weights.length / 2)] * 0.8;
   const sa = M.ayahs[a0][0], hdr = (s) => '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>' + (s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
   let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines">';
   let k = 0; const done = new Set();
@@ -699,7 +720,7 @@ function pageMLines(p) {
     // البسملة في أول الصفحة وعنوان السورة في آخر الصفحة السابقة (كما في المطبوع): لا يُعاد العنوان والبسملة هنا
     if (x[0] === 'b') { if (M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>'; const nx = lines[k]; if (nx && nx.length) done.add(nx[0].sura); continue; }
     const ln = lines[k++] || []; const s0 = ln.length && ln[0].sura; if (s0 && !done.has(s0)) { h += hdr(s0); done.add(s0); }
-    h += '<div class="ln' + (x[1] || ln.length <= 2 ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
+    h += '<div class="ln' + (x[1] || ln.length <= 2 || (!duriPrinted && k === nl && shortLast) ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
 }
@@ -1901,29 +1922,41 @@ function stRwList(){
  w.innerHTML='<div class="stRwTitle">'+STT.solo[i]+'</div><div class="stRailWrap"><div class="stRail" role="group" aria-label="'+STT.solo[i]+'">'+rs.map(r=>{const ok=soloOk(r),tag=SOLO_NOTEXT(r)?STT.own[i]:!ok||window.Q10_PREVIEW&&r.solo!==true&&!rwOn(r.id)?STT.rev[i]:'';return '<button type="button" class="stR" data-rw="'+esc(r.id)+'" aria-disabled="'+(!ok)+'" aria-pressed="'+(STQ==='solo'&&STRW===r.id)+'" aria-checked="'+(STQ==='solo'&&STRW===r.id)+'"'+ '><span class="stImam">'+esc(r.q)+'</span><b>'+esc(r.n)+'</b>'+(tag?'<small>'+tag+'</small>':'')+'</button>';}).join('')+'</div></div><div class="stNav"><button type="button" data-step="-1" aria-label="Previous">›</button><span class="stHint">'+(rs.length?STT.swipe[i]:STT.loading[i])+'</span><button type="button" data-step="1" aria-label="Next">‹</button></div>';
  const rail=w.querySelector('.stRail'); if(!rs.length)return;
  const cards=[...rail.querySelectorAll('.stR')];
- const center=(b,smooth=false)=>{if(!b)return;const rr=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({top:br.top+br.height/2-rr.top-rr.height/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});};
+ const center=(b,smooth=false)=>{if(!b)return;const rr=rail.getBoundingClientRect(),br=b.getBoundingClientRect();rail.scrollBy({top:br.top+br.height/2-rr.top-rr.height/2,behavior:'instant'});};
  const nearest=()=>{const rect=rail.getBoundingClientRect(),x=rect.top+rect.height/2;return cards.reduce((a,b)=>Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-x)<Math.abs(a.getBoundingClientRect().top+a.offsetHeight/2-x)?b:a,cards[0]);};
  requestAnimationFrame(()=>center(cards.find(b=>b.dataset.rw===previous)||cards[0]));
  let timer;rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{stFocus=nearest().dataset.rw;},100);},{passive:true});
- w.onclick=e=>{const step=e.target.closest('[data-step]');if(step){const n=cards.indexOf(nearest());const b=cards[Math.max(0,Math.min(cards.length-1,n+Number(step.dataset.step)))];center(b,true);return;}const b=e.target.closest('.stR');if(!b)return;stFocus=b.dataset.rw;center(b,true);if(!stFlag('solo')||!soloOk(soloE(stFocus)))return toast(b.querySelector('small')?.textContent||STT.blocked[i]);STRW=stFocus;stPick('solo');};
+ w.onclick=e=>{const step=e.target.closest('[data-step]');if(step){const n=cards.indexOf(nearest());const b=cards[Math.max(0,Math.min(cards.length-1,n+Number(step.dataset.step)))];center(b,true);return;}const b=e.target.closest('.stR');if(!b)return;stFocus=b.dataset.rw;center(b,true);if(!stFlag('solo')||!soloOk(soloE(stFocus)))return toast(b.querySelector('small')?.textContent||STT.blocked[i]);STRW=stFocus;stPick('solo');stEnter();};
 }
 function stPick(q){if(!stFlag(q))return;STQ=q;document.querySelectorAll('#start .stO').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.q===q)));$('stRw').querySelectorAll('.stR').forEach(b=>{const v=String(q==='solo'&&b.dataset.rw===STRW);b.setAttribute('aria-checked',v);b.setAttribute('aria-pressed',v);});}
 function stShow(){const el=$('start');$('stLang').value=SET.tlang||'ar';el.hidden=false;el.classList.remove('out');STRW=SOLO||null;stFocus=STRW||stFocus;stText();const q=SOLO&&soloOk(soloE(SOLO))?'solo':QIR?'ashr':'hafs';if(stFlag(q))stPick(q);else{const next=['hafs','ashr','ten'].find(stFlag);if(next)stPick(next);else STQ=null;}}
 $('stLang').onchange=stText;
-document.querySelectorAll('#start .stO').forEach(b=>{b.onclick=()=>{if(stEntering||!stFlag(b.dataset.q))return;stPick(b.dataset.q);if(b.dataset.q==='hafs')return $('stGo').onclick();};});
+document.querySelectorAll('#start .stO').forEach(b=>{b.onclick=()=>{if(stEntering||!stFlag(b.dataset.q))return;stPick(b.dataset.q);return stEnter();};});
 let stEntering=false;
-$('stGo').onclick=async()=>{
+const stEnter=async()=>{
  if(stEntering)return;
  const i=stLi();if(!stFlag(STQ))return toast(STT.blocked[i]);if(!RWV||!B)return toast(STT.loading[i]);
  if(STQ==='solo'&&!soloOk(soloE(STRW)))return toast(STT.blocked[i]);
  SET.tlang=$('stLang').value;LS.set('tlang',SET.tlang);tfUI();tfLoad(SET.tlang).catch(()=>{});
  const button=$('stGo');stEntering=true;button.disabled=true;
  try{if(STQ==='solo')await openSolo(STRW);else if(STQ==='ashr'||STQ==='ten'){if(!QIR||SOLO)await setQir(true);if(RWS.get('ashr')&&RWV.id!=='ashr')await openRw('ashr');}else if(QIR||SOLO||RWV.id!=='hafs')await setQir(false);
- LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true;},380);
+ LS.set('started',true);if(/start/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);const el=$('start');el.classList.add('out');el.hidden=true;
  }catch(e){toast(STT.blocked[i]);}finally{stEntering=false;button.disabled=false;}
 };
+// Q10-PIN: لمسة تدخل المصحف؛ ضغط مطوّل ٣ ثوانٍ يثبّته فلا يظهر في الشاشة الرئيسية غيره؛ والزر الأصفر يصير «العودة إلى المصاحف»
+STT.back=['العودة إلى المصاحف','Back to all Mushafs','Ко всем мусхафам'];STT.go=['','',''];// الزر الأصفر بلا كتابة ولا عمل إلا عند التثبيت
+let PIN=LS.get('pin',null),stLP=false;
+function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=(p?STT.back:STT.go)[stLi()];}
+{const _rl=stRwList;stRwList=function(){_rl();stPinView();};}
+$('stGo').onclick=()=>{if(PIN){PIN=null;LS.set('pin',null);stPinView();}};
+(function(){const s=$('start');let t=null,x0=0,y0=0;const end=()=>{clearTimeout(t);t=null;};
+ s.addEventListener('pointerdown',e=>{const b=e.target.closest('.stO,.stR');if(!b||b.getAttribute('aria-disabled')==='true')return;x0=e.clientX;y0=e.clientY;end();t=setTimeout(()=>{t=null;const k=b.classList.contains('stR')?'solo:'+b.dataset.rw:b.dataset.q;if(!stFlag(k.startsWith('solo:')?'solo':k))return;stLP=true;PIN=k;LS.set('pin',k);stPinView();toast('ثُبِّت هذا المصحف، فيظهر وحده في كل مرة. وللعودة اضغط «العودة إلى المصاحف».',4000);try{navigator.vibrate&&navigator.vibrate(40);}catch(x){}},3000);});
+ s.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)end();});
+ ['pointerup','pointercancel'].forEach(n=>s.addEventListener(n,end));
+ s.addEventListener('click',e=>{if(stLP){stLP=false;e.stopPropagation();e.preventDefault();}},true);
+ s.addEventListener('contextmenu',e=>{if(e.target.closest('.stO,.stR'))e.preventDefault();});})();
 // Refresh after the existing asynchronous registry finishes; no new network calls.
-setTimeout(()=>{try{if(/start/.test(location.hash)||(!LS.get('started',false)&&!/(rw|page)=/.test(location.hash)))stShow();}catch(e){}},0);
+setTimeout(()=>{try{if(/start/.test(location.hash)||!/(rw|page)=/.test(location.hash))stShow();/* الشاشة الرئيسية عند كل دخول للرابط، إلا الروابط المباشرة لصفحة أو رواية */}catch(e){}},0);
 
 // ===== الرسائل =====
 let toastT;
@@ -3497,6 +3530,8 @@ addEventListener('resize', () => { const o = $('guide'); if (o && !o.hidden) gui
 // ===== أرسل ملاحظة (واتساب، بلا خادم) v246 =====
 const FB_WA = '966555151590';
 Object.assign(UIT, {
+  'أصول الرواية': { en: 'Recitation rules', ru: 'Правила чтения' },
+  'أصول رواية': { en: 'Recitation rules:', ru: 'Правила чтения:' },
   'أرسل ملاحظة': { en: 'Send feedback', ru: 'Отправить замечание' },
   'أرسل ملاحظة على هذا الموضع': { en: 'Send a note about this place', ru: 'Замечание об этом месте' },
   'اكتب ملاحظتك هنا': { en: 'Write your note here', ru: 'Напишите замечание' },
@@ -3568,3 +3603,34 @@ addEventListener('q10-features-changed',()=>{if(!featureOn('recitation')&&VZ.on)
 (() => { const st = document.getElementById('start'); if (!st) return; const inn = st.querySelector('.stIn'); if (!inn) return;
   const fit = () => { if (st.hidden) return; inn.style.zoom = 1; const h = inn.scrollHeight, H = st.clientHeight || innerHeight; inn.style.zoom = h > H ? (H / h).toFixed(3) : 1; };
   addEventListener('resize', fit); [0, 300, 1200, 2500].forEach((t) => setTimeout(fit, t)); })();
+
+// أصول الرواية — معاينة داخلية غير منشورة (بيانات مستخرجة غير محققة): تظهر على الجهاز بفتح الرابط مع ?usul=preview وتُخفى بـ ?usul=off
+// لا تُطبَّق أي قاعدة على النص، ولا يُعرض فرش الأمثلة هنا
+const USUL_MAP = { qalun: 'qalun', warsh: 'warsh', bazzi: 'bazzi', qunbul: 'qunbul', 'duri-abuamr': 'duri_amr', susi: 'susi', hisham: 'hisham', ibndhakwan: 'ibn_dhakwan', shuba: 'shuba', hafs: 'hafs', 'khalaf-hamza': 'khalaf_hamza', khallad: 'khallad', abulharith: 'abul_harith', 'duri-kisai': 'duri_kisai', ibnwardan: 'ibn_wardan', ibnjammaz: 'ibn_jammaz', ruways: 'ruways', rawh: 'rawh', ishaq: 'ishaq', idris: 'idris' };
+function usulFor(D, rid) {
+  const nid = USUL_MAP[rid]; if (!nid || !D) return null;
+  for (const r of D.readers) { const n = r.narrators.find((x) => x.id === nid); if (!n) continue;
+    const ids = new Set(n.usul_ids), ord = D.chapter_order_ar, ix = (c) => { const i = ord.indexOf(c); return i < 0 ? ord.length : i; };
+    const recs = r.usul.map((u, i) => [u, i]).filter(([u]) => ids.has(u.id)).sort((a, b) => ix(a[0].chapter_ar) - ix(b[0].chapter_ar) || a[1] - b[1]).map(([u]) => u);
+    return { imam: r, nar: n, recs }; }
+  return null;
+}
+let USUL_D = null;
+(function usulInit() {
+  try { const q = new URLSearchParams(location.search).get('usul'); if (q === 'preview') LS.set('usulPv', true); else if (q === 'off') LS.set('usulPv', false); } catch (e) {}
+  if (LS.get('usulPv', false) !== true) return;
+  document.body.classList.add('usulpv');
+  const b = document.createElement('button'); b.id = 'bUsul'; b.textContent = 'أصول الرواية'; b.setAttribute('aria-label', 'أصول الرواية');
+  const t = $('bTools'); if (t) t.after(b); else return;
+  b.addEventListener('click', async () => {
+    try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
+    const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
+    const nm = x ? x.nar.name_ar : (RWV && RWV.n) || '';
+    let h = head('أصول رواية ' + esc(nm)) + '<div class="usulp" dir="rtl" data-notr><p class="usw">مستخرج من مختصر الأصول، يحتاج مراجعة علمية قبل الاعتماد</p>';
+    if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
+    if (!x || !x.recs.length) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
+    else { let last = null; for (const u of x.recs) { if (u.chapter_ar !== last) { h += '<h4>' + esc(u.chapter_ar) + '</h4>'; last = u.chapter_ar; }
+      h += '<div class="usr"><p>' + esc(u.summary_ar) + '</p><small>' + esc(u.type_ar) + ' · ' + (u.scope === 'imam_heading' ? 'منسوب للإمام ' + esc(x.imam.name_ar) + ' إجمالًا' : 'مخصوص بالراوي في المصدر') + ' · ص ' + ar(u.source_ref.pdf_page) + '، بند ' + esc(String(u.source_ref.item)) + '</small></div>'; } }
+    openSheet(h + '</div>');
+  });
+})();
