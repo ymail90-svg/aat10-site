@@ -1,5 +1,9 @@
 {
 "files": {
+"CNAME": [
+"0682ac386ccb",
+21
+],
 "E6EBE853-4F87-403B-B277-9FC58E7227E7.png": [
 "c8c228819101",
 307358
@@ -17,12 +21,32 @@
 120085
 ],
 "app.js": [
-"cf7a2f361e80",
-446660
+"c3ff3e446972",
+453269
 ],
 "apple-touch-icon.png": [
 "87d7faa85b87",
 41182
+],
+"backup/2026-12-13-before-gateway/app.css": [
+"fa297d6f49f2",
+105356
+],
+"backup/2026-12-13-before-gateway/app.js": [
+"111806af2ab8",
+431374
+],
+"backup/2026-12-13-before-gateway/feature-flags.js": [
+"300413e17eb4",
+2137
+],
+"backup/2026-12-13-before-gateway/index.html": [
+"c89aa7757b05",
+9330
+],
+"backup/2026-12-13-before-gateway/sw.js": [
+"96f4eee75062",
+1485
 ],
 "data/audio/warsh-kufi.json": [
 "24849a8581ed",
@@ -341,7 +365,7 @@
 261785
 ],
 "index.html": [
-"dc8575d3159b",
+"93d702c02c30",
 11529
 ],
 "jaafar-sample.js": [
@@ -351,6 +375,26 @@
 "manifest.webmanifest": [
 "b3f8dd208875",
 533
+],
+"preview-gateway/app.css": [
+"17a0d5e16939",
+111530
+],
+"preview-gateway/app.js": [
+"c2f7e4d596d5",
+438203
+],
+"preview-gateway/feature-flags.js": [
+"e0663cfb8c1d",
+2479
+],
+"preview-gateway/gw.css": [
+"f83a0e5d1e31",
+1128
+],
+"preview-gateway/index.html": [
+"60fb1cea3cd1",
+9940
 ],
 "privacy.html": [
 "a1f3b5866ab4",
