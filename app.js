@@ -3621,25 +3621,28 @@ addEventListener('q10-features-changed',()=>{if(!featureOn('recitation')&&VZ.on)
 
 // أصول الرواية (بيانات مستخرجة غير محققة، تُعرض بتنبيه): من القائمة قبل «القراءات والشواهد»
 // لا تُطبَّق أي قاعدة على النص، ولا يُعرض فرش الأمثلة هنا
-const USUL_MAP = { qalun: 'qalun', warsh: 'warsh', bazzi: 'bazzi', qunbul: 'qunbul', 'duri-abuamr': 'duri_amr', susi: 'susi', hisham: 'hisham', ibndhakwan: 'ibn_dhakwan', shuba: 'shuba', hafs: 'hafs', 'khalaf-hamza': 'khalaf_hamza', khallad: 'khallad', abulharith: 'abul_harith', 'duri-kisai': 'duri_kisai', ibnwardan: 'ibn_wardan', ibnjammaz: 'ibn_jammaz', ruways: 'ruways', rawh: 'rawh', ishaq: 'ishaq', idris: 'idris' };
+// المرجع: مذكرة أبي حكيم (22 ديسمبر 2026) — مشترك الإمام + خاص الراوي، مرتبة على أبواب الأصول الموحدة؛ لا تُطبَّق على النص
+const rmz = (s) => '<b class="rmz">(' + esc(s) + ')</b>';
 function usulFor(D, rid) {
-  const nid = USUL_MAP[rid]; if (!nid || !D) return null;
-  for (const r of D.readers) { const n = r.narrators.find((x) => x.id === nid); if (!n) continue;
-    const ids = new Set(n.usul_ids), ord = D.chapter_order_ar, ix = (c) => { const i = ord.indexOf(c); return i < 0 ? ord.length : i; };
-    const recs = r.usul.map((u, i) => [u, i]).filter(([u]) => ids.has(u.id)).sort((a, b) => ix(a[0].chapter_ar) - ix(b[0].chapter_ar) || a[1] - b[1]).map(([u]) => u);
-    return { imam: r, nar: n, recs }; }
+  if (!D || !rid) return null;
+  for (const r of D.readers) { const n = r.narrators.find((x) => x.rid === rid); if (!n) continue;
+    const items = r.common.map(([c, t]) => ({ c, t, w: 'i' })).concat(n.rules.map(([c, t]) => ({ c, t, w: 'n' })));
+    items.sort((x, y) => x.c - y.c);   // ترتيب ثابت: مشترك الإمام قبل خاص الراوي داخل الباب
+    return { imam: r, nar: n, items }; }
   return null;
 }
 let USUL_D = null;
 async function openRwUsul() {
-    try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
-    const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
-    const nm = x ? x.nar.name_ar : (RWV && RWV.n) || '';
-    let h = head('أصول رواية ' + esc(nm)) + '<div class="usulp" dir="rtl" data-notr><p class="usw">مستخرج من مختصر الأصول، يحتاج مراجعة علمية قبل الاعتماد</p>';
-    if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
-    if (!x || !x.recs.length) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
-    else { let last = null; for (const u of x.recs) { if (u.chapter_ar !== last) { h += '<h4>' + esc(u.chapter_ar) + '</h4>'; last = u.chapter_ar; }
-      h += '<div class="usr"><p>' + esc(u.summary_ar) + '</p><small>' + esc(u.type_ar) + ' · ' + (u.scope === 'imam_heading' ? 'منسوب للإمام ' + esc(x.imam.name_ar) + ' إجمالًا' : 'مخصوص بالراوي في المصدر') + ' · ص ' + ar(u.source_ref.pdf_page) + '، بند ' + esc(String(u.source_ref.item)) + '</small></div>'; } }
-    openSheet(h + '</div>');
+  try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json?v=2')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
+  const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
+  let h = head('أصول رواية ' + esc(x ? x.nar.name : (RWV && RWV.n) || '')) + '<div class="usulp" dir="rtl" data-notr><p class="usw">خلاصة مرجعية من مذكرة الأصول، تحتاج تحقيقًا بالشاهد قبل الاعتماد</p>';
+  if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
+  if (!x) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
+  else {
+    h += '<p class="usid">' + esc(x.nar.name) + ' ' + rmz(x.nar.sym) + ' عن الإمام ' + esc(x.imam.name) + ' ' + rmz(x.imam.sym) + ' · ' + esc(x.imam.matn) + (x.nar.note ? ' · ' + esc(x.nar.note) : '') + '</p>';
+    let last = 0; for (const u of x.items) { if (u.c !== last) { h += '<h4>' + esc(USUL_D.chapters[u.c - 1]) + '</h4>'; last = u.c; }
+      h += '<div class="usr"><p>' + esc(u.t) + '</p><small>' + (u.w === 'i' ? 'مشترك للإمام ' + rmz(x.imam.sym) : 'خاص بالراوي ' + rmz(x.nar.sym)) + '</small></div>'; }
+  }
+  openSheet(h + '</div>');
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-usul]')) openRwUsul(); });

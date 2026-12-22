@@ -1051,3 +1051,4 @@ body.solo.unrev::after{left:0;right:0;bottom:0;border-radius:0;text-align:center
 /* مصاحف الرواة: صفحتا الفاتحة وأول البقرة بالتنسيق نفسه (السورة في أعلى الصفحة، والبسملة بهيئة بسملة البقرة) — حفص لا يُمسّ */
 .lines.rwop{margin-block-start:0!important}
 .lines.rwop.p1>.ln:nth-child(2){margin:.2em 0 .4em;height:calc(var(--fs)*2.05)!important}
+.usulp .rmz{color:#D4B76A;font-weight:700}.usulp .usid{margin:6px 0}
