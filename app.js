@@ -1960,7 +1960,7 @@ const stEnter=async()=>{
 // Q10-PIN: لمسة تدخل المصحف؛ ضغط مطوّل ٣ ثوانٍ يثبّته فلا يظهر في الشاشة الرئيسية غيره؛ والزر الأصفر يصير «العودة إلى المصاحف»
 STT.back=['العودة إلى المصاحف','Back to all Mushafs','Ко всем мусхафам'];STT.go=['','',''];// الزر الأصفر بلا كتابة ولا عمل إلا عند التثبيت
 let PIN=LS.get('pin',null),stLP=false;
-function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=(p?STT.back:STT.go)[stLi()];}
+function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=p?STT.back[stLi()]:'وقف لله تعالى';}
 {const _rl=stRwList;stRwList=function(){_rl();stPinView();};}
 $('stGo').onclick=()=>{if(PIN){PIN=null;LS.set('pin',null);stPinView();}};
 (function(){const s=$('start');let t=null,x0=0,y0=0;const end=()=>{clearTimeout(t);t=null;};
