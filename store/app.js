@@ -651,7 +651,7 @@ function pageMOpen(p) {
     for (let k = 0; k < words.length && starts.length < nl; k++) { acc += len[k]; if (acc >= tot * starts.length / nl && k + 1 < words.length) starts.push(k + 1); }
   }
   const sa = M.ayahs[a0][0];
-  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
+  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(1) + '</span></div><div class="lines open2 rwop' + (p === 1 ? ' p1' : '') + '"><div class="sur"><span>سُورَةُ ' + B.suras[sa - 1].name + '</span></div>';
   if (p === 2 && M.bsm) h += '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>';
   starts.forEach((a, k) => { const b = k + 1 < starts.length ? starts[k + 1] : words.length; h += '<div class="ln c"><span class="lt">' + words.slice(a, b).join(' ') + '</span></div>'; });
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
@@ -692,6 +692,7 @@ function pageMLines(p) {
     if (qStart[i] + nw + (M.bsmInText && a === 1 && s !== 1 && s !== 9 ? 0 : 0) <= to) tail(nSp(s, a));
   }
   if (!W.length) return null;
+  for (const x of W) x.h = '<span class="wd">' + x.h + '</span>';
   const used = new Set(W.map((x) => x.li));
   if (!duriPrinted && (mapped < W.length * 0.6 || outside >= 3 || nl - used.size >= 2)) { const tot = W.reduce((x, y) => x + y.len + 1, 0); let acc = 0, k = 0; for (const x of W) { x.li = Math.min(nl - 1, Math.floor((acc / tot) * nl)); acc += x.len + 1; k++; } }
   const lines = Array.from({ length: nl }, () => []); for (const x of W) lines[x.li].push(x);
@@ -704,16 +705,16 @@ function pageMLines(p) {
   }
   for (let j = 0; j < lines.length; j++) {
     const starts = lines[j].map((w, i) => ({ s: w.sura, i })).filter(w => w.s);
-    if (starts.some(w => w.i !== 0) || starts.length > 1) return null;
-    if (planned.has(j) && (!starts.length || starts[0].s !== planned.get(j))) return null;
-    if (starts.length && !planned.has(j)) return null;
+    if (starts.some(w => w.i !== 0) || starts.length > 1) return mFreeLines(p, W, a0);
+    if (planned.has(j) && (!starts.length || starts[0].s !== planned.get(j))) return mFreeLines(p, W, a0);
+    if (starts.length && !planned.has(j)) return mFreeLines(p, W, a0);
   }
-  if (planned.has(lines.length)) return null;
+  if (planned.has(lines.length)) return mFreeLines(p, W, a0);
   const lineWeight = ln => ln.reduce((n, w) => n + w.len + 1, 0);
   const weights = lines.slice(0, -1).map(lineWeight).filter(Boolean).sort((a,b) => a-b);
   const shortLast = weights.length > 0 && lineWeight(lines[nl - 1]) < weights[Math.floor(weights.length / 2)] * 0.8;
   const sa = M.ayahs[a0][0], hdr = (s) => '<div class="sur"><span>سُورَةُ ' + B.suras[s - 1].name + '</span></div>' + (s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
-  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines">';
+  let h = '<div class="hd"><span hidden>' + B.suras[sa - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines' + (duriPrinted ? '' : ' bal') + '">';
   let k = 0; const done = new Set();
   for (const x of L) {
     if (x[0] === 's') { h += '<div class="sur"><span>سُورَةُ ' + B.suras[x[1] - 1].name + '</span></div>'; done.add(x[1]); continue; }
@@ -723,6 +724,57 @@ function pageMLines(p) {
     h += '<div class="ln' + (x[1] || ln.length <= 2 || (!duriPrinted && k === nl && shortLast) ? ' c' : '') + '"><span class="lt">' + ln.map((y) => y.h).join(' ') + '</span></div>';
   }
   return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
+}
+// صفحة لا توافق بدايات سورها أسطر متن حفص: ١٥ سطرًا بنظام الأسطر نفسه (لا نص ملتف)، وتوزّع الأسطر على السور بقدر نصوصها
+function mFreeLines(p, W, a0) {
+  const G = []; for (const x of W) { if (!G.length || x.sura) G.push({ s: x.sura, w: [], len: 0, n: 1 }); const g = G[G.length - 1]; g.w.push(x); g.len += x.len + 1; }
+  let left = 15 - G.length; for (const g of G) if (g.s) left -= g.s !== 9 && M.bsm ? 2 : 1;
+  for (; left > 0; left--) { let b = null; for (const g of G) if (g.n < g.w.length && (!b || g.len / g.n > b.len / b.n)) b = g; if (!b) break; b.n++; }
+  let h = '<div class="hd"><span hidden>' + B.suras[M.ayahs[a0][0] - 1].name + '</span><span class="rw">' + (RWV.baseReader ? 'متن ' + esc(RWV.baseReader) + ' · هامش ' + esc(RWV.n) : RWV.n) + '</span><span>الجزء ' + ar(B.juzByPage[p - 1]) + '</span></div><div class="lines bal">';
+  for (const g of G) {
+    if (g.s) h += '<div class="sur"><span>سُورَةُ ' + B.suras[g.s - 1].name + '</span></div>' + (g.s !== 9 && M.bsm ? '<div class="bsm">' + esc(hideWaslDot(M.bsm)) + '</div>' : '');
+    const at = mBreak(g.w.map((x) => x.len), 1, g.n, 0);
+    at.forEach((a, k) => { h += '<div class="ln"><span class="lt">' + g.w.slice(a, at[k + 1]).map((x) => x.h).join(' ') + '</span></div>'; });
+  }
+  return h + '</div><div class="pnum">' + ar(p) + '</div>' + tajweedLegendHTML() + mFarshBtn();
+}
+// أفضل تقسيم لكلمات متتابعة على n سطرًا بأقرب تساوٍ في العرض. full: عرض السطر الممتلئ إذا جاز أن يقصر السطر الأخير (آخر السورة)
+function mBreak(ws, sp, n, full) {
+  const N = ws.length, P = [0]; for (const w of ws) P.push(P[P.length - 1] + w + sp);
+  n = Math.min(n, N); const T = full || P[N] / n;
+  let c = new Array(N + 1).fill(Infinity); c[0] = 0; const from = [];
+  for (let k = 1; k <= n; k++) { const d = new Array(N + 1).fill(Infinity), f = new Array(N + 1).fill(0);
+    for (let j = k; j <= N - (n - k); j++) for (let i = j - 1; i >= k - 1; i--) { if (c[i] === Infinity) continue; const w = P[j] - P[i] - sp; if (w > T * 1.8 && i < j - 1) break; const e = full && k === n && w < T ? 0 : w - T, v = c[i] + e * e; if (v < d[j]) { d[j] = v; f[j] = i; } }
+    c = d; from.push(f); }
+  if (c[N] === Infinity) return null;
+  const at = []; let j = N; for (let k = n - 1; k >= 0; k--) { j = from[k][j]; at.unshift(j); } return at;
+}
+// موازنة أسطر مصاحف الروايات بعرض الكلمات الفعلي: تنتقل الكلمة إلى السطر المجاور بدل مطّ سطر وضغط آخر (النص وترتيبه لا يتغيران)
+function balanceLines(box, fs) {
+  const sp = fs * 0.18, G = [], rows = [...box.children]; let U = 0; box.classList.add('measure');   // قياس بلا ضبط، حتى لا تدخل الفراغات الموسّعة في عرض الكلمة
+  for (let i = 0; i < rows.length;) {
+    if (!rows[i].classList.contains('ln')) { i++; continue; }
+    const l = []; while (i < rows.length && rows[i].classList.contains('ln')) l.push(rows[i++]);
+    const wd = l.flatMap((x) => [...x.querySelectorAll('.wd')]); if (!wd.length) continue; U = U || l[0].clientWidth;
+    const ns = l[l.length - 1].querySelectorAll('[data-stop]'), k = ns.length && ns[ns.length - 1].dataset.stop, e = k ? k.split(':').map(Number) : null;
+    const ws = wd.map((x) => x.getBoundingClientRect().width);
+    G.push({ l, wd, ws, tot: ws.reduce((a, b) => a + b + sp, 0), end: i < rows.length || !!(e && B.suras[e[0] - 1] && e[1] === B.suras[e[0] - 1].ayahs) });
+  }
+  box.classList.remove('measure');
+  const ck = [U, fs.toFixed(2), Math.round(G.reduce((a, g) => a + g.tot, 0))]; if (box._bal && box._bal.every((x, i) => Math.abs(x - ck[i]) <= 1.5)) return; box._bal = ck;   // لا تتحرك الكلمات عند إعادة الضبط بلا تغيّر
+  // سورة مزدحمة الأسطر: تأخذ سطرًا من سورة فيها سعة في الصفحة نفسها، وإلا زيد سطر، فلا تُضغط الحروف
+  for (const g of G) while (g.tot / g.l.length > U * 1.04 && g.l.length < g.wd.length && box.querySelectorAll('.ln').length < 20) {
+    const d = G.find((x) => x !== g && x.l.length > 1 && x.tot / (x.l.length - 1) <= U * 1.02); let n = d && d.l.pop();
+    if (!n) { n = document.createElement('div'); n.className = 'ln'; n.innerHTML = '<span class="lt"></span>'; }
+    g.l[g.l.length - 1].after(n); g.l.push(n);
+  }
+  for (const g of G) {
+    const n = g.l.length, short = g.end && g.tot / n < U * 0.95 && g.tot - (n - 1) * U * 0.97 > U * 0.3;   // آخر السورة: أسطر ممتلئة وأخير قصير في الوسط
+    const at = mBreak(g.ws, sp, n, short ? U * 0.98 : 0); if (!at) continue;
+    g.l.forEach((l, q) => { const t = l.querySelector('.lt'), a = at[q], z = at[q + 1]; if (a === undefined) { l.remove(); return; } t.textContent = '';
+      g.wd.slice(a, z).forEach((x, i) => { if (i) t.append(' '); t.append(x); });
+      l.classList.toggle('c', g.end && g.ws.slice(a, z).reduce((s, x) => s + x + sp, 0) < U * (short && q === n - 1 ? 0.88 : 0.8)); });
+  }
 }
 function pageM(p) {
   if (p <= 2 && !SET.big && SET.layout !== 'flow' && B.lines && B.lines[SET.layout]) { const h = pageMOpen(p); if (h) return h; }
@@ -784,6 +836,13 @@ function qcfWait(p) {
   qcfFace(p); const k = qcfV() + ':' + p;
   { const box = document.querySelector('#page .lines.qcf'); let ok = false; try { ok = document.fonts.check('30px ' + qcfFam(p)); } catch (er) {}
     if (!ok && box) { box.classList.add('qwait'); QFL.get(k).then(() => { if (st.page === p) { fitLines(); document.querySelectorAll('#page .lines.qwait').forEach((x) => x.classList.remove('qwait')); } }); } }
+}
+// مصاحف الروايات: تُخفى الأسطر حتى يصل خط المصحف (٢٫٥ ثانية على الأكثر) فلا تظهر بخط بديل ثم تتغير
+function mFontWait() {
+  if (RWV.mushaf === 'base' || !document.fonts) return; const box = document.querySelector('#page .lines'); if (!box) return;
+  const f = '30px ' + getComputedStyle(box).fontFamily.split(',')[0]; try { if (document.fonts.check(f)) return; } catch (e) { return; }
+  box.classList.add('qwait'); const show = () => { if (!box.classList.contains('qwait')) return; if (box.isConnected) fitLines(); box.classList.remove('qwait'); };
+  document.fonts.load(f).then(show, show); setTimeout(show, 2500);
 }
 // صفحة بخط المجمع من بيانات أسطر الطبعة نفسها (Quran.com عبر zonetecde/mushaf-layout): لكل سطر كلماته [رقم الكلمة في المتن، رمزها، رقم الآية إن ختمت]
 // و[-1-رقم الآية، ''، رقم الآية] لرقم آية جاء في أول السطر التالي. ١٥ سطرًا كما في المطبوع
@@ -861,6 +920,18 @@ function pageHafsLines(p, L) {
 const FIT_REF = {};
 // مرجع ثابت لعرض السطر (بخط ٣٠px) لكل مصحف وخط وتخطيط: يُقاس مرة واحدة من صفحة كاملة (٣) ثم يُستعمل لكل الصفحات
 const MREF = {};
+// عرض أطول سطر في صفحة أول البقرة لمصحف الرواية الحالي (لتوحيد حجم خط الفاتحة معها)
+const OREF = {};
+function openRef(box, widest) {
+  const ck = (RWV.mushaf || RWV.id) + '|' + SET.font + '|' + SET.layout + '|' + box.clientWidth;
+  if (ck in OREF) return OREF[ck];
+  let r = 0;
+  try { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;visibility:hidden;inset-inline-start:0;top:0;width:' + box.parentNode.clientWidth + 'px';
+    box.parentNode.appendChild(tmp); tmp.innerHTML = pageHTML(2); const b2 = tmp.querySelector('.lines');
+    if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); r = widest(b2); } tmp.remove(); } catch (e) {}
+  if (document.fonts && document.fonts.status !== 'loaded') return r;
+  return (OREF[ck] = r);
+}
 function mushafRef(box, widest) {
   if (!box.closest('#page, #pages')) return 0;
   const ck = (RWV.mushaf || RWV.id) + '|' + SET.font + '|' + SET.layout;
@@ -905,18 +976,22 @@ function fitLines(root) {
         if (b2) { b2.style.setProperty('--fs', '30px'); b2.classList.add('measure'); FIT_REF[ck] = widest(b2); } tmp.remove(); }
       mx = Math.max(mx, FIT_REF[ck] || 0);
     }
-    let f1 = 1; if (st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
-    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? 1.10 : f1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
+    let f1 = 1, o2 = false;
+    if (st.page === 1 && RWV && RWV.mushaf !== 'base' && box.classList.contains('open2') && box.closest('#page')) { const r = openRef(box, widest); if (r) { mx = r; o2 = true; } }   // مصاحف الرواة: الفاتحة بحجم خط أول البقرة نفسه تمامًا (حفص لا يُمسّ)
+    if (!o2 && st.page === 1 && box.closest('#page') && !box.classList.contains('qcf')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.10; } }   // الفاتحة بحجم خط أول البقرة وسائر المصحف نفسه
+    if (RWV.mushaf !== 'base' && box.classList.contains('open2') && st.page <= 2 && box.closest('#page')) { const r = mushafRef(box, widest); if (r) { mx = r; f1 = 1.04; } }   // الفاتحة وأول البقرة بحجم خط سائر المصحف نفسه (حفص لا يُمسّ)
+    const fs = Math.max(12, Math.min(60, 30 * (W * 0.97) / (mx || W) * (box._tight ? (box.classList.contains('bal') ? 1.04 : 1.10) : f1)));   // تكبير بسيط يقرّب الكلمات، والسطر الطويل يُضغط أفقيًا
     box.style.setProperty('--fs', fs.toFixed(2) + 'px');
+    const bal = box.classList.contains('bal'); if (bal && box._tight) { balanceLines(box, fs); box._tight = [...box.querySelectorAll('.ln:not(.c) .lt')].map((t) => [t, 0]); }
     // تضام الكلمات كالمصحف المطبوع: يُمدّ السطر أو يُضغط أفقيًا ليملأ العرض بدل توسيع الفراغات بين الكلمات (لا يُمسّ النص)
     if (box._tight) for (const [t, nw] of box._tight) {
       t.style.width = 'max-content'; const real = t.offsetWidth; t.style.width = '';   // العرض الفعلي بالخط النهائي (لا تقدير)
       const lw = t.parentNode.clientWidth, nat = real || nw * fs / 30; if (!lw || !nat) continue;
       const nx = t.closest('.ln') && t.closest('.ln').nextElementSibling;
       const endSura = nx ? (!nx.classList.contains('ln') || nx.classList.contains('c')) : (() => { const ns = t.querySelectorAll('[data-stop]'), k = ns.length && ns[ns.length - 1].dataset.stop; if (!k) return false; const [a1, a2] = k.split(':').map(Number); return B.suras[a1 - 1] && a2 === B.suras[a1 - 1].ayahs; })();
-      if (lw / nat > 1.16 && endSura) { t.style.textAlign = t.style.textAlignLast = 'center'; continue; }   // آخر سطر في السورة القصير فقط: متراص في الوسط
+      if (!bal && lw / nat > 1.16 && endSura) { t.style.textAlign = t.style.textAlignLast = 'center'; continue; }   // آخر سطر في السورة القصير فقط: متراص في الوسط
       if (lw / nat < 0.7) t.style.fontSize = 'calc(var(--fs) * ' + (lw / nat / 0.7).toFixed(3) + ')';   // سطر أطول من المعتاد كثيرًا (اختلاف الروايات): يُصغَّر قليلًا بدل أن يخرج عن الإطار   // سطر قصير (آخر السورة): كلمات متراصة في وسط السطر بلا فراغات
-      const sc = Math.max(0.7, Math.min(1.22, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
+      const sc = Math.max(0.7, Math.min(bal ? 1 : 1.22, lw / nat)); if (Math.abs(sc - 1) < 0.004) continue;
       t.style.width = (lw / sc).toFixed(1) + 'px'; t.style.transform = 'scaleX(' + sc.toFixed(4) + ')';
     }
   });
@@ -1476,7 +1551,7 @@ function render() {
   updatePairMargin();
   { const BL = $('below'); if (BL && BL.closest('#pages')) $('readingLayout').after(BL); }   // يعود إلى مكانه قبل إعادة بناء الصفحة
   if (st.mode === 'tj') return renderTj();
-  if (CONT()) renderCont(); else { $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); } if (qcfOn()) qcfWait(st.page); markSampleDifferences();
+  if (CONT()) renderCont(); else { $('pages').innerHTML = '<div class="pg"><div class="in" id="page">' + pageHTML(st.page) + '</div></div>'; fitLines(); } if (qcfOn()) qcfWait(st.page); else mFontWait(); markSampleDifferences();
   placeCover(); try { tjPaint(); } catch (e) {}
   if (FX && Date.now() < FX.until) fxAyah(FX.key, false);
   const s = firstSura(st.page);
@@ -1946,7 +2021,7 @@ const stEnter=async()=>{
 // Q10-PIN: لمسة تدخل المصحف؛ ضغط مطوّل ٣ ثوانٍ يثبّته فلا يظهر في الشاشة الرئيسية غيره؛ والزر الأصفر يصير «العودة إلى المصاحف»
 STT.back=['العودة إلى المصاحف','Back to all Mushafs','Ко всем мусхафам'];STT.go=['','',''];// الزر الأصفر بلا كتابة ولا عمل إلا عند التثبيت
 let PIN=LS.get('pin',null),stLP=false;
-function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=(p?STT.back:STT.go)[stLi()];}
+function stPinView(){const s=$('start'),p=PIN||'';s.classList.toggle('pinO',!!p&&!p.startsWith('solo:'));s.classList.toggle('pinR',p.startsWith('solo:'));s.querySelectorAll('.stO').forEach(b=>b.classList.toggle('pin',p===b.dataset.q));s.querySelectorAll('.stR').forEach(b=>b.classList.toggle('pin',p==='solo:'+b.dataset.rw));const g=$('stGo').querySelector('[data-st]');if(g)g.textContent=p?STT.back[stLi()]:'وقف لله تعالى';}
 {const _rl=stRwList;stRwList=function(){_rl();stPinView();};}
 $('stGo').onclick=()=>{if(PIN){PIN=null;LS.set('pin',null);stPinView();}};
 (function(){const s=$('start');let t=null,x0=0,y0=0;const end=()=>{clearTimeout(t);t=null;};
@@ -3607,25 +3682,28 @@ addEventListener('q10-features-changed',()=>{if(!featureOn('recitation')&&VZ.on)
 
 // أصول الرواية (بيانات مستخرجة غير محققة، تُعرض بتنبيه): من القائمة قبل «القراءات والشواهد»
 // لا تُطبَّق أي قاعدة على النص، ولا يُعرض فرش الأمثلة هنا
-const USUL_MAP = { qalun: 'qalun', warsh: 'warsh', bazzi: 'bazzi', qunbul: 'qunbul', 'duri-abuamr': 'duri_amr', susi: 'susi', hisham: 'hisham', ibndhakwan: 'ibn_dhakwan', shuba: 'shuba', hafs: 'hafs', 'khalaf-hamza': 'khalaf_hamza', khallad: 'khallad', abulharith: 'abul_harith', 'duri-kisai': 'duri_kisai', ibnwardan: 'ibn_wardan', ibnjammaz: 'ibn_jammaz', ruways: 'ruways', rawh: 'rawh', ishaq: 'ishaq', idris: 'idris' };
+// المرجع: مذكرة أبي حكيم (22 ديسمبر 2026) — مشترك الإمام + خاص الراوي، مرتبة على أبواب الأصول الموحدة؛ لا تُطبَّق على النص
+const rmz = (s) => '<b class="rmz">(' + esc(s) + ')</b>';
 function usulFor(D, rid) {
-  const nid = USUL_MAP[rid]; if (!nid || !D) return null;
-  for (const r of D.readers) { const n = r.narrators.find((x) => x.id === nid); if (!n) continue;
-    const ids = new Set(n.usul_ids), ord = D.chapter_order_ar, ix = (c) => { const i = ord.indexOf(c); return i < 0 ? ord.length : i; };
-    const recs = r.usul.map((u, i) => [u, i]).filter(([u]) => ids.has(u.id)).sort((a, b) => ix(a[0].chapter_ar) - ix(b[0].chapter_ar) || a[1] - b[1]).map(([u]) => u);
-    return { imam: r, nar: n, recs }; }
+  if (!D || !rid) return null;
+  for (const r of D.readers) { const n = r.narrators.find((x) => x.rid === rid); if (!n) continue;
+    const items = r.common.map(([c, t]) => ({ c, t, w: 'i' })).concat(n.rules.map(([c, t]) => ({ c, t, w: 'n' })));
+    items.sort((x, y) => x.c - y.c);   // ترتيب ثابت: مشترك الإمام قبل خاص الراوي داخل الباب
+    return { imam: r, nar: n, items }; }
   return null;
 }
 let USUL_D = null;
 async function openRwUsul() {
-    try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
-    const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
-    const nm = x ? x.nar.name_ar : (RWV && RWV.n) || '';
-    let h = head('أصول رواية ' + esc(nm)) + '<div class="usulp" dir="rtl" data-notr><p class="usw">مستخرج من مختصر الأصول، يحتاج مراجعة علمية قبل الاعتماد</p>';
-    if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
-    if (!x || !x.recs.length) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
-    else { let last = null; for (const u of x.recs) { if (u.chapter_ar !== last) { h += '<h4>' + esc(u.chapter_ar) + '</h4>'; last = u.chapter_ar; }
-      h += '<div class="usr"><p>' + esc(u.summary_ar) + '</p><small>' + esc(u.type_ar) + ' · ' + (u.scope === 'imam_heading' ? 'منسوب للإمام ' + esc(x.imam.name_ar) + ' إجمالًا' : 'مخصوص بالراوي في المصدر') + ' · ص ' + ar(u.source_ref.pdf_page) + '، بند ' + esc(String(u.source_ref.item)) + '</small></div>'; } }
-    openSheet(h + '</div>');
+  try { if (!USUL_D) USUL_D = await (await fetch('data/usul/Q10-usul.json?v=2')).json(); } catch (e) { return toast('تعذّر تحميل الأصول'); }
+  const rid = SOLO || (RWV && RWV.id), x = usulFor(USUL_D, rid), en = typeof SET !== 'undefined' && SET.tlang && SET.tlang !== 'ar';
+  let h = head('أصول رواية ' + esc(x ? x.nar.name : (RWV && RWV.n) || '')) + '<div class="usulp" dir="rtl" data-notr><p class="usw">خلاصة مرجعية من مذكرة الأصول، تحتاج تحقيقًا بالشاهد قبل الاعتماد</p>';
+  if (en) h += '<p class="usw" dir="ltr">Source content is in Arabic; no approved translation yet.</p>';
+  if (!x) h += '<p>لا تتوفر أصول لهذه الرواية</p>';
+  else {
+    h += '<p class="usid">' + esc(x.nar.name) + ' ' + rmz(x.nar.sym) + ' عن الإمام ' + esc(x.imam.name) + ' ' + rmz(x.imam.sym) + ' · ' + esc(x.imam.matn) + (x.nar.note ? ' · ' + esc(x.nar.note) : '') + '</p>';
+    let last = 0; for (const u of x.items) { if (u.c !== last) { h += '<h4>' + esc(USUL_D.chapters[u.c - 1]) + '</h4>'; last = u.c; }
+      h += '<div class="usr"><p>' + esc(u.t) + '</p><small>' + (u.w === 'i' ? 'مشترك للإمام ' + rmz(x.imam.sym) : 'خاص بالراوي ' + rmz(x.nar.sym)) + '</small></div>'; }
+  }
+  openSheet(h + '</div>');
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-usul]')) openRwUsul(); });
